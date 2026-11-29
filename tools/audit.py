@@ -76,6 +76,69 @@ def read_codec_keys():
     return keys
 
 
+def audit_enums(meta, src_text, codec_text):
+    """Closed integer sets are range-checked; open ones are left open.
+
+    The metaModel marks an integer enumeration `supportsCustomValues` when the
+    listed values are only the predefined ones (LSPErrorCodes, WatchKind). The
+    inverse -- an unlisted value of a *closed* set -- is a protocol violation and
+    must be refused on decode, which is what the per-enum membership test does.
+    """
+    problems = []
+    ints = {
+        e["name"]: [v["value"] for v in e["values"]]
+        for e in meta["enumerations"]
+        if e["type"].get("name") != "string"
+    }
+    open_enums = {e["name"] for e in meta["enumerations"] if e.get("supportsCustomValues")}
+
+    used = set()
+
+    def walk(t):
+        if isinstance(t, dict):
+            if t.get("kind") == "reference" and t.get("name") in ints:
+                used.add(t["name"])
+            for v in t.values():
+                walk(v)
+        elif isinstance(t, list):
+            for v in t:
+                walk(v)
+
+    for s in meta["structures"]:
+        for p in s.get("properties", []):
+            walk(p["type"])
+    for m in meta["requests"] + meta["notifications"]:
+        walk(m.get("params", []))
+        walk(m.get("result", {}))
+        walk(m.get("errorData", {}))
+
+    sites_checked = 0
+    for name, values in ints.items():
+        helper = G.snake(name) + "_is_declared"
+        m = re.search(
+            r"fn bool " + re.escape(helper) + r"\(long v\) @inline\n\{\n\treturn (.*?);",
+            src_text,
+        )
+        sites = len(re.findall(r"\b" + re.escape(helper) + r"\(", codec_text))
+        if name in open_enums:
+            if m or sites:
+                problems.append(f"{name}: open set is range-checked (it must accept unknown values)")
+            continue
+        if name in used and not m:
+            problems.append(f"{name}: closed set has no membership test")
+            continue
+        if not m:
+            continue
+        got = sorted(int(x) for x in re.findall(r"v == (-?\d+)", m.group(1)))
+        if got != sorted(values):
+            problems.append(f"{name}: membership test {got} != declared {sorted(values)}")
+        if name in used and sites == 0:
+            problems.append(f"{name}: membership test exists but no decoder calls it")
+        sites_checked += sites
+
+    return problems, sites_checked, len([n for n in open_enums if n in ints])
+
+
 def audit_codec_docs(meta, structures, props_of):
     """Every codec function is documented, and every numeric member is constrained.
 
@@ -154,6 +217,26 @@ def audit_codec_docs(meta, structures, props_of):
             problems.append(f"{name}: integer union arm has no @require")
         else:
             union_ok.append(name)
+
+    # A decoder may only raise faults its doc block names. The contract is what a
+    # caller catches on, so a fault that appears in the body but not in the doc is
+    # worse than an undocumented function: it invites an unwrap that traps.
+    fault_sites = 0
+    for i, line in enumerate(codec):
+        if not (line.startswith("fn ") and "? decode_" in line):
+            continue
+        j = i + 1
+        while j < len(codec) and codec[j] != "}":
+            j += 1
+        raised = set(re.findall(r"return ([A-Z_][A-Z_0-9]*)~;", "\n".join(codec[i:j])))
+        documented = set()
+        for l in doc_of(i) or []:
+            s = l.strip()
+            if s.startswith("@return?"):
+                documented |= set(re.findall(r"[A-Z_][A-Z_0-9]*", s[len("@return?"):].split(":")[0]))
+        if raised - documented:
+            problems.append(f"{line.strip()}: raises {sorted(raised - documented)}, doc omits it")
+        fault_sites += 1
 
     # doc-comment format: C3 has one doc form (`<* ... *>`), one annotation form
     # (`@tag name : "description"`), and the standard library quotes descriptions
@@ -402,10 +485,17 @@ def main():
 
     problems += audit_codec_docs(meta, structures, props_of)
     problems += audit_since(meta, structures)
+    enum_problems, enum_sites, open_count = audit_enums(
+        meta,
+        "\n".join(src),
+        open(os.path.join(ROOT, "src", "lsp_codec.c3"), encoding="utf-8").read(),
+    )
+    problems += enum_problems
 
     print(f"structures checked: {checked}/{len(structures)}")
     print(f"@Json wire keys: {keyed} members, {len(codec_keys)} codecs cross-checked")
     print(f"enumerations checked: {enums}")
+    print(f"closed enum decode sites range-checked: {enum_sites}; open integer sets left open: {open_count}")
     print(
         f"methods: {len(requests)} requests + {len(notifications)} notifications "
         f"= {len(requests) + len(notifications)}, table arms {len(table)}"

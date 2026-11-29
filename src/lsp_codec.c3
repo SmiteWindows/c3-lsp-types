@@ -1984,6 +1984,7 @@ fn CallHierarchyItem? decode_call_hierarchy_item(Allocator a, Object* _o)
 	Object* _v178 = _v178_opt;
 	if (_v178.is_null()) return DECODE_ERROR~;
 	long _num179 = _v178.to_value(long)!;
+	if (!symbol_kind_is_declared(_num179)) return DECODE_ERROR~;
 	self.kind = (SymbolKind)_num179;
 	Object*? _v180_opt = _o.get("tags");
 	if (try Object* _v180 = _v180_opt)
@@ -2002,6 +2003,7 @@ fn CallHierarchyItem? decode_call_hierarchy_item(Allocator a, Object* _o)
 			{
 				Object* _e184 = _v180.get_at(_i183);
 				long _num185 = _e184.to_value(long)!;
+				if (!symbol_tag_is_declared(_num185)) return DECODE_ERROR~;
 				_arr182[_i183] = (SymbolTag)_num185;
 			}
 			self.tags.value = _arr182;
@@ -4188,6 +4190,7 @@ fn TypeHierarchyItem? decode_type_hierarchy_item(Allocator a, Object* _o)
 	Object* _v432 = _v432_opt;
 	if (_v432.is_null()) return DECODE_ERROR~;
 	long _num433 = _v432.to_value(long)!;
+	if (!symbol_kind_is_declared(_num433)) return DECODE_ERROR~;
 	self.kind = (SymbolKind)_num433;
 	Object*? _v434_opt = _o.get("tags");
 	if (try Object* _v434 = _v434_opt)
@@ -4206,6 +4209,7 @@ fn TypeHierarchyItem? decode_type_hierarchy_item(Allocator a, Object* _o)
 			{
 				Object* _e438 = _v434.get_at(_i437);
 				long _num439 = _e438.to_value(long)!;
+				if (!symbol_tag_is_declared(_num439)) return DECODE_ERROR~;
 				_arr436[_i437] = (SymbolTag)_num439;
 			}
 			self.tags.value = _arr436;
@@ -4919,6 +4923,7 @@ fn InlayHint? decode_inlay_hint(Allocator a, Object* _o)
 		else
 		{
 			long _num500 = _v499.to_value(long)!;
+			if (!inlay_hint_kind_is_declared(_num500)) return DECODE_ERROR~;
 			self.kind.value = (InlayHintKind)_num500;
 		}
 	}
@@ -6998,6 +7003,7 @@ fn ShowMessageParams? decode_show_message_params(Allocator a, Object* _o)
 	Object* _v706 = _v706_opt;
 	if (_v706.is_null()) return DECODE_ERROR~;
 	long _num707 = _v706.to_value(long)!;
+	if (!message_type_is_declared(_num707)) return DECODE_ERROR~;
 	self.type = (MessageType)_num707;
 	Object*? _v708_opt = _o.get("message");
 	if (catch _err = _v708_opt) return MISSING_FIELD~;
@@ -7057,6 +7063,7 @@ fn ShowMessageRequestParams? decode_show_message_request_params(Allocator a, Obj
 	Object* _v714 = _v714_opt;
 	if (_v714.is_null()) return DECODE_ERROR~;
 	long _num715 = _v714.to_value(long)!;
+	if (!message_type_is_declared(_num715)) return DECODE_ERROR~;
 	self.type = (MessageType)_num715;
 	Object*? _v716_opt = _o.get("message");
 	if (catch _err = _v716_opt) return MISSING_FIELD~;
@@ -7154,6 +7161,7 @@ fn LogMessageParams? decode_log_message_params(Allocator a, Object* _o)
 	Object* _v726 = _v726_opt;
 	if (_v726.is_null()) return DECODE_ERROR~;
 	long _num727 = _v726.to_value(long)!;
+	if (!message_type_is_declared(_num727)) return DECODE_ERROR~;
 	self.type = (MessageType)_num727;
 	Object*? _v728_opt = _o.get("message");
 	if (catch _err = _v728_opt) return MISSING_FIELD~;
@@ -7321,6 +7329,7 @@ fn TextDocumentChangeRegistrationOptions? decode_text_document_change_registrati
 	Object* _v746 = _v746_opt;
 	if (_v746.is_null()) return DECODE_ERROR~;
 	long _num747 = _v746.to_value(long)!;
+	if (!text_document_sync_kind_is_declared(_num747)) return DECODE_ERROR~;
 	self.sync_kind = (TextDocumentSyncKind)_num747;
 	return self;
 }
@@ -7514,6 +7523,7 @@ fn WillSaveTextDocumentParams? decode_will_save_text_document_params(Allocator a
 	Object* _v761 = _v761_opt;
 	if (_v761.is_null()) return DECODE_ERROR~;
 	long _num762 = _v761.to_value(long)!;
+	if (!text_document_save_reason_is_declared(_num762)) return DECODE_ERROR~;
 	self.reason = (TextDocumentSaveReason)_num762;
 	return self;
 }
@@ -8138,6 +8148,7 @@ fn CompletionItem? decode_completion_item(Allocator a, Object* _o)
 		else
 		{
 			long _num834 = _v833.to_value(long)!;
+			if (!completion_item_kind_is_declared(_num834)) return DECODE_ERROR~;
 			self.kind.value = (CompletionItemKind)_num834;
 		}
 	}
@@ -8158,6 +8169,7 @@ fn CompletionItem? decode_completion_item(Allocator a, Object* _o)
 			{
 				Object* _e839 = _v835.get_at(_i838);
 				long _num840 = _e839.to_value(long)!;
+				if (!completion_item_tag_is_declared(_num840)) return DECODE_ERROR~;
 				_arr837[_i838] = (CompletionItemTag)_num840;
 			}
 			self.tags.value = _arr837;
@@ -8265,6 +8277,7 @@ fn CompletionItem? decode_completion_item(Allocator a, Object* _o)
 		else
 		{
 			long _num849 = _v848.to_value(long)!;
+			if (!insert_text_format_is_declared(_num849)) return DECODE_ERROR~;
 			self.insert_text_format.value = (InsertTextFormat)_num849;
 		}
 	}
@@ -8279,6 +8292,7 @@ fn CompletionItem? decode_completion_item(Allocator a, Object* _o)
 		else
 		{
 			long _num851 = _v850.to_value(long)!;
+			if (!insert_text_mode_is_declared(_num851)) return DECODE_ERROR~;
 			self.insert_text_mode.value = (InsertTextMode)_num851;
 		}
 	}
@@ -9625,6 +9639,7 @@ fn DocumentHighlight? decode_document_highlight(Allocator a, Object* _o)
 		else
 		{
 			long _num997 = _v996.to_value(long)!;
+			if (!document_highlight_kind_is_declared(_num997)) return DECODE_ERROR~;
 			self.kind.value = (DocumentHighlightKind)_num997;
 		}
 	}
@@ -9854,6 +9869,7 @@ fn SymbolInformation? decode_symbol_information(Allocator a, Object* _o)
 	Object* _v1017 = _v1017_opt;
 	if (_v1017.is_null()) return DECODE_ERROR~;
 	long _num1018 = _v1017.to_value(long)!;
+	if (!symbol_kind_is_declared(_num1018)) return DECODE_ERROR~;
 	self.kind = (SymbolKind)_num1018;
 	Object*? _v1019_opt = _o.get("tags");
 	if (try Object* _v1019 = _v1019_opt)
@@ -9872,6 +9888,7 @@ fn SymbolInformation? decode_symbol_information(Allocator a, Object* _o)
 			{
 				Object* _e1023 = _v1019.get_at(_i1022);
 				long _num1024 = _e1023.to_value(long)!;
+				if (!symbol_tag_is_declared(_num1024)) return DECODE_ERROR~;
 				_arr1021[_i1022] = (SymbolTag)_num1024;
 			}
 			self.tags.value = _arr1021;
@@ -10024,6 +10041,7 @@ fn DocumentSymbol? decode_document_symbol(Allocator a, Object* _o)
 	Object* _v1042 = _v1042_opt;
 	if (_v1042.is_null()) return DECODE_ERROR~;
 	long _num1043 = _v1042.to_value(long)!;
+	if (!symbol_kind_is_declared(_num1043)) return DECODE_ERROR~;
 	self.kind = (SymbolKind)_num1043;
 	Object*? _v1044_opt = _o.get("tags");
 	if (try Object* _v1044 = _v1044_opt)
@@ -10042,6 +10060,7 @@ fn DocumentSymbol? decode_document_symbol(Allocator a, Object* _o)
 			{
 				Object* _e1048 = _v1044.get_at(_i1047);
 				long _num1049 = _e1048.to_value(long)!;
+				if (!symbol_tag_is_declared(_num1049)) return DECODE_ERROR~;
 				_arr1046[_i1047] = (SymbolTag)_num1049;
 			}
 			self.tags.value = _arr1046;
@@ -10634,6 +10653,7 @@ fn CodeAction? decode_code_action(Allocator a, Object* _o)
 			{
 				Object* _e1117 = _v1113.get_at(_i1116);
 				long _num1118 = _e1117.to_value(long)!;
+				if (!code_action_tag_is_declared(_num1118)) return DECODE_ERROR~;
 				_arr1115[_i1116] = (CodeActionTag)_num1118;
 			}
 			self.tags.value = _arr1115;
@@ -10969,6 +10989,7 @@ fn WorkspaceSymbol? decode_workspace_symbol(Allocator a, Object* _o)
 	Object* _v1156 = _v1156_opt;
 	if (_v1156.is_null()) return DECODE_ERROR~;
 	long _num1157 = _v1156.to_value(long)!;
+	if (!symbol_kind_is_declared(_num1157)) return DECODE_ERROR~;
 	self.kind = (SymbolKind)_num1157;
 	Object*? _v1158_opt = _o.get("tags");
 	if (try Object* _v1158 = _v1158_opt)
@@ -10987,6 +11008,7 @@ fn WorkspaceSymbol? decode_workspace_symbol(Allocator a, Object* _o)
 			{
 				Object* _e1162 = _v1158.get_at(_i1161);
 				long _num1163 = _e1162.to_value(long)!;
+				if (!symbol_tag_is_declared(_num1163)) return DECODE_ERROR~;
 				_arr1160[_i1161] = (SymbolTag)_num1163;
 			}
 			self.tags.value = _arr1160;
@@ -16407,6 +16429,7 @@ fn InlineCompletionContext? decode_inline_completion_context(Allocator a, Object
 	Object* _v1655 = _v1655_opt;
 	if (_v1655.is_null()) return DECODE_ERROR~;
 	long _num1656 = _v1655.to_value(long)!;
+	if (!inline_completion_trigger_kind_is_declared(_num1656)) return DECODE_ERROR~;
 	self.trigger_kind = (InlineCompletionTriggerKind)_num1656;
 	Object*? _v1657_opt = _o.get("selectedCompletionInfo");
 	if (try Object* _v1657 = _v1657_opt)
@@ -18050,6 +18073,7 @@ fn FileEvent? decode_file_event(Allocator a, Object* _o)
 	Object* _v1788 = _v1788_opt;
 	if (_v1788.is_null()) return DECODE_ERROR~;
 	long _num1789 = _v1788.to_value(long)!;
+	if (!file_change_type_is_declared(_num1789)) return DECODE_ERROR~;
 	self.type = (FileChangeType)_num1789;
 	return self;
 }
@@ -18253,6 +18277,7 @@ fn Diagnostic? decode_diagnostic(Allocator a, Object* _o)
 		else
 		{
 			long _num1810 = _v1809.to_value(long)!;
+			if (!diagnostic_severity_is_declared(_num1810)) return DECODE_ERROR~;
 			self.severity.value = (DiagnosticSeverity)_num1810;
 		}
 	}
@@ -18317,6 +18342,7 @@ fn Diagnostic? decode_diagnostic(Allocator a, Object* _o)
 			{
 				Object* _e1819 = _v1815.get_at(_i1818);
 				long _num1820 = _e1819.to_value(long)!;
+				if (!diagnostic_tag_is_declared(_num1820)) return DECODE_ERROR~;
 				_arr1817[_i1818] = (DiagnosticTag)_num1820;
 			}
 			self.tags.value = _arr1817;
@@ -18402,6 +18428,7 @@ fn CompletionContext? decode_completion_context(Allocator a, Object* _o)
 	Object* _v1829 = _v1829_opt;
 	if (_v1829.is_null()) return DECODE_ERROR~;
 	long _num1830 = _v1829.to_value(long)!;
+	if (!completion_trigger_kind_is_declared(_num1830)) return DECODE_ERROR~;
 	self.trigger_kind = (CompletionTriggerKind)_num1830;
 	Object*? _v1831_opt = _o.get("triggerCharacter");
 	if (try Object* _v1831 = _v1831_opt)
@@ -18685,6 +18712,7 @@ fn CompletionItemDefaults? decode_completion_item_defaults(Allocator a, Object* 
 		else
 		{
 			long _num1856 = _v1855.to_value(long)!;
+			if (!insert_text_format_is_declared(_num1856)) return DECODE_ERROR~;
 			self.insert_text_format.value = (InsertTextFormat)_num1856;
 		}
 	}
@@ -18699,6 +18727,7 @@ fn CompletionItemDefaults? decode_completion_item_defaults(Allocator a, Object* 
 		else
 		{
 			long _num1858 = _v1857.to_value(long)!;
+			if (!insert_text_mode_is_declared(_num1858)) return DECODE_ERROR~;
 			self.insert_text_mode.value = (InsertTextMode)_num1858;
 		}
 	}
@@ -18779,6 +18808,7 @@ fn CompletionItemApplyKinds? decode_completion_item_apply_kinds(Allocator a, Obj
 		else
 		{
 			long _num1863 = _v1862.to_value(long)!;
+			if (!apply_kind_is_declared(_num1863)) return DECODE_ERROR~;
 			self.commit_characters.value = (ApplyKind)_num1863;
 		}
 	}
@@ -18793,6 +18823,7 @@ fn CompletionItemApplyKinds? decode_completion_item_apply_kinds(Allocator a, Obj
 		else
 		{
 			long _num1865 = _v1864.to_value(long)!;
+			if (!apply_kind_is_declared(_num1865)) return DECODE_ERROR~;
 			self.data.value = (ApplyKind)_num1865;
 		}
 	}
@@ -19088,6 +19119,7 @@ fn SignatureHelpContext? decode_signature_help_context(Allocator a, Object* _o)
 	Object* _v1894 = _v1894_opt;
 	if (_v1894.is_null()) return DECODE_ERROR~;
 	long _num1895 = _v1894.to_value(long)!;
+	if (!signature_help_trigger_kind_is_declared(_num1895)) return DECODE_ERROR~;
 	self.trigger_kind = (SignatureHelpTriggerKind)_num1895;
 	Object*? _v1896_opt = _o.get("triggerCharacter");
 	if (try Object* _v1896 = _v1896_opt)
@@ -19630,6 +19662,7 @@ fn BaseSymbolInformation? decode_base_symbol_information(Allocator a, Object* _o
 	Object* _v1946 = _v1946_opt;
 	if (_v1946.is_null()) return DECODE_ERROR~;
 	long _num1947 = _v1946.to_value(long)!;
+	if (!symbol_kind_is_declared(_num1947)) return DECODE_ERROR~;
 	self.kind = (SymbolKind)_num1947;
 	Object*? _v1948_opt = _o.get("tags");
 	if (try Object* _v1948 = _v1948_opt)
@@ -19648,6 +19681,7 @@ fn BaseSymbolInformation? decode_base_symbol_information(Allocator a, Object* _o
 			{
 				Object* _e1952 = _v1948.get_at(_i1951);
 				long _num1953 = _e1952.to_value(long)!;
+				if (!symbol_tag_is_declared(_num1953)) return DECODE_ERROR~;
 				_arr1950[_i1951] = (SymbolTag)_num1953;
 			}
 			self.tags.value = _arr1950;
@@ -19851,6 +19885,7 @@ fn CodeActionContext? decode_code_action_context(Allocator a, Object* _o)
 		else
 		{
 			long _num1977 = _v1976.to_value(long)!;
+			if (!code_action_trigger_kind_is_declared(_num1977)) return DECODE_ERROR~;
 			self.trigger_kind.value = (CodeActionTriggerKind)_num1977;
 		}
 	}
@@ -21958,6 +21993,7 @@ fn NotebookCell? decode_notebook_cell(Allocator a, Object* _o)
 	Object* _v2165 = _v2165_opt;
 	if (_v2165.is_null()) return DECODE_ERROR~;
 	long _num2166 = _v2165.to_value(long)!;
+	if (!notebook_cell_kind_is_declared(_num2166)) return DECODE_ERROR~;
 	self.kind = (NotebookCellKind)_num2166;
 	Object*? _v2167_opt = _o.get("document");
 	if (catch _err = _v2167_opt) return MISSING_FIELD~;
@@ -22661,6 +22697,7 @@ fn TextDocumentSyncOptions? decode_text_document_sync_options(Allocator a, Objec
 		else
 		{
 			long _num2235 = _v2234.to_value(long)!;
+			if (!text_document_sync_kind_is_declared(_num2235)) return DECODE_ERROR~;
 			self.change.value = (TextDocumentSyncKind)_num2235;
 		}
 	}
@@ -27225,6 +27262,7 @@ fn CompletionClientCapabilities? decode_completion_client_capabilities(Allocator
 		else
 		{
 			long _num2573 = _v2572.to_value(long)!;
+			if (!insert_text_mode_is_declared(_num2573)) return DECODE_ERROR~;
 			self.insert_text_mode.value = (InsertTextMode)_num2573;
 		}
 	}
@@ -28765,6 +28803,7 @@ fn RenameClientCapabilities? decode_rename_client_capabilities(Allocator a, Obje
 		else
 		{
 			long _num2665 = _v2664.to_value(long)!;
+			if (!prepare_support_default_behavior_is_declared(_num2665)) return DECODE_ERROR~;
 			self.prepare_support_default_behavior.value = (PrepareSupportDefaultBehavior)_num2665;
 		}
 	}
@@ -30726,6 +30765,7 @@ fn ClientSymbolKindOptions? decode_client_symbol_kind_options(Allocator a, Objec
 			{
 				Object* _e2817 = _v2813.get_at(_i2816);
 				long _num2818 = _e2817.to_value(long)!;
+				if (!symbol_kind_is_declared(_num2818)) return DECODE_ERROR~;
 				_arr2815[_i2816] = (SymbolKind)_num2818;
 			}
 			self.value_set.value = _arr2815;
@@ -30778,6 +30818,7 @@ fn ClientSymbolTagOptions? decode_client_symbol_tag_options(Allocator a, Object*
 	{
 		Object* _e2826 = _v2822.get_at(_i2825);
 		long _num2827 = _e2826.to_value(long)!;
+		if (!symbol_tag_is_declared(_num2827)) return DECODE_ERROR~;
 		_arr2824[_i2825] = (SymbolTag)_num2827;
 	}
 	self.value_set = _arr2824;
@@ -31185,6 +31226,7 @@ fn ClientCompletionItemOptionsKind? decode_client_completion_item_options_kind(A
 			{
 				Object* _e2869 = _v2865.get_at(_i2868);
 				long _num2870 = _e2869.to_value(long)!;
+				if (!completion_item_kind_is_declared(_num2870)) return DECODE_ERROR~;
 				_arr2867[_i2868] = (CompletionItemKind)_num2870;
 			}
 			self.value_set.value = _arr2867;
@@ -31556,6 +31598,7 @@ fn CodeActionTagOptions? decode_code_action_tag_options(Allocator a, Object* _o)
 	{
 		Object* _e2912 = _v2908.get_at(_i2911);
 		long _num2913 = _e2912.to_value(long)!;
+		if (!code_action_tag_is_declared(_num2913)) return DECODE_ERROR~;
 		_arr2910[_i2911] = (CodeActionTag)_num2913;
 	}
 	self.value_set = _arr2910;
@@ -32085,6 +32128,7 @@ fn CompletionItemTagOptions? decode_completion_item_tag_options(Allocator a, Obj
 	{
 		Object* _e2961 = _v2957.get_at(_i2960);
 		long _num2962 = _e2961.to_value(long)!;
+		if (!completion_item_tag_is_declared(_num2962)) return DECODE_ERROR~;
 		_arr2959[_i2960] = (CompletionItemTag)_num2962;
 	}
 	self.value_set = _arr2959;
@@ -32184,6 +32228,7 @@ fn ClientCompletionItemInsertTextModeOptions? decode_client_completion_item_inse
 	{
 		Object* _e2978 = _v2974.get_at(_i2977);
 		long _num2979 = _e2978.to_value(long)!;
+		if (!insert_text_mode_is_declared(_num2979)) return DECODE_ERROR~;
 		_arr2976[_i2977] = (InsertTextMode)_num2979;
 	}
 	self.value_set = _arr2976;
@@ -32337,6 +32382,7 @@ fn ClientDiagnosticsTagOptions? decode_client_diagnostics_tag_options(Allocator 
 	{
 		Object* _e2997 = _v2993.get_at(_i2996);
 		long _num2998 = _e2997.to_value(long)!;
+		if (!diagnostic_tag_is_declared(_num2998)) return DECODE_ERROR~;
 		_arr2995[_i2996] = (DiagnosticTag)_num2998;
 	}
 	self.value_set = _arr2995;
@@ -33681,6 +33727,7 @@ fn ServerCapabilitiesTextDocumentSync? decode_server_capabilities_text_document_
 	if (_o.is_int())
 	{
 		long _num3079 = _o.to_value(long)!;
+		if (!text_document_sync_kind_is_declared(_num3079)) return DECODE_ERROR~;
 		self.text_document_sync_kind = (TextDocumentSyncKind)_num3079;
 		self.kind = ServerCapabilitiesTextDocumentSyncKind.TEXT_DOCUMENT_SYNC_KIND;
 		return self;

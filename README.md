@@ -20,8 +20,8 @@ c3-lsp-types/
 ├─ test/
 │  ├─ generated_roundtrip_test.c3   # 439 个生成式往返测试
 │  ├─ spec_test.c3                  # 14 个手写行为测试（三态、or 判别、递归、方法表……）
-│  ├─ edge_case_test.c3             # 13 个对抗性测试（整数写进 decimal、越界 integer、UTF-8 帧、真实诊断负载……）
-│  ├─ rpc_test.c3                   # 8 个帧协议测试
+│  ├─ edge_case_test.c3             # 14 个对抗性测试（整数写进 decimal、越界 integer、封闭/开放枚举、UTF-8 帧……）
+│  ├─ rpc_test.c3                   # 12 个帧协议测试（含批量拒绝）
 │  ├─ json_attr_test.c3             # 5 个 @Json 线名测试（编译期覆盖、键名文本、与 codec 一致）
 │  └─ keyword_escape_test.c3         # 生成器产出：保留字转义的真编译检查
 ├─ examples/
@@ -39,7 +39,7 @@ c3-lsp-types/
 
 ```bash
 c3c build lsp-types               # out/lsp-types.lib + out/headers/
-c3c test                          # 收集所有 @test 并运行：481 passed, 0 failed
+c3c test                          # 收集所有 @test 并运行：486 passed, 0 failed
 c3c build example && ./out/example.exe
 c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
 python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 文档格式 / @since，0 差异
@@ -49,8 +49,8 @@ python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（-
 当前状态（可复现）：
 
 ```
-481 tests run.
-Test Result: PASSED: 481 passed, 0 failed, 0 skipped.
+486 tests run.
+Test Result: PASSED: 486 passed, 0 failed, 0 skipped.
 
 codec functions documented: 1054
 unions with integer arms guarded: 10
@@ -58,6 +58,7 @@ unions with integer arms guarded: 10
 structures checked: 387/387
 @Json wire keys: 1095 members, 527 codecs cross-checked
 enumerations checked: 40
+closed enum decode sites range-checked: 47; open integer sets left open: 3
 methods: 69 requests + 26 notifications = 95, table arms 95
 problems: 0
 
@@ -73,7 +74,7 @@ framed 117 bytes of payload
 initialize is a request: params InitializeParams -> result InitializeResult
 client pid = 4242
 root uri = file:///work
-result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.2.0"}}
+result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.3.0"}}
 ```
 
 ## 用法
@@ -206,6 +207,20 @@ struct TextDocumentContentChangeEvent
 - **整数枚举** → C3 `constset`：`DiagnosticSeverity { ERROR = 1, WARNING = 2, ... }`，编码成 JSON 整数。
   赋值给 `Object` 时不能直接把 `constset` 写进去，要先落到整型临时变量
   （`long tmp = (long)sev; target = tmp;`），生成器已处理。
+
+  每个整数枚举旁边生成一个判值函数，解码时用它决定"未声明的值"的命运：
+
+  ```c3
+  fn bool text_document_sync_kind_is_declared(long v) @inline
+  {
+  	return v == 0 || v == 1 || v == 2;
+  }
+  ```
+
+  - **开放集合**（metaModel 标 `supportsCustomValues` 的 3 个：`ErrorCodes`、`LSPErrorCodes`、`WatchKind`）：
+    未声明的值原样保留。`FileSystemWatcher.kind = 8` 能解出来，也能原样编回去——对端只是用了本版本没听过的位。
+  - **封闭集合**（其余 22 个）：未声明的值是协议违例，解码返回 `DECODE_ERROR`。`DiagnosticSeverity: 99`
+    不会变成一个含义不明的数字，也不会被当成合法严重级别传给上层。
 - **字符串枚举** → `alias X = String` + 逐值常量（`SEMANTIC_TOKEN_TYPES_NAMESPACE = "namespace"`）。
   LSP 里字符串枚举是开放集合，用 `String` 不丢信息，常量只是方便书写。
 
@@ -441,6 +456,9 @@ switch (catch err = f) { ... }
   不是空串——规范规定对端必须按这个默认值理解。
 - 长度先比后加（`content_length > buf.len - body_at`），`Content-Length` 报到 `usize.max` 也不会整数回绕成"完整帧"。
 - 切片一律用"起点 + 长度"形式（`buf[start : len]`），避免 C3 里 `..` 是闭区间导致的越界。
+- **批量被按名字拒绝**：base protocol 写明不支持 JSON-RPC batch，所以 `is_batch_body(body)` 只看首个非空白字节是否为 `[`，
+  `single_message(tmem, body)` 对数组体抛 `BATCH_NOT_SUPPORTED`。没有这层守卫的话，一个 batch 体会一路走到某个解码器，
+  最后报成 `TYPE_MISMATCH`——结果虽对，但对端看到的是"字段类型错了"，而不是"你不该批量发"。
 
 ## 测试策略
 
@@ -453,19 +471,21 @@ switch (catch err = f) { ... }
 2. **行为测试（14 个，`test/spec_test.c3`）**：三态（缺键 / null / 有值）、`Field` 方法族与 `Maybe`、`InitializeParams`
    的 or 字段与 `workspaceFolders` 变体、缺失必需键报 `MISSING_FIELD`、or 变体判别、literal 变体、map、诊断结构、
    字符串枚举开放集合、`SelectionRange` 递归、`LSPAny` 透传、`blank_*` 不变量、方法表查询。
-3. **对抗性测试（13 个，`test/edge_case_test.c3`）**：真实客户端会发、但"干净往返"测不到的东西——整数写进 `decimal`、
+3. **对抗性测试（14 个，`test/edge_case_test.c3`）**：真实客户端会发、但"干净往返"测不到的东西——整数写进 `decimal`、
    `integer` / `uinteger` 的两端边界（`±2^31`、`2^31-1` 接受，越界拒绝）、浮点写进 `integer`、必需键为 `null`、
    未知枚举值、`DocumentFilter` 三个变体的判别、UTF-8 消息与 `Content-Length` 字节数、`Content-Type` 带 charset、
    长度前导零 / 空白 / 负数 / 接近 `usize.max`，以及一份完整的 `textDocument/publishDiagnostics` 负载
    （`code` / `codeDescription` / `tags` / `relatedInformation` / `data` 全带）解→编→再解。
-4. **帧协议测试（8 个，`test/rpc_test.c3`）**：编码形状、带 `Content-Type` 往返、半包（头不全 / 体不全）、
-   缺长度 / 坏长度 / 坏头行、小写头名、多帧流（顺序、游标、残缺尾巴不计数）。
+4. **帧协议测试（12 个，`test/rpc_test.c3`）**：编码形状、带 `Content-Type` 往返、半包（头不全 / 体不全）、
+   缺长度 / 坏长度 / 坏头行、小写头名、多帧流（顺序、游标、残缺尾巴不计数），以及批量体被 `BATCH_NOT_SUPPORTED` 按名字拒绝。
 
 第 1 层管"形状对"，第 2、3 层管"语义对"，而 `tools/audit.py` 管第 1 层到不了的地方：它不跑 C3，
 直接拿生成结果和 metaModel 对表——每个结构的扁平化属性集合与可选性必须完全相等，每个枚举的每个取值必须在场，
 方法表必须恰好覆盖 95 个方法，1054 个编解码函数必须都带文档块并写明 `@return`，每个整数成员必须有对应的 `@require`，
 文档里不许出现 `<summary>` 一类的 XML 标签、`//!` 假注释或反引号描述。
-结果是 `387/387 结构、40 枚举、95 方法、1054 文档、10 个整数联合变体全部设防、0 差异`。
+它还核两件"文档与代码必须同源"的事：每个封闭整数枚举的判值函数列出的值必须与 metaModel 完全一致且确有解码点调用它，每个解码函数体里 `return X~` 出现的 fault 必须写在自己的 `@return?` 里。
+
+结果是 `387/387 结构、1095 个 @Json 线名、40 枚举（22 封闭设防 / 3 开放放行）、95 方法、1054 文档、10 个整数联合变体全部设防、0 差异`。
 
 ## 与 gen-lsp-types 的差异
 
@@ -478,6 +498,8 @@ switch (catch err = f) { ... }
 | URI | `Uri` newtype 包 `String` | `alias = String` |
 | 编解码 | serde derive | 生成 `T.to_object(&self, Allocator)` + `decode_t(Allocator, Object*)` |
 | JSON 键名 | `#[serde(rename)]` / 成员名 | 成员 `@Json("wireKey")` 注解，落成 `@tag("json", ...)`，编译期可反射 |
+| 批量消息 | 交给传输层，通常静默忽略 | `lsp_rpc::is_batch_body` + `single_message`，抛 `BATCH_NOT_SUPPORTED` |
+| 枚举越界 | serde 反序列化默认拒绝整条消息 | 封闭集合拒绝（`DECODE_ERROR`），开放集合原样保留 |
 | JSON 表示 | `serde_json::Value` | `std::collections::object` 的 `Object*` DOM |
 | 递归类型 | 天然可 `Box` | 值语义会无限大，唯一成环的 `SelectionRange` 用指针 |
 | 构造便利 | `Default` 派生 | `blank_<snake>(Allocator)`（map 初始化、必需字段递归填充） |
@@ -505,6 +527,7 @@ switch (catch err = f) { ... }
 | `blank_*` 构造函数 | 527 |
 | 编解码函数的文档块（`to_object` + `decode_*`） | 1054 |
 | `@Json` 成员注解（JSON 线名） | 1095 |
+| 封闭整数枚举的判值函数（`<name>_is_declared`） | 22（47 处解码点调用；3 个开放集合不设防） |
 | `@since` 自定义注解 | 588（220 处类型声明 + 368 处编解码函数） |
 | `@require` 契约 | 38（24 个标量字段 + 3 个 `uinteger[]` + 11 个联合变体） |
 | 生成式往返测试 | 439（跳过 88） |

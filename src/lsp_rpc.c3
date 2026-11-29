@@ -18,7 +18,9 @@ the JSON body
 *>
 module lsp_rpc;
 
+import std::collections::object;
 import std::core::dstring;
+import std::encoding::json;
 
 <*
  The header/body separator. Per the base protocol every header line ends with a
@@ -46,6 +48,9 @@ excuse BAD_LENGTH;
 
 <* A header line is not of the form `Name: value`. *>
 excuse MALFORMED_HEADER;
+
+<* The peer sent a JSON-RPC batch array, which the base protocol forbids. *>
+excuse BATCH_NOT_SUPPORTED;
 
 <*
  One decoded frame: a JSON document plus the transport metadata around it.
@@ -294,4 +299,47 @@ fn usz count_frames(String buf)
 		count++;
 	}
 	return count;
+}
+
+// ---------------------------------------------------------------- batch guard
+
+<*
+ True when `body` is a JSON array, i.e. an attempt to batch several messages.
+
+ The base protocol is explicit: "The protocol currently does not support JSON-RPC
+ batch messages; protocol clients and servers must not send JSON-RPC requests in
+ batches." A body whose first non-whitespace byte is `[` is exactly that, and the
+ check runs on the raw text so the caller can name the refusal before paying for
+ a parse.
+
+ @param body : "the frame body as it arrived, without the headers"
+ @return "true when the body would be a batch array"
+*>
+fn bool is_batch_body(String body)
+{
+	for (usz i = 0; i < body.len; i++)
+	{
+		char c = body[i];
+		if (c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
+		return c == '[';
+	}
+	return false;
+}
+
+<*
+ Parse one message body, refusing a batch array with `BATCH_NOT_SUPPORTED`.
+
+ Every frame carries exactly one JSON-RPC message, so an array is a protocol
+ error and not an empty result: handing it to a decoder would surface as
+ `TYPE_MISMATCH`, which reads like a malformed field rather than a violated rule.
+
+ @param a : "allocator that owns the parsed DOM"
+ @param body : "the frame body as it arrived, without the headers"
+ @return "the parsed message, always a JSON object"
+ @return? BATCH_NOT_SUPPORTED, json::UNEXPECTED_CHARACTER, json::INVALID_ESCAPE_SEQUENCE, json::INVALID_NUMBER, json::MAX_DEPTH_REACHED : "no message, or the reason this body is not a single message"
+*>
+fn Object*? single_message(Allocator a, String body)
+{
+	if (is_batch_body(body)) return BATCH_NOT_SUPPORTED~;
+	return json::parse(a, body);
 }

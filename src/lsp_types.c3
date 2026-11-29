@@ -6759,7 +6759,7 @@ const String DOCUMENT_DIAGNOSTIC_REPORT_KIND_UNCHANGED = "unchanged";
 <*
  Predefined error codes.
 
- Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+ Integer values form an open set: a constant is provided for every value the metaModel declares, and the protocol lets a peer invent more, so decoding accepts any integer.
 *>
 constset ErrorCodes
 {
@@ -6775,7 +6775,7 @@ constset ErrorCodes
 }
 
 <*
- Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+ Integer values form an open set: a constant is provided for every value the metaModel declares, and the protocol lets a peer invent more, so decoding accepts any integer.
 *>
 constset LSPErrorCodes
 {
@@ -6855,6 +6855,17 @@ constset SymbolKind
 }
 
 <*
+ True when `v` is one of the 26 values `SymbolKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool symbol_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3 || v == 4 || v == 5 || v == 6 || v == 7 || v == 8 || v == 9 || v == 10 || v == 11 || v == 12 || v == 13 || v == 14 || v == 15 || v == 16 || v == 17 || v == 18 || v == 19 || v == 20 || v == 21 || v == 22 || v == 23 || v == 24 || v == 25 || v == 26;
+}
+
+<*
  Symbol tags are extra annotations that tweak the rendering of a symbol.
 
 
@@ -6866,6 +6877,17 @@ constset SymbolTag
 {
 	// Render a symbol as obsolete, usually using a strike-out.
 	DEPRECATED = 1
+}
+
+<*
+ True when `v` is one of the 1 values `SymbolTag` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool symbol_tag_is_declared(long v) @inline
+{
+	return v == 1;
 }
 
 <*
@@ -6922,6 +6944,17 @@ constset InlayHintKind
 }
 
 <*
+ True when `v` is one of the 2 values `InlayHintKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool inlay_hint_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2;
+}
+
+<*
  The message type
 
  Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
@@ -6940,6 +6973,17 @@ constset MessageType
 	//
 	// Since 3.18.0
 	DEBUG = 5
+}
+
+<*
+ True when `v` is one of the 5 values `MessageType` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool message_type_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3 || v == 4 || v == 5;
 }
 
 <*
@@ -6962,6 +7006,17 @@ constset TextDocumentSyncKind
 }
 
 <*
+ True when `v` is one of the 3 values `TextDocumentSyncKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool text_document_sync_kind_is_declared(long v) @inline
+{
+	return v == 0 || v == 1 || v == 2;
+}
+
+<*
  Represents reasons why a text document is saved.
 
  Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
@@ -6975,6 +7030,17 @@ constset TextDocumentSaveReason
 	AFTER_DELAY = 2,
 	// When the editor lost focus.
 	FOCUS_OUT = 3
+}
+
+<*
+ True when `v` is one of the 3 values `TextDocumentSaveReason` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool text_document_save_reason_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3;
 }
 
 <*
@@ -7012,6 +7078,17 @@ constset CompletionItemKind
 }
 
 <*
+ True when `v` is one of the 25 values `CompletionItemKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool completion_item_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3 || v == 4 || v == 5 || v == 6 || v == 7 || v == 8 || v == 9 || v == 10 || v == 11 || v == 12 || v == 13 || v == 14 || v == 15 || v == 16 || v == 17 || v == 18 || v == 19 || v == 20 || v == 21 || v == 22 || v == 23 || v == 24 || v == 25;
+}
+
+<*
  Completion item tags are extra annotations that tweak the rendering of a completion
  item.
 
@@ -7024,6 +7101,17 @@ constset CompletionItemTag
 {
 	// Render a completion as obsolete, usually using a strike-out.
 	DEPRECATED = 1
+}
+
+<*
+ True when `v` is one of the 1 values `CompletionItemTag` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool completion_item_tag_is_declared(long v) @inline
+{
+	return v == 1;
 }
 
 <*
@@ -7045,6 +7133,17 @@ constset InsertTextFormat
 	//
 	// See also: https://microsoft.github.io/language-server-protocol/specifications/specification-current/#snippet_syntax
 	SNIPPET = 2
+}
+
+<*
+ True when `v` is one of the 2 values `InsertTextFormat` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool insert_text_format_is_declared(long v) @inline
+{
+	return v == 1 || v == 2;
 }
 
 <*
@@ -7075,6 +7174,17 @@ constset InsertTextMode
 }
 
 <*
+ True when `v` is one of the 2 values `InsertTextMode` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool insert_text_mode_is_declared(long v) @inline
+{
+	return v == 1 || v == 2;
+}
+
+<*
  A document highlight kind.
 
  Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
@@ -7087,6 +7197,17 @@ constset DocumentHighlightKind
 	READ = 2,
 	// Write-access of a symbol, like writing to a variable.
 	WRITE = 3
+}
+
+<*
+ True when `v` is one of the 3 values `DocumentHighlightKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool document_highlight_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3;
 }
 
 <*
@@ -7173,6 +7294,17 @@ constset CodeActionTag
 {
 	// Marks the code action as LLM-generated.
 	LLMGENERATED = 1
+}
+
+<*
+ True when `v` is one of the 1 values `CodeActionTag` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool code_action_tag_is_declared(long v) @inline
+{
+	return v == 1;
 }
 
 <*
@@ -7292,6 +7424,17 @@ constset InlineCompletionTriggerKind
 }
 
 <*
+ True when `v` is one of the 2 values `InlineCompletionTriggerKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool inline_completion_trigger_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2;
+}
+
+<*
  A set of predefined position encoding kinds.
 
 
@@ -7330,7 +7473,18 @@ constset FileChangeType
 }
 
 <*
- Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+ True when `v` is one of the 3 values `FileChangeType` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool file_change_type_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3;
+}
+
+<*
+ Integer values form an open set: a constant is provided for every value the metaModel declares, and the protocol lets a peer invent more, so decoding accepts any integer.
 *>
 constset WatchKind
 {
@@ -7360,6 +7514,17 @@ constset DiagnosticSeverity
 }
 
 <*
+ True when `v` is one of the 4 values `DiagnosticSeverity` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool diagnostic_severity_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3 || v == 4;
+}
+
+<*
  The diagnostic tags.
 
 
@@ -7381,6 +7546,17 @@ constset DiagnosticTag
 }
 
 <*
+ True when `v` is one of the 2 values `DiagnosticTag` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool diagnostic_tag_is_declared(long v) @inline
+{
+	return v == 1 || v == 2;
+}
+
+<*
  How a completion was triggered
 
  Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
@@ -7395,6 +7571,17 @@ constset CompletionTriggerKind
 	TRIGGER_CHARACTER = 2,
 	// Completion was re-triggered as current completion list is incomplete
 	TRIGGER_FOR_INCOMPLETE_COMPLETIONS = 3
+}
+
+<*
+ True when `v` is one of the 3 values `CompletionTriggerKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool completion_trigger_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3;
 }
 
 <*
@@ -7419,6 +7606,17 @@ constset ApplyKind
 }
 
 <*
+ True when `v` is one of the 2 values `ApplyKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool apply_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2;
+}
+
+<*
  How a signature help was triggered.
 
 
@@ -7434,6 +7632,17 @@ constset SignatureHelpTriggerKind
 	TRIGGER_CHARACTER = 2,
 	// Signature help was triggered by the cursor moving or by the document content changing.
 	CONTENT_CHANGE = 3
+}
+
+<*
+ True when `v` is one of the 3 values `SignatureHelpTriggerKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool signature_help_trigger_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2 || v == 3;
 }
 
 <*
@@ -7453,6 +7662,17 @@ constset CodeActionTriggerKind
 	// This typically happens when current selection in a file changes, but can
 	// also be triggered when file content changes.
 	AUTOMATIC = 2
+}
+
+<*
+ True when `v` is one of the 2 values `CodeActionTriggerKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool code_action_trigger_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2;
 }
 
 <*
@@ -7484,6 +7704,17 @@ constset NotebookCellKind
 	MARKUP = 1,
 	// A code-cell is source code.
 	CODE = 2
+}
+
+<*
+ True when `v` is one of the 2 values `NotebookCellKind` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool notebook_cell_kind_is_declared(long v) @inline
+{
+	return v == 1 || v == 2;
 }
 
 <*
@@ -7523,6 +7754,17 @@ constset PrepareSupportDefaultBehavior
 	// The client's default behavior is to select the identifier
 	// according the to language's syntax rule.
 	IDENTIFIER = 1
+}
+
+<*
+ True when `v` is one of the 1 values `PrepareSupportDefaultBehavior` declares.
+
+ Decoding uses this to reject anything else: the metaModel marks this
+ enumeration as closed, so an unknown integer is a protocol violation.
+*>
+fn bool prepare_support_default_behavior_is_declared(long v) @inline
+{
+	return v == 1;
 }
 
 <*

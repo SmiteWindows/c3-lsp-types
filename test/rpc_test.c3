@@ -3,6 +3,7 @@
 module lsp_rpc_test;
 
 import lsp_rpc;
+import std::collections::object;
 import std::core::dstring;
 
 fn void test_encode_shape() @test
@@ -141,4 +142,58 @@ fn void test_stream_of_frames() @test
 	}
 	assert(seen == 3, "three frames are decoded");
 	assert(cursor == stream.len, "cursor lands at the end of the stream");
+}
+
+// ---------------------------------------------------------------- batch guard
+
+fn void test_batch_body_detection() @test
+{
+	// The base protocol forbids batching, so this must be recognised on the raw
+	// text, before any decoder sees an array where it expected an object.
+	assert(lsp_rpc::is_batch_body(`[{"jsonrpc":"2.0","id":1}]`), "array body is a batch");
+	assert(lsp_rpc::is_batch_body("  \r\n\t[{}]"), "leading whitespace does not hide it");
+	assert(!lsp_rpc::is_batch_body(`{"jsonrpc":"2.0","id":1}`), "object body is not a batch");
+	assert(!lsp_rpc::is_batch_body(""), "empty body is not a batch");
+	assert(!lsp_rpc::is_batch_body("null"), "JSON null is not a batch");
+}
+
+fn void test_single_message_refuses_batch() @test
+{
+	// A named refusal, not a stray TYPE_MISMATCH from some decoder.
+	if (catch err = lsp_rpc::single_message(tmem, `[{"jsonrpc":"2.0","method":"exit"}]`))
+	{
+		assert(err == lsp_rpc::BATCH_NOT_SUPPORTED, "batch is refused by name");
+	}
+	else
+	{
+		assert(false, "a batch body must not parse as one message");
+	}
+}
+
+fn void test_single_message_parses_one_object() @test
+{
+	Object* o = lsp_rpc::single_message(tmem, `{"jsonrpc":"2.0","id":7}`)!!;
+	assert(o.is_map(), "a single message parses into an object");
+	assert(o.get("id")!!.to_value(long)!! == 7, "the body is decoded, not copied");
+
+	// Malformed JSON still fails, and with the parser's fault rather than ours.
+	if (catch err = lsp_rpc::single_message(tmem, `{"jsonrpc":`))
+	{
+		assert(err != lsp_rpc::BATCH_NOT_SUPPORTED, "truncated JSON is not a batch");
+	}
+	else
+	{
+		assert(false, "truncated JSON must fail");
+	}
+}
+
+fn void test_batch_survives_the_frame_round_trip() @test
+{
+	// The guard must still see the array after a body has been framed and cut
+	// back out, which is the path a real transport takes.
+	String batch = `[{"jsonrpc":"2.0","id":1},{"jsonrpc":"2.0","id":2}]`;
+	String frame = lsp_rpc::encode(tmem, batch);
+	lsp_rpc::Frame f = lsp_rpc::first_frame(frame)!!;
+	assert(f.body == batch, "framing is byte-transparent");
+	assert(lsp_rpc::is_batch_body(f.body), "and the guard still recognises it");
 }

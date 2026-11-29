@@ -293,6 +293,13 @@ class Gen:
         self.aliases = OrderedDict((a["name"], a["type"]) for a in meta["typeAliases"])
         self.alias_decls = OrderedDict((a["name"], a) for a in meta["typeAliases"])
         self.enums = OrderedDict((e["name"], e) for e in meta["enumerations"])
+        # Integer enumerations may be open: `supportsCustomValues` says the listed
+        # values are only the predefined ones, and a peer may invent more (LSP's
+        # ErrorCodes / LSPErrorCodes / WatchKind are like that). Those must not be
+        # range-checked on decode; the closed ones must be.
+        self.open_enums = {
+            e["name"] for e in meta["enumerations"] if e.get("supportsCustomValues")
+        }
         self.requests = meta["requests"]
         self.notifications = meta["notifications"]
         self.or_types = OrderedDict()      # name -> list of variant type dicts
@@ -681,9 +688,20 @@ class Emit:
             if name in self.g.enums:
                 if self.g.enums[name]["type"].get("name") == "string":
                     lines.append(f"{indent}{target} = {src}.to_value(String)!;")
-                else:
+                elif name in self.g.open_enums:
+                    # Open set: the declared values are the predefined ones only,
+                    # so an unknown integer is a legal value and must survive.
                     n = self.fresh("_num")
                     lines.append(f"{indent}long {n} = {src}.to_value(long)!;")
+                    lines.append(f"{indent}{target} = ({name}){n};")
+                else:
+                    # Closed set: the metaModel enumerates every legal value, so an
+                    # out-of-set integer is a protocol violation, not a new value.
+                    n = self.fresh("_num")
+                    lines.append(f"{indent}long {n} = {src}.to_value(long)!;")
+                    lines.append(
+                        f"{indent}if (!{snake(name)}_is_declared({n})) return DECODE_ERROR~;"
+                    )
                     lines.append(f"{indent}{target} = ({name}){n};")
                 return
             lines.append(f"{indent}{target} = decode_{snake(name)}(a, {src})!;")
@@ -777,8 +795,13 @@ class Emit:
                 out.append(f"const String {const_name(name)}_{const_name(v['name'])} = \"{self.escape_string(v['value'])}\";")
         else:
             doc = (e.get("documentation") or "").strip()
-            note = ("Integer values form a closed set (a constset): decoding rejects any value "
-                    "the metaModel does not declare.")
+            if name in self.g.open_enums:
+                note = ("Integer values form an open set: a constant is provided for every value "
+                        "the metaModel declares, and the protocol lets a peer invent more, so "
+                        "decoding accepts any integer.")
+            else:
+                note = ("Integer values form a closed set (a constset): decoding rejects any value "
+                        "the metaModel does not declare.")
             doc = f"{doc}\n\n{note}" if doc else note
             out.extend(doc_block(doc, since=e.get("since")))
             out.append(f"constset {name}")
@@ -789,6 +812,21 @@ class Emit:
                 comma = "," if i < len(e["values"]) - 1 else ""
                 out.append(f"\t{const_name(v['name'])} = {v['value']}{comma}")
             out.append("}")
+            if name not in self.g.open_enums:
+                # The decoder's membership test lives next to the values it tests,
+                # so adding or removing a value cannot leave a stale range check.
+                out.append("")
+                out.append("<*")
+                out.append(f" True when `v` is one of the {len(e['values'])} values `{name}` declares.")
+                out.append("")
+                out.append(" Decoding uses this to reject anything else: the metaModel marks this")
+                out.append(" enumeration as closed, so an unknown integer is a protocol violation.")
+                out.append("*>")
+                out.append(f"fn bool {snake(name)}_is_declared(long v) @inline")
+                out.append("{")
+                tests = " || ".join(f"v == {v['value']}" for v in e["values"])
+                out.append(f"\treturn {tests};")
+                out.append("}")
         out.append("")
         self.decls.extend(out)
 

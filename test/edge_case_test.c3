@@ -120,15 +120,36 @@ fn void test_integer_rejects_fraction() @test
 	}
 }
 
-fn void test_unknown_enum_value_survives() @test
+fn void test_closed_enum_rejects_unknown_value() @test
 {
-	// A newer client can send a severity this build never heard of. Losing it
-	// (or trapping) would be worse than carrying it through unchanged.
-	Diagnostic d = parse_diagnostic(`{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":1}},"message":"m","severity":99}`)!!;
-	assert((long)d.severity.value == 99, "unknown constset value is preserved");
+	// `DiagnosticSeverity` is a closed set in the metaModel: 1..4 and nothing
+	// else. Inventing a fifth value is a protocol violation, not forward
+	// compatibility, so the decoder refuses the message instead of carrying a
+	// number whose meaning nobody defined.
+	if (catch parse_diagnostic(`{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":1}},"message":"m","severity":99}`))
+	{
+		// expected
+	}
+	else
+	{
+		assert(false, "an out-of-set closed enum must be rejected");
+	}
 
-	Object* back = d.to_object(tmem);
-	assert(back.get("severity")!!.to_value(long)!! == 99, "unknown value re-encodes unchanged");
+	// The declared values still decode.
+	Diagnostic ok = parse_diagnostic(`{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":1}},"message":"m","severity":2}`)!!;
+	assert(ok.severity.value == lsp_types::DiagnosticSeverity.WARNING, "declared value decodes");
+}
+
+fn void test_open_enum_accepts_unknown_value() @test
+{
+	// `WatchKind` is marked `supportsCustomValues` in the metaModel, so a peer may
+	// send bits this build never heard of and they must survive untouched.
+	Object* o = json::parse(tmem, `{"globPattern":"**/*.c3","kind":8}`)!!;
+	FileSystemWatcher w = lsp_types::decode_file_system_watcher(tmem, o)!!;
+	assert((long)w.kind.value == 8, "open enum keeps an unknown value");
+
+	Object* back = w.to_object(tmem);
+	assert(back.get("kind")!!.to_value(long)!! == 8, "and writes it back unchanged");
 }
 
 fn void test_required_null_is_an_error() @test
