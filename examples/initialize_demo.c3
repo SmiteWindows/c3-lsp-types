@@ -67,9 +67,16 @@ fn void main()
 
 	ServerInfo server_info;
 	server_info.name = "c3-lsp-types";
-	server_info.version.set("0.3.0");
+	server_info.version.set("0.4.0");
 	result.server_info.set(server_info);
 
 	String response = json::marshal_try(tmem, result.to_object(tmem))!!;
 	io::printfn("result = %s", response);
+
+	// ---- 6) envelope: the result goes back under the id the client used
+	lsp_rpc::RequestId id = lsp_rpc::read_id(message)!!;
+	Object* reply = lsp_rpc::response_message(tmem, id, result.to_object(tmem));
+	String wire_reply = lsp_rpc::encode(tmem, json::marshal_try(tmem, reply)!!);
+	io::printfn("reply = %d bytes, jsonrpc %s, id echoed",
+		wire_reply.len, reply.get_string("jsonrpc")!!);
 }

@@ -365,6 +365,92 @@ def audit_since(meta, structures):
     return problems
 
 
+def c3_function_body(text, name):
+    """Return the source of the function called `name`, signature and braces included."""
+    lines = text.split("\n")
+    start = None
+    for i, line in enumerate(lines):
+        if line.startswith("fn ") and re.search(rf"\b{re.escape(name)}\(", line):
+            start = i
+            break
+    if start is None:
+        return None
+    depth = 0
+    seen = False
+    body = []
+    for line in lines[start:]:
+        body.append(line)
+        depth += line.count("{") - line.count("}")
+        if "{" in line:
+            seen = True
+        if seen and depth == 0:
+            break
+    return "\n".join(body)
+
+
+# The four base-protocol envelopes live in JSON-RPC 2.0, not in the metaModel, so
+# they must never appear in the generated types, and each hand-written builder has
+# to keep the member combination the spec allows and no other.
+ENVELOPE_NAMES = ("RequestMessage", "ResponseMessage", "NotificationMessage", "ResponseError")
+
+
+def audit_envelopes(types_text, rpc_text):
+    problems = []
+    stray = 0
+    for name in ENVELOPE_NAMES:
+        if re.search(rf"^\s*(?:struct|enum|alias|constset) {name}\b", types_text, re.M):
+            problems.append(f"src/lsp_types.c3: defines {name}, which belongs to the base protocol")
+            stray += 1
+    if '"jsonrpc"' in types_text:
+        problems.append(
+            'src/lsp_types.c3: mentions "jsonrpc"; the base protocol is not part of the metaModel'
+        )
+        stray += 1
+
+    # (required member writes, forbidden member writes). The two forbidden lists
+    # together are the "exactly one of result and error" rule.
+    rules = {
+        "response_message": (['set("jsonrpc"', 'set("result"'], ['set("error"']),
+        "error_message": (['set("jsonrpc"', 'set("error"'], ['set("result"']),
+        "notification_message": (['set("jsonrpc"', 'set("method"'], ['set("id"', "write_to("]),
+        "request_message": (['set("jsonrpc"', 'set("method"', "write_to("], []),
+    }
+    builders = 0
+    for name, (needs, forbids) in rules.items():
+        body = c3_function_body(rpc_text, name)
+        if body is None:
+            problems.append(f"src/lsp_rpc.c3: missing builder {name}")
+            continue
+        builders += 1
+        problems += [f"{name}: does not write {n!r}" for n in needs if n not in body]
+        problems += [f"{name}: must not write {n!r}" for n in forbids if n in body]
+
+    write_to = c3_function_body(rpc_text, "write_to")
+    if write_to is None:
+        problems.append("RequestId.write_to: missing")
+    else:
+        problems += [
+            f"RequestId.write_to: tag {tag} is not written"
+            for tag in ("INTEGER", "STRING", "UNKNOWN")
+            if f"case {tag}:" not in write_to
+        ]
+        if write_to.count('set("id"') != 3:
+            problems.append('RequestId.write_to: each of the three tags must write an "id" member')
+
+    read_id = c3_function_body(rpc_text, "read_id")
+    if read_id is None:
+        problems.append("read_id: missing")
+    else:
+        problems += [
+            f"read_id: {n} missing from the tag test"
+            for n in ("is_int()", "is_string()", "is_null()", "return BAD_ID~;")
+            if n not in read_id
+        ]
+
+    print(f"envelope builders checked: {builders}; envelope types in generated code: {stray}")
+    return problems
+
+
 def main():
     global DECLS
     meta = json.load(open(MM, encoding="utf-8"))
@@ -491,6 +577,10 @@ def main():
         open(os.path.join(ROOT, "src", "lsp_codec.c3"), encoding="utf-8").read(),
     )
     problems += enum_problems
+    problems += audit_envelopes(
+        "\n".join(src),
+        open(os.path.join(ROOT, "src", "lsp_rpc.c3"), encoding="utf-8").read(),
+    )
 
     print(f"structures checked: {checked}/{len(structures)}")
     print(f"@Json wire keys: {keyed} members, {len(codec_keys)} codecs cross-checked")

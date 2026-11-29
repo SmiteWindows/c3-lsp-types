@@ -6,7 +6,7 @@
 本项目做同一件事，目标语言换成 C3：同一份 metaModel，产出 C3 类型声明 + 逐类型编解码函数，没有手写维护的类型。
 
 `src/lsp_types.c3`、`src/lsp_codec.c3`、`test/generated_roundtrip_test.c3` 全部由 `tools/generate.py` 生成，
-手改会在下次生成时被覆盖。`src/lsp_rpc.c3`、`test/spec_test.c3`、`test/rpc_test.c3`、`examples/` 是手写代码。
+手改会在下次生成时被覆盖。`src/lsp_rpc.c3`、`test/spec_test.c3`、`test/rpc_test.c3`、`test/message_test.c3`、`examples/` 是手写代码。
 
 ## 目录
 
@@ -16,13 +16,14 @@ c3-lsp-types/
 ├─ src/
 │  ├─ lsp_types.c3                 # 类型、常量、枚举、文档注释、blank_*、method 表
 │  ├─ lsp_codec.c3                 # to_object / decode_* 编解码，带文档注释与 @require 契约
-│  └─ lsp_rpc.c3                   # 手写的 base protocol 帧（Content-Length）编解码
+│  └─ lsp_rpc.c3                   # 手写的 base protocol：帧（Content-Length）、请求 id、三种信封
 ├─ test/
 │  ├─ generated_roundtrip_test.c3   # 439 个生成式往返测试
 │  ├─ spec_test.c3                  # 14 个手写行为测试（三态、or 判别、递归、方法表……）
 │  ├─ edge_case_test.c3             # 14 个对抗性测试（整数写进 decimal、越界 integer、封闭/开放枚举、UTF-8 帧……）
 │  ├─ rpc_test.c3                   # 12 个帧协议测试（含批量拒绝）
 │  ├─ json_attr_test.c3             # 5 个 @Json 线名测试（编译期覆盖、键名文本、与 codec 一致）
+│  ├─ message_test.c3               # 16 个信封测试（id 类型、result/error 二选一、null id、跨帧往返）
 │  └─ keyword_escape_test.c3         # 生成器产出：保留字转义的真编译检查
 ├─ examples/
 │  └─ initialize_demo.c3            # 可运行 demo：帧 → 解码 → 构造 → 编码
@@ -39,22 +40,23 @@ c3-lsp-types/
 
 ```bash
 c3c build lsp-types               # out/lsp-types.lib + out/headers/
-c3c test                          # 收集所有 @test 并运行：486 passed, 0 failed
+c3c test                          # 收集所有 @test 并运行：502 passed, 0 failed
 c3c build example && ./out/example.exe
 c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
-python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 文档格式 / @since，0 差异
+python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 4 信封 / 文档格式 / @since，0 差异
 python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
 ```
 
 当前状态（可复现）：
 
 ```
-486 tests run.
-Test Result: PASSED: 486 passed, 0 failed, 0 skipped.
+502 tests run.
+Test Result: PASSED: 502 passed, 0 failed, 0 skipped.
 
 codec functions documented: 1054
 unions with integer arms guarded: 10
 @since annotations: 588 (185 codec docs on versioned structs)
+envelope builders checked: 4; envelope types in generated code: 0
 structures checked: 387/387
 @Json wire keys: 1095 members, 527 codecs cross-checked
 enumerations checked: 40
@@ -74,7 +76,8 @@ framed 117 bytes of payload
 initialize is a request: params InitializeParams -> result InitializeResult
 client pid = 4242
 root uri = file:///work
-result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.3.0"}}
+result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.4.0"}}
+reply = 178 bytes, jsonrpc 2.0, id echoed
 ```
 
 ## 用法
@@ -460,9 +463,45 @@ switch (catch err = f) { ... }
   `single_message(tmem, body)` 对数组体抛 `BATCH_NOT_SUPPORTED`。没有这层守卫的话，一个 batch 体会一路走到某个解码器，
   最后报成 `TYPE_MISMATCH`——结果虽对，但对端看到的是"字段类型错了"，而不是"你不该批量发"。
 
+## 消息信封与请求 id（`lsp_rpc`）
+
+信封属于 JSON-RPC 2.0，不属于 metaModel：`metaModel.json` 里没有 `RequestMessage` / `ResponseMessage` /
+`ResponseError` / `NotificationMessage`，`jsonrpc` 这个成员名在生成的 `lsp_types.c3` 里出现 **0 次**。
+所以信封不进生成文件（`tools/audit.py` 把它当错误报），而是手写在 `lsp_rpc` 里，只用 `Object*` DOM，
+不依赖 `lsp_types` 的任何一个类型。服务端完全可以自己拼信封——前提是自己扛住下面五条，它们没有一条能靠"写得小心"长期保证：
+
+| 不变量 | 破坏之后对端看到什么 |
+| --- | --- |
+| 成功的响应**必须**带 `result`，没有返回值时写 `null` 而不是省略 | 部分客户端把缺字段当解析错误，直接丢弃响应 |
+| `result` 与 `error` 恰好一个 | 两个都在，行为未定义 |
+| `id` 必须按原 JSON 类型回显（`1` 仍是数字，`"1"` 仍是字符串） | id 匹配不上，请求永远挂着 |
+| 请求带 `id`，通知不带 | 通知带 id 会被当成请求，对端等你回包 |
+| 无法确定 `id` 时（parse error / invalid request）响应写 `"id": null` | 用 `0` 或 `""` 冒充，会误配到真实请求 |
+
+因此这里给的不是"一套信封类型"，而是四个构造器 + 一个带 tag 的 id：
+
+```c3
+lsp_rpc::RequestId id = lsp_rpc::id_of_int(7);             // 或 id_of_string("7")、id_unknown()
+Object* ok   = lsp_rpc::response_message(tmem, id, result); // result 为 null 时写 "result": null
+Object* ko   = lsp_rpc::error_message(tmem, id,
+                 (long)lsp_types::LSPErrorCodes.REQUEST_CANCELLED, "cancelled by the client");
+Object* note = lsp_rpc::notification_message(tmem, lsp_types::METHOD__PROGRESS, params);
+Object* req  = lsp_rpc::request_message(tmem, id, lsp_types::METHOD_INITIALIZE, params);
+```
+
+- `RequestIdKind` 三态：`INTEGER` / `STRING` / `UNKNOWN`。成员**平铺**（不是 `union`），与生成的 `CancelParamsId`
+  写法一致：`kind` 决定哪个成员有意义，`write_to` / `read_id` 是仅有的两个读它的人。这样既没有 `union`
+  读非活动成员的未定义行为，也不靠调用方自觉——没被选中的那一半只是惰性数据，永远不会被当成 id。
+- `equals` 认 tag：`1` 永不等于 `"1"`；两个 `UNKNOWN` 相等（同一种"没有 id"），但 `UNKNOWN` 不等于任何真实 id，
+  于是 parse error 的响应不可能误配到某个待回请求上。
+- `read_id(Object*)` 同时服务 request、response 和 `$/cancelRequest` 的 params（三者写法相同）：没有 `id` 报 `NO_ID`
+  （即通知），`1.5` / `true` / 数组 / 对象报 `BAD_ID`，`null` 归为 `UNKNOWN`。不做宽松强转——强转出来的 id
+  对端配不上，比一次明确的拒绝更糟。
+- `error_message` 的 `code` 是 `long`：constset 成员需要显式 `(long)` 转换（C3 不允许 constset→整数的隐式转换）。
+
 ## 测试策略
 
-四层，全部是 `@test`，`c3c test` 一把跑完：
+五层，全部是 `@test`，`c3c test` 一把跑完：
 
 1. **生成式往返（439 个）**：对每个可构造的类型，`blank_*` → `to_object` → `json::marshal` → `json::parse` →
    `decode_*` → `to_object` → `marshal`，比对两次 JSON 文本完全一致。这层保证"编码器和解码器互为逆"，
@@ -479,13 +518,20 @@ switch (catch err = f) { ... }
 4. **帧协议测试（12 个，`test/rpc_test.c3`）**：编码形状、带 `Content-Type` 往返、半包（头不全 / 体不全）、
    缺长度 / 坏长度 / 坏头行、小写头名、多帧流（顺序、游标、残缺尾巴不计数），以及批量体被 `BATCH_NOT_SUPPORTED` 按名字拒绝。
 
+5. **信封测试（16 个，`test/message_test.c3`）**：`1` 与 `"1"` 互不相等；整数 id 出线后仍是数字、字符串 id 仍是字符串；
+   成功响应即使没有返回值也必须带 `"result": null`；错误响应没有 `result`、成功响应没有 `error`；`error.data` 给了才写；
+   通知不写 `id`、没有 `params` 时不写 `params`；请求连同参数走完整帧再解回来；`1.5` 与 `true` 作为 id 被 `BAD_ID` 拒绝；
+   `id: null` 归为 `UNKNOWN` 并能原样写回；带引号、反斜杠、制表符、换行与多字节字符的 id 经帧往返字节不变；
+   `$/cancelRequest` 的 params 与请求 id 直接可比；`UNKNOWN` 永远不等于真实 id；四种信封都写 `jsonrpc: "2.0"`。
+
 第 1 层管"形状对"，第 2、3 层管"语义对"，而 `tools/audit.py` 管第 1 层到不了的地方：它不跑 C3，
 直接拿生成结果和 metaModel 对表——每个结构的扁平化属性集合与可选性必须完全相等，每个枚举的每个取值必须在场，
 方法表必须恰好覆盖 95 个方法，1054 个编解码函数必须都带文档块并写明 `@return`，每个整数成员必须有对应的 `@require`，
 文档里不许出现 `<summary>` 一类的 XML 标签、`//!` 假注释或反引号描述。
+信封另有两组规则：生成的 `lsp_types.c3` 里不许出现四个信封类型名或 `jsonrpc` 字面量（base protocol 不属于 metaModel），四个构造器必须各写 `jsonrpc`、`result` 与 `error` 严格二选一、通知既不许写 `id` 也不许调 `write_to`，`RequestId.write_to` 的三个 tag 必须都落笔到 `id` 成员。
 它还核两件"文档与代码必须同源"的事：每个封闭整数枚举的判值函数列出的值必须与 metaModel 完全一致且确有解码点调用它，每个解码函数体里 `return X~` 出现的 fault 必须写在自己的 `@return?` 里。
 
-结果是 `387/387 结构、1095 个 @Json 线名、40 枚举（22 封闭设防 / 3 开放放行）、95 方法、1054 文档、10 个整数联合变体全部设防、0 差异`。
+结果是 `387/387 结构、1095 个 @Json 线名、40 枚举（22 封闭设防 / 3 开放放行）、95 方法、1054 文档、10 个整数联合变体全部设防、4 个信封构造器、0 差异`。
 
 ## 与 gen-lsp-types 的差异
 
@@ -530,6 +576,7 @@ switch (catch err = f) { ... }
 | 封闭整数枚举的判值函数（`<name>_is_declared`） | 22（47 处解码点调用；3 个开放集合不设防） |
 | `@since` 自定义注解 | 588（220 处类型声明 + 368 处编解码函数） |
 | `@require` 契约 | 38（24 个标量字段 + 3 个 `uinteger[]` + 11 个联合变体） |
+| 手写信封构造器（`lsp_rpc`） | 4（request / response / error / notification） |
 | 生成式往返测试 | 439（跳过 88） |
 
 继承注意点：`CreateFile` / `RenameFile` / `DeleteFile` 的 `kind` 与 `ResourceOperation` 重复且类型不同，
@@ -571,7 +618,12 @@ https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaM
 - 字符串枚举不校验取值（开放集合），整数枚举的未知值也原样保留——LSP 的枚举是可扩展的，解码比报错更合适。
 - or 变体判别是"必需键齐全 + JSON 类型匹配"的启发式，必填键集合完全相同的两个变体按 metaModel 顺序决胜。
 - `LSPAny` 是 DOM 指针，生命周期跟随传入的 `Allocator`，解码时要保证分配器活得比数据久。
-- 只有单条消息的帧编解码，没有 JSON-RPC 的批量数组、`$/cancelRequest` 之类的会话状态机。
+- 批量数组按规范拒绝、信封与请求 id 已有，缺的是**会话状态机**：不跟踪 pending 请求、不区分 `initialize` 前后、
+  不自动回 `-32800`。`$/cancelRequest` 需要调用方自己的 pending 表配合 `RequestId.equals` 处理——库不代发响应，
+  因为规范把它定义为建议性的，替使用者回包只会掩盖真正的并发问题。
+- `c3c build lsp-types` 产出的 `out/lsp-types.lib` 里没有可链接的 LSP 符号：C3 静态库只保留被外部引用的符号，
+  而本项目没有 `@export`（把 1054 个函数导成 C ABI 没有意义），实测往 `lsp_rpc` 里塞一个 400 字节的未引用字符串，
+  产物字节数一点没变。分发请用 `out/c3_lsp_types.c3l`（source lib）；`.lib` 只当"整库能编过"的检查。
 - `blank_*` 造出的是"能编码出去的最小实例"，不是语义上有意义的默认值（比如 `Position` 是 `{0,0}`）。
 
 ## 许可与归属

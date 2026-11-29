@@ -15,6 +15,11 @@ the JSON body
  Reading is treated as a stream problem: a partial buffer is not an error, it is
  simply `NEED_MORE_DATA`. The caller keeps the buffer and a cursor, and every
  successful call advances the cursor past exactly one frame.
+
+ The module also spells the message shapes themselves — the request id and the
+ three envelopes — because those belong to JSON-RPC 2.0 rather than to the LSP
+ metaModel. They depend on nothing but the `Object*` DOM, so a server can use
+ them without touching the generated types.
 *>
 module lsp_rpc;
 
@@ -342,4 +347,279 @@ fn Object*? single_message(Allocator a, String body)
 {
 	if (is_batch_body(body)) return BATCH_NOT_SUPPORTED~;
 	return json::parse(a, body);
+}
+
+// --------------------------------------------------------------- request ids
+
+<* The value every message carries in its `jsonrpc` member. *>
+const String JSONRPC_VERSION = "2.0";
+
+<*
+ The JSON type of a request id.
+
+ A peer may send an integer or a string, and the two are different ids even when
+ they print alike: `1` and `"1"` are not interchangeable. The third arm is not a
+ value the peer can send as a request id — it records that the id could not be
+ determined at all, which is what a parse-error response has to answer with.
+*>
+enum RequestIdKind : char
+{
+	INTEGER,
+	STRING,
+	UNKNOWN,
+}
+
+<*
+ One request id, tagged so the integer form, the string form and the absent form
+ never mix.
+
+ The members are flat rather than an untagged union, matching how the generated
+ types spell their own two-variant ids (`CancelParamsId`): `kind` alone decides
+ which member carries the value, and only `write_to` and `read_id` look at it,
+ so no caller can read the wrong half by accident.
+*>
+struct RequestId
+{
+	RequestIdKind kind;
+	long integer;  // INTEGER
+	String string;  // STRING
+}
+
+<*
+ An integer id, e.g. `1`.
+
+ @param value : "the id the peer used"
+ @return "the same id, tagged as an integer"
+*>
+fn RequestId id_of_int(long value) @inline
+{
+	return { .kind = RequestIdKind.INTEGER, .integer = value };
+}
+
+<*
+ A string id, e.g. `"1"`.
+
+ @param value : "the id the peer used; the bytes are kept verbatim"
+ @return "the same id, tagged as a string"
+*>
+fn RequestId id_of_string(String value) @inline
+{
+	return { .kind = RequestIdKind.STRING, .string = value };
+}
+
+<*
+ The id of a response whose request could not be identified.
+
+ The base protocol says such a response must carry `id: null`; that is a third
+ state, not an integer or a string, so it gets its own tag instead of being
+ smuggled through as `0` or `""`.
+
+ @return "an id that writes as JSON null"
+*>
+fn RequestId id_unknown() @inline
+{
+	return { .kind = RequestIdKind.UNKNOWN };
+}
+
+<*
+ True for `id_unknown()`, i.e. when the message this id came from had no
+ identifiable request behind it.
+
+ @return "true when the id is the absent form"
+*>
+fn bool RequestId.is_unknown(&self) @inline
+{
+	return self.kind == RequestIdKind.UNKNOWN;
+}
+
+<*
+ Equality that respects the tag: `1` never equals `"1"`.
+
+ Two unknown ids compare equal — they are the same absence of an id — but an
+ unknown id never equals a real one, which is what keeps a parse-error response
+ from ever matching a pending request.
+
+ @param other : "the id to compare against"
+ @return "true when both ids name the same request"
+*>
+fn bool RequestId.equals(&self, RequestId other)
+{
+	if (self.kind != other.kind) return false;
+	switch (self.kind)
+	{
+		case INTEGER:
+			return self.integer == other.integer;
+		case STRING:
+			return self.string == other.string;
+		case UNKNOWN:
+			return true;
+	}
+}
+
+<*
+ Write this id into `message` under the key `id`, in the JSON type it carries.
+
+ @param message : "the message being built; an existing id member is replaced"
+*>
+fn void RequestId.write_to(&self, Object* message)
+{
+	switch (self.kind)
+	{
+		case INTEGER:
+			message.set("id", self.integer);
+		case STRING:
+			message.set("id", self.string);
+		case UNKNOWN:
+			message.set("id", object::new_null());
+	}
+}
+
+<* `message` carries no `id` member at all, so it is a notification. *>
+excuse NO_ID;
+
+<* `message` carries an `id`, but it is not an integer or a string. *>
+excuse BAD_ID;
+
+<*
+ The id of `message`.
+
+ The same function serves a request, a response and a `$/cancelRequest` params
+ object, because all three spell the id the same way; that is also why a
+ cancel request compares with `equals` without any conversion step.
+
+ A missing `id` is a notification, reported as `NO_ID` rather than as a
+ malformed id. Anything else in that slot — a fraction, a bool, an object — is
+ `BAD_ID`: coercing it would make the response echo an id the peer cannot match,
+ and the peer would wait forever instead of seeing one clear refusal.
+
+ @param message : "a decoded message, or a params object that carries an id"
+ @return "the id as it arrived, tag included"
+ @return? NO_ID, BAD_ID : "no id member, or an id that is neither an integer nor a string"
+*>
+fn RequestId? read_id(Object* message)
+{
+	Object*? found = message.get("id");
+	if (catch found) return NO_ID~;
+	Object* id = found;
+
+	if (id.is_int())
+	{
+		long? number = id.to_value(long);
+		if (catch number) return BAD_ID~;
+		return id_of_int(number);
+	}
+	if (id.is_string())
+	{
+		String? text = id.to_value(String);
+		if (catch text) return BAD_ID~;
+		return id_of_string(text);
+	}
+	if (id.is_null()) return id_unknown();
+	return BAD_ID~;
+}
+
+<*
+ True when `message` is a notification, i.e. it has no `id` member to answer.
+
+ @param message : "a decoded message"
+ @return "true when there is no id to echo back"
+*>
+fn bool is_notification(Object* message) @inline
+{
+	return !message.has_key("id");
+}
+
+// ------------------------------------------------------------------ envelopes
+
+<*
+ Build a successful response.
+
+ `result` is written even when it is JSON null: the base protocol requires the
+ member on success, so "this method returns nothing" and "this member is
+ missing" have to stay distinguishable. A `null` argument means the former.
+
+ @param a : "allocator that owns the message"
+ @param id : "the id of the request being answered"
+ @param result : "the result DOM, or null for a method that returns nothing"
+ @return "a complete response, with the `jsonrpc`, `id` and `result` members set"
+*>
+fn Object* response_message(Allocator a, RequestId id, Object* result)
+{
+	if (result == null) result = object::new_null();
+
+	Object* message = object::new_obj(a);
+	message.set("jsonrpc", JSONRPC_VERSION);
+	id.write_to(message);
+	message.set("result", result);
+	return message;
+}
+
+<*
+ Build an error response.
+
+ Only one of `result` and `error` may appear, so the two constructors are
+ separate and neither can produce the forbidden combination.
+
+ @param a : "allocator that owns the message"
+ @param id : "the id of the request being answered, or id_unknown() when it could not be read"
+ @param code : "a JSON-RPC or LSP error code, e.g. LSPErrorCodes.REQUEST_CANCELLED"
+ @param message : "a short, human readable description of the failure"
+ @param data : "extra machine readable detail, or null to omit the member"
+ @return "a complete error response, with the `jsonrpc`, `id` and `error` members set"
+*>
+fn Object* error_message(Allocator a, RequestId id, long code, String message, Object* data = null)
+{
+	Object* error = object::new_obj(a);
+	error.set("code", code);
+	error.set("message", message);
+	if (data != null) error.set("data", data);
+
+	Object* envelope = object::new_obj(a);
+	envelope.set("jsonrpc", JSONRPC_VERSION);
+	id.write_to(envelope);
+	envelope.set("error", error);
+	return envelope;
+}
+
+<*
+ Build a notification, the shape used for every message that must not be
+ answered.
+
+ No `id` is written, so the receiver cannot mistake it for a request, and
+ `params` is omitted rather than nulled when there is nothing to send.
+
+ @param a : "allocator that owns the message"
+ @param method : "the method name, e.g. lsp_types::METHOD__PROGRESS"
+ @param params : "the params DOM, or null to omit the member"
+ @return "a complete notification, with `jsonrpc`, `method` and, when given, `params`"
+*>
+fn Object* notification_message(Allocator a, String method, Object* params = null)
+{
+	Object* message = object::new_obj(a);
+	message.set("jsonrpc", JSONRPC_VERSION);
+	message.set("method", method);
+	if (params != null) message.set("params", params);
+	return message;
+}
+
+<*
+ Build a request, the shape a client sends to a server.
+
+ A server rarely needs this — it answers instead — but a test, a client and a
+ proxy all do, and the id handling is exactly what the other side has to match.
+
+ @param a : "allocator that owns the message"
+ @param id : "the id this request will be answered with"
+ @param method : "the method name"
+ @param params : "the params DOM, or null to omit the member"
+ @return "a complete request, with `jsonrpc`, `id`, `method` and, when given, `params`"
+*>
+fn Object* request_message(Allocator a, RequestId id, String method, Object* params = null)
+{
+	Object* message = object::new_obj(a);
+	message.set("jsonrpc", JSONRPC_VERSION);
+	id.write_to(message);
+	message.set("method", method);
+	if (params != null) message.set("params", params);
+	return message;
 }
