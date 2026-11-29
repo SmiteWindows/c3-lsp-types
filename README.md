@@ -111,6 +111,29 @@ String response = json::marshal_try(tmem, result.to_object(tmem))!!;
 
 `examples/initialize_demo.c3` 就是这段的完整可运行版本，`c3c build example` 会编译它。
 
+### 作为依赖使用（写自己的语言服务器）
+
+本仓库多带一个 `source-lib` target，可以把整个库打成一个 C3 包：
+
+```
+c3c build c3_lsp_types        # -> out/c3_lsp_types.c3l（约 220 KB）
+```
+
+使用方 `project.json`：
+
+```json
+{
+  "dependency-search-paths": ["../c3-lsp-types/out"],
+  "dependencies": ["c3_lsp_types"]
+}
+```
+
+随后 `import lsp_types;` / `import lsp_rpc;` 照常写 —— 模块名取自源码里的 `module` 声明，与包名无关。
+本地联调不想打包时，也可以直接把 `"../c3-lsp-types/src/**"` 加进 `sources`，效果相同。
+
+target 名只能用小写字母、数字和下划线（`c3c` 会拒绝 `c3-lsp-types` 这种带连字符的名字），
+所以包名是 `c3_lsp_types`，模块名仍是 `lsp_types`。
+
 ### 方法表：字符串 -> 类型化调度
 
 metaModel 的方法条目生成成常量表，运行期用字符串 switch 查（不是线性扫 map）：
