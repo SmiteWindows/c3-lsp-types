@@ -32,6 +32,25 @@ import std::core::mem;
 excuse DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH;
 
 <*
+ JSON wire key of a member, as written in the protocol.
+
+ `@Json("uri")` is an attribute macro for the standard `@tag("json", "uri")`,
+ so the key of a property is data, not a string literal buried in the codec.
+ It is readable at compile time:
+
+ - `$reflect(T.member).get_tag("json")` gives the key of one member.
+ - `$foreach $m : T::members` plus `$m.get_tag("json")` walks a struct.
+
+ `c3c docgen --json` lists `@Json` under the module's `attrdefs`; the key of
+ an individual member is not part of the JSON output, so reflection is the
+ way to read it. The generated codec writes exactly these keys, and
+ `tools/audit.py` cross-checks the two, so a renamed property cannot drift.
+ Members of an untagged-union wrapper carry no key: the wrapper has no JSON
+ object of its own, it is written as the object of its active variant.
+*>
+attrmacro @Json(key) = @tag("json", key);
+
+<*
  Presence- and null-aware optional value.
 
  LSP's schema distinguishes three states for an optional property: the key is
@@ -171,14 +190,14 @@ alias RegExp = String;
 struct ImplementationParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 }
 
 <*
@@ -187,43 +206,43 @@ struct ImplementationParams
 *>
 struct Location
 {
-	DocumentUri uri;
-	Range range;
+	DocumentUri uri @Json("uri");
+	Range range @Json("range");
 }
 
 struct ImplementationRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 struct TypeDefinitionParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 }
 
 struct TypeDefinitionRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -232,10 +251,10 @@ struct TypeDefinitionRegistrationOptions
 struct WorkspaceFolder
 {
 	// The associated URI for this workspace folder.
-	Uri uri;
+	Uri uri @Json("uri");
 	// The name of the workspace folder. Used to refer to this
 	// workspace folder in the user interface.
-	String name;
+	String name @Json("name");
 }
 
 <*
@@ -244,7 +263,7 @@ struct WorkspaceFolder
 struct DidChangeWorkspaceFoldersParams
 {
 	// The actual workspace folder change event.
-	WorkspaceFoldersChangeEvent event;
+	WorkspaceFoldersChangeEvent event @Json("event");
 }
 
 <*
@@ -252,7 +271,7 @@ struct DidChangeWorkspaceFoldersParams
 *>
 struct ConfigurationParams
 {
-	ConfigurationItem[] items;
+	ConfigurationItem[] items @Json("items");
 }
 
 <*
@@ -261,12 +280,12 @@ struct ConfigurationParams
 struct DocumentColorParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 }
 
 <*
@@ -275,20 +294,20 @@ struct DocumentColorParams
 struct ColorInformation
 {
 	// The range in the document where this color appears.
-	Range range;
+	Range range @Json("range");
 	// The actual color value for this color range.
-	Color color;
+	Color color @Json("color");
 }
 
 struct DocumentColorRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -297,16 +316,16 @@ struct DocumentColorRegistrationOptions
 struct ColorPresentationParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The color to request presentations for.
-	Color color;
+	Color color @Json("color");
 	// The range where the color would be inserted. Serves as a context.
-	Range range;
+	Range range @Json("range");
 }
 
 struct ColorPresentation
@@ -314,14 +333,14 @@ struct ColorPresentation
 	// The label of this color presentation. It will be shown on the color
 	// picker header. By default this is also the text that is inserted when selecting
 	// this color presentation.
-	String label;
+	String label @Json("label");
 	// An {@link TextEdit edit} which is applied to a document when selecting
 	// this presentation for the color.  When `falsy` the {@link ColorPresentation.label label}
 	// is used.
-	Field{TextEdit} text_edit;
+	Field{TextEdit} text_edit @Json("textEdit");
 	// An optional array of additional {@link TextEdit text edits} that are applied when
 	// selecting this color presentation. Edits must not overlap with the main {@link ColorPresentation.textEdit edit} nor with themselves.
-	Field{TextEdit[]} additional_text_edits;
+	Field{TextEdit[]} additional_text_edits @Json("additionalTextEdits");
 }
 
 <*
@@ -330,12 +349,12 @@ struct ColorPresentation
 struct FoldingRangeParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 }
 
 <*
@@ -346,59 +365,59 @@ struct FoldingRange
 {
 	// The zero-based start line of the range to fold. The folded area starts after the line's last character.
 	// To be valid, the end must be zero or larger and smaller than the number of lines in the document.
-	uint start_line;
+	uint start_line @Json("startLine");
 	// The zero-based character offset from where the folded range starts. If not defined, defaults to the length of the start line.
-	Field{uint} start_character;
+	Field{uint} start_character @Json("startCharacter");
 	// The zero-based end line of the range to fold. The folded area ends with the line's last character.
 	// To be valid, the end must be zero or larger and smaller than the number of lines in the document.
-	uint end_line;
+	uint end_line @Json("endLine");
 	// The zero-based character offset before the folded range ends. If not defined, defaults to the length of the end line.
-	Field{uint} end_character;
+	Field{uint} end_character @Json("endCharacter");
 	// Describes the kind of the folding range such as 'comment' or 'region'. The kind
 	// is used to categorize folding ranges and used by commands like 'Fold all comments'.
 	// See {@link FoldingRangeKind} for an enumeration of standardized kinds.
-	Field{FoldingRangeKind} kind;
+	Field{FoldingRangeKind} kind @Json("kind");
 	// The text that the client should show when the specified range is
 	// collapsed. If not defined or not supported by the client, a default
 	// will be chosen by the client.
 	//
 	// Since 3.17.0
-	Field{String} collapsed_text;
+	Field{String} collapsed_text @Json("collapsedText");
 }
 
 struct FoldingRangeRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 struct DeclarationParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 }
 
 struct DeclarationRegistrationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -407,14 +426,14 @@ struct DeclarationRegistrationOptions
 struct SelectionRangeParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The positions inside the text document.
-	Position[] positions;
+	Position[] positions @Json("positions");
 }
 
 <*
@@ -424,32 +443,32 @@ struct SelectionRangeParams
 struct SelectionRange
 {
 	// The {@link Range range} of this selection range.
-	Range range;
+	Range range @Json("range");
 	// The parent selection range containing this range. Therefore `parent.range` must contain `this.range`.
-	Field{SelectionRange*} parent;
+	Field{SelectionRange*} parent @Json("parent");
 }
 
 struct SelectionRangeRegistrationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 struct WorkDoneProgressCreateParams
 {
 	// The token to be used to report progress.
-	ProgressToken token;
+	ProgressToken token @Json("token");
 }
 
 struct WorkDoneProgressCancelParams
 {
 	// The token to be used to report progress.
-	ProgressToken token;
+	ProgressToken token @Json("token");
 }
 
 <*
@@ -460,11 +479,11 @@ struct WorkDoneProgressCancelParams
 struct CallHierarchyPrepareParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 }
 
 <*
@@ -476,23 +495,23 @@ struct CallHierarchyPrepareParams
 struct CallHierarchyItem
 {
 	// The name of this item.
-	String name;
+	String name @Json("name");
 	// The kind of this item.
-	SymbolKind kind;
+	SymbolKind kind @Json("kind");
 	// Tags for this item.
-	Field{SymbolTag[]} tags;
+	Field{SymbolTag[]} tags @Json("tags");
 	// More detail for this item, e.g. the signature of a function.
-	Field{String} detail;
+	Field{String} detail @Json("detail");
 	// The resource identifier of this item.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The range enclosing this symbol not including leading/trailing whitespace but everything else, e.g. comments and code.
-	Range range;
+	Range range @Json("range");
 	// The range that should be selected and revealed when this symbol is being picked, e.g. the name of a function.
 	// Must be contained by the {@link CallHierarchyItem.range `range`}.
-	Range selection_range;
+	Range selection_range @Json("selectionRange");
 	// A data entry field that is preserved between a call hierarchy prepare and
 	// incoming calls or outgoing calls requests.
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -504,11 +523,11 @@ struct CallHierarchyRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -519,11 +538,11 @@ struct CallHierarchyRegistrationOptions
 struct CallHierarchyIncomingCallsParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
-	CallHierarchyItem item;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
+	CallHierarchyItem item @Json("item");
 }
 
 <*
@@ -534,10 +553,10 @@ struct CallHierarchyIncomingCallsParams
 struct CallHierarchyIncomingCall
 {
 	// The item that makes the call.
-	CallHierarchyItem from;
+	CallHierarchyItem from @Json("from");
 	// The ranges at which the calls appear. This is relative to the caller
 	// denoted by {@link CallHierarchyIncomingCall.from `this.from`}.
-	Range[] from_ranges;
+	Range[] from_ranges @Json("fromRanges");
 }
 
 <*
@@ -548,11 +567,11 @@ struct CallHierarchyIncomingCall
 struct CallHierarchyOutgoingCallsParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
-	CallHierarchyItem item;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
+	CallHierarchyItem item @Json("item");
 }
 
 <*
@@ -563,11 +582,11 @@ struct CallHierarchyOutgoingCallsParams
 struct CallHierarchyOutgoingCall
 {
 	// The item that is called.
-	CallHierarchyItem to;
+	CallHierarchyItem to @Json("to");
 	// The range at which this item is called. This is the range relative to the caller, e.g the item
 	// passed to {@link CallHierarchyItemProvider.provideCallHierarchyOutgoingCalls `provideCallHierarchyOutgoingCalls`}
 	// and not {@link CallHierarchyOutgoingCall.to `this.to`}.
-	Range[] from_ranges;
+	Range[] from_ranges @Json("fromRanges");
 }
 
 <*
@@ -576,12 +595,12 @@ struct CallHierarchyOutgoingCall
 struct SemanticTokensParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 }
 
 <*
@@ -593,9 +612,9 @@ struct SemanticTokens
 	// the client will include the result id in the next semantic token request.
 	// A server can then instead of computing all semantic tokens again simply
 	// send a delta.
-	Field{String} result_id;
+	Field{String} result_id @Json("resultId");
 	// The actual tokens.
-	uint[] data;
+	uint[] data @Json("data");
 }
 
 <*
@@ -603,7 +622,7 @@ struct SemanticTokens
 *>
 struct SemanticTokensPartialResult
 {
-	uint[] data;
+	uint[] data @Json("data");
 }
 
 <*
@@ -613,18 +632,18 @@ struct SemanticTokensRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The legend used by the server
-	SemanticTokensLegend legend;
+	SemanticTokensLegend legend @Json("legend");
 	// Server supports providing semantic tokens for a specific range
 	// of a document.
-	Field{SemanticTokensOptionsRange} range;
+	Field{SemanticTokensOptionsRange} range @Json("range");
 	// Server supports providing semantic tokens for a full document.
-	Field{SemanticTokensOptionsFull} full;
+	Field{SemanticTokensOptionsFull} full @Json("full");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -633,15 +652,15 @@ struct SemanticTokensRegistrationOptions
 struct SemanticTokensDeltaParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The result id of a previous response. The result Id can either point to a full response
 	// or a delta response depending on what was received last.
-	String previous_result_id;
+	String previous_result_id @Json("previousResultId");
 }
 
 <*
@@ -649,9 +668,9 @@ struct SemanticTokensDeltaParams
 *>
 struct SemanticTokensDelta
 {
-	Field{String} result_id;
+	Field{String} result_id @Json("resultId");
 	// The semantic token edits to transform a previous result into a new result.
-	SemanticTokensEdit[] edits;
+	SemanticTokensEdit[] edits @Json("edits");
 }
 
 <*
@@ -659,7 +678,7 @@ struct SemanticTokensDelta
 *>
 struct SemanticTokensDeltaPartialResult
 {
-	SemanticTokensEdit[] edits;
+	SemanticTokensEdit[] edits @Json("edits");
 }
 
 <*
@@ -668,14 +687,14 @@ struct SemanticTokensDeltaPartialResult
 struct SemanticTokensRangeParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The range the semantic tokens are requested for.
-	Range range;
+	Range range @Json("range");
 }
 
 <*
@@ -686,21 +705,21 @@ struct SemanticTokensRangeParams
 struct ShowDocumentParams
 {
 	// The uri to show.
-	Uri uri;
+	Uri uri @Json("uri");
 	// Indicates to show the resource in an external program.
 	// To show, for example, `https://code.visualstudio.com/`
 	// in the default WEB browser set `external` to `true`.
-	Field{bool} external;
+	Field{bool} external @Json("external");
 	// An optional property to indicate whether the editor
 	// showing the document should take focus or not.
 	// Clients might ignore this property if an external
 	// program is started.
-	Field{bool} take_focus;
+	Field{bool} take_focus @Json("takeFocus");
 	// An optional selection range if the document is a text
 	// document. Clients might ignore the property if an
 	// external program is started or the file is not a text
 	// file.
-	Field{Range} selection;
+	Field{Range} selection @Json("selection");
 }
 
 <*
@@ -711,17 +730,17 @@ struct ShowDocumentParams
 struct ShowDocumentResult
 {
 	// A boolean indicating if the show was successful.
-	bool success;
+	bool success @Json("success");
 }
 
 struct LinkedEditingRangeParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 }
 
 <*
@@ -733,22 +752,22 @@ struct LinkedEditingRanges
 {
 	// A list of ranges that can be edited together. The ranges must have
 	// identical length and contain identical text content. The ranges cannot overlap.
-	Range[] ranges;
+	Range[] ranges @Json("ranges");
 	// An optional word pattern (regular expression) that describes valid contents for
 	// the given ranges. If no pattern is provided, the client configuration's word
 	// pattern will be used.
-	Field{String} word_pattern;
+	Field{String} word_pattern @Json("wordPattern");
 }
 
 struct LinkedEditingRangeRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -760,7 +779,7 @@ struct LinkedEditingRangeRegistrationOptions
 struct CreateFilesParams
 {
 	// An array of all files/folders created in this operation.
-	FileCreate[] files;
+	FileCreate[] files @Json("files");
 }
 
 <*
@@ -780,7 +799,7 @@ struct CreateFilesParams
 struct WorkspaceEdit
 {
 	// Holds changes to existing resources.
-	Field{map::HashMap{String, TextEdit[]}} changes;
+	Field{map::HashMap{String, TextEdit[]}} changes @Json("changes");
 	// Depending on the client capability `workspace.workspaceEdit.resourceOperations` document changes
 	// are either an array of `TextDocumentEdit`s to express changes to n different text documents
 	// where each text document edit addresses a specific version of a text document. Or it can contain
@@ -791,14 +810,14 @@ struct WorkspaceEdit
 	//
 	// If a client neither supports `documentChanges` nor `workspace.workspaceEdit.resourceOperations` then
 	// only plain `TextEdit`s using the `changes` property are supported.
-	Field{WorkspaceEditDocumentChanges[]} document_changes;
+	Field{WorkspaceEditDocumentChanges[]} document_changes @Json("documentChanges");
 	// A map of change annotations that can be referenced in `AnnotatedTextEdit`s or create, rename and
 	// delete file / folder operations.
 	//
 	// Whether clients honor this property depends on the client capability `workspace.changeAnnotationSupport`.
 	//
 	// Since 3.16.0
-	Field{map::HashMap{String, ChangeAnnotation}} change_annotations;
+	Field{map::HashMap{String, ChangeAnnotation}} change_annotations @Json("changeAnnotations");
 }
 
 <*
@@ -809,7 +828,7 @@ struct WorkspaceEdit
 struct FileOperationRegistrationOptions
 {
 	// The actual filters.
-	FileOperationFilter[] filters;
+	FileOperationFilter[] filters @Json("filters");
 }
 
 <*
@@ -822,7 +841,7 @@ struct RenameFilesParams
 {
 	// An array of all files/folders renamed in this operation. When a folder is renamed, only
 	// the folder will be included, and not its children.
-	FileRename[] files;
+	FileRename[] files @Json("files");
 }
 
 <*
@@ -834,20 +853,20 @@ struct RenameFilesParams
 struct DeleteFilesParams
 {
 	// An array of all files/folders deleted in this operation.
-	FileDelete[] files;
+	FileDelete[] files @Json("files");
 }
 
 struct MonikerParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 }
 
 <*
@@ -858,22 +877,22 @@ struct MonikerParams
 struct Moniker
 {
 	// The scheme of the moniker. For example tsc or .Net
-	String scheme;
+	String scheme @Json("scheme");
 	// The identifier of the moniker. The value is opaque in LSIF however
 	// schema owners are allowed to define the structure if they want.
-	String identifier;
+	String identifier @Json("identifier");
 	// The scope in which the moniker is unique
-	UniquenessLevel unique;
+	UniquenessLevel unique @Json("unique");
 	// The moniker kind if known.
-	Field{MonikerKind} kind;
+	Field{MonikerKind} kind @Json("kind");
 }
 
 struct MonikerRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -884,11 +903,11 @@ struct MonikerRegistrationOptions
 struct TypeHierarchyPrepareParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 }
 
 <*
@@ -897,27 +916,27 @@ struct TypeHierarchyPrepareParams
 struct TypeHierarchyItem
 {
 	// The name of this item.
-	String name;
+	String name @Json("name");
 	// The kind of this item.
-	SymbolKind kind;
+	SymbolKind kind @Json("kind");
 	// Tags for this item.
-	Field{SymbolTag[]} tags;
+	Field{SymbolTag[]} tags @Json("tags");
 	// More detail for this item, e.g. the signature of a function.
-	Field{String} detail;
+	Field{String} detail @Json("detail");
 	// The resource identifier of this item.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The range enclosing this symbol not including leading/trailing whitespace
 	// but everything else, e.g. comments and code.
-	Range range;
+	Range range @Json("range");
 	// The range that should be selected and revealed when this symbol is being
 	// picked, e.g. the name of a function. Must be contained by the
 	// {@link TypeHierarchyItem.range `range`}.
-	Range selection_range;
+	Range selection_range @Json("selectionRange");
 	// A data entry field that is preserved between a type hierarchy prepare and
 	// supertypes or subtypes requests. It could also be used to identify the
 	// type hierarchy in the server, helping improve the performance on
 	// resolving supertypes and subtypes.
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -929,11 +948,11 @@ struct TypeHierarchyRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -944,11 +963,11 @@ struct TypeHierarchyRegistrationOptions
 struct TypeHierarchySupertypesParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
-	TypeHierarchyItem item;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
+	TypeHierarchyItem item @Json("item");
 }
 
 <*
@@ -959,11 +978,11 @@ struct TypeHierarchySupertypesParams
 struct TypeHierarchySubtypesParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
-	TypeHierarchyItem item;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
+	TypeHierarchyItem item @Json("item");
 }
 
 <*
@@ -974,17 +993,17 @@ struct TypeHierarchySubtypesParams
 struct InlineValueParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The document range for which inline values information will be returned.
-	Range range;
+	Range range @Json("range");
 	// Additional information about the context in which inline values information was
 	// requested.
-	InlineValueContext context;
+	InlineValueContext context @Json("context");
 }
 
 <*
@@ -994,13 +1013,13 @@ struct InlineValueParams
 *>
 struct InlineValueRegistrationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -1011,14 +1030,14 @@ struct InlineValueRegistrationOptions
 struct InlayHintParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The document range for which inlay hints should be computed.
-	Range range;
+	Range range @Json("range");
 }
 
 <*
@@ -1032,38 +1051,38 @@ struct InlayHint
 	//
 	// If multiple hints have the same position, they will be shown in the order
 	// they appear in the response.
-	Position position;
+	Position position @Json("position");
 	// The label of this hint. A human readable string or an array of
 	// InlayHintLabelPart label parts.
 	//
 	// *Note* that neither the string nor the label part can be empty.
-	InlayHintLabel label;
+	InlayHintLabel label @Json("label");
 	// The kind of this hint. Can be omitted in which case the client
 	// should fall back to a reasonable default.
-	Field{InlayHintKind} kind;
+	Field{InlayHintKind} kind @Json("kind");
 	// Optional text edits that are performed when accepting this inlay hint.
 	//
 	// *Note* that edits are expected to change the document so that the inlay
 	// hint (or its nearest variant) is now part of the document and the inlay
 	// hint itself is now obsolete.
-	Field{TextEdit[]} text_edits;
+	Field{TextEdit[]} text_edits @Json("textEdits");
 	// The tooltip text when you hover over this item.
-	Field{InlayHintTooltip} tooltip;
+	Field{InlayHintTooltip} tooltip @Json("tooltip");
 	// Render padding before the hint.
 	//
 	// Note: Padding should use the editor's background color, not the
 	// background color of the hint itself. That means padding can be used
 	// to visually align/separate an inlay hint.
-	Field{bool} padding_left;
+	Field{bool} padding_left @Json("paddingLeft");
 	// Render padding after the hint.
 	//
 	// Note: Padding should use the editor's background color, not the
 	// background color of the hint itself. That means padding can be used
 	// to visually align/separate an inlay hint.
-	Field{bool} padding_right;
+	Field{bool} padding_right @Json("paddingRight");
 	// A data entry field that is preserved on an inlay hint between
 	// a `textDocument/inlayHint` and a `inlayHint/resolve` request.
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -1073,16 +1092,16 @@ struct InlayHint
 *>
 struct InlayHintRegistrationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The server provides support to resolve additional
 	// information for an inlay hint item.
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -1093,16 +1112,16 @@ struct InlayHintRegistrationOptions
 struct DocumentDiagnosticParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The additional identifier  provided during registration.
-	Field{String} identifier;
+	Field{String} identifier @Json("identifier");
 	// The result id of a previous response if provided.
-	Field{String} previous_result_id;
+	Field{String} previous_result_id @Json("previousResultId");
 }
 
 <*
@@ -1112,7 +1131,7 @@ struct DocumentDiagnosticParams
 *>
 struct DiagnosticServerCancellationData
 {
-	bool retrigger_request;
+	bool retrigger_request @Json("retriggerRequest");
 }
 
 <*
@@ -1124,21 +1143,21 @@ struct DiagnosticRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// An optional identifier under which the diagnostics are
 	// managed by the client.
-	Field{String} identifier;
+	Field{String} identifier @Json("identifier");
 	// Whether the language has inter file dependencies meaning that
 	// editing code in one file can result in a different diagnostic
 	// set in another file. Inter file dependencies are common for
 	// most programming languages and typically uncommon for linters.
-	bool inter_file_dependencies;
+	bool inter_file_dependencies @Json("interFileDependencies");
 	// The server provides support for workspace diagnostics as well.
-	bool workspace_diagnostics;
+	bool workspace_diagnostics @Json("workspaceDiagnostics");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -1149,15 +1168,15 @@ struct DiagnosticRegistrationOptions
 struct WorkspaceDiagnosticParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The additional identifier provided during registration.
-	Field{String} identifier;
+	Field{String} identifier @Json("identifier");
 	// The currently known diagnostic reports with their
 	// previous result ids.
-	PreviousResultId[] previous_result_ids;
+	PreviousResultId[] previous_result_ids @Json("previousResultIds");
 }
 
 <*
@@ -1167,7 +1186,7 @@ struct WorkspaceDiagnosticParams
 *>
 struct WorkspaceDiagnosticReport
 {
-	WorkspaceDocumentDiagnosticReport[] items;
+	WorkspaceDocumentDiagnosticReport[] items @Json("items");
 }
 
 <*
@@ -1177,7 +1196,7 @@ struct WorkspaceDiagnosticReport
 *>
 struct WorkspaceDiagnosticReportPartialResult
 {
-	WorkspaceDocumentDiagnosticReport[] items;
+	WorkspaceDocumentDiagnosticReport[] items @Json("items");
 }
 
 <*
@@ -1188,10 +1207,10 @@ struct WorkspaceDiagnosticReportPartialResult
 struct DidOpenNotebookDocumentParams
 {
 	// The notebook document that got opened.
-	NotebookDocument notebook_document;
+	NotebookDocument notebook_document @Json("notebookDocument");
 	// The text documents that represent the content
 	// of a notebook cell.
-	TextDocumentItem[] cell_text_documents;
+	TextDocumentItem[] cell_text_documents @Json("cellTextDocuments");
 }
 
 <*
@@ -1202,13 +1221,13 @@ struct DidOpenNotebookDocumentParams
 struct NotebookDocumentSyncRegistrationOptions
 {
 	// The notebooks to be synced
-	NotebookDocumentSyncOptionsNotebookSelector[] notebook_selector;
+	NotebookDocumentSyncOptionsNotebookSelector[] notebook_selector @Json("notebookSelector");
 	// Whether save notification should be forwarded to
 	// the server. Will only be honored if mode === `notebook`.
-	Field{bool} save;
+	Field{bool} save @Json("save");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -1222,7 +1241,7 @@ struct DidChangeNotebookDocumentParams
 	// to the version after all provided changes have been applied. If
 	// only the text document content of a cell changes the notebook version
 	// doesn't necessarily have to change.
-	VersionedNotebookDocumentIdentifier notebook_document;
+	VersionedNotebookDocumentIdentifier notebook_document @Json("notebookDocument");
 	// The actual changes to the notebook document.
 	//
 	// The changes describe single state changes to the notebook document.
@@ -1236,7 +1255,7 @@ struct DidChangeNotebookDocumentParams
 	// - apply the 'notebookDocument/didChange' notifications in the order you receive them.
 	// - apply the `NotebookChangeEvent`s in a single notification in the order
 	//   you receive them.
-	NotebookDocumentChangeEvent change;
+	NotebookDocumentChangeEvent change @Json("change");
 }
 
 <*
@@ -1247,7 +1266,7 @@ struct DidChangeNotebookDocumentParams
 struct DidSaveNotebookDocumentParams
 {
 	// The notebook document that got saved.
-	NotebookDocumentIdentifier notebook_document;
+	NotebookDocumentIdentifier notebook_document @Json("notebookDocument");
 }
 
 <*
@@ -1258,10 +1277,10 @@ struct DidSaveNotebookDocumentParams
 struct DidCloseNotebookDocumentParams
 {
 	// The notebook document that got closed.
-	NotebookDocumentIdentifier notebook_document;
+	NotebookDocumentIdentifier notebook_document @Json("notebookDocument");
 	// The text documents that represent the content
 	// of a notebook cell that got closed.
-	TextDocumentIdentifier[] cell_text_documents;
+	TextDocumentIdentifier[] cell_text_documents @Json("cellTextDocuments");
 }
 
 <*
@@ -1272,17 +1291,17 @@ struct DidCloseNotebookDocumentParams
 struct InlineCompletionParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// Additional information about the context in which inline completions were
 	// requested.
-	InlineCompletionContext context;
+	InlineCompletionContext context @Json("context");
 }
 
 <*
@@ -1293,7 +1312,7 @@ struct InlineCompletionParams
 struct InlineCompletionList
 {
 	// The inline completion items
-	InlineCompletionItem[] items;
+	InlineCompletionItem[] items @Json("items");
 }
 
 <*
@@ -1304,13 +1323,13 @@ struct InlineCompletionList
 struct InlineCompletionItem
 {
 	// The text to replace the range with. Must be set.
-	InlineCompletionItemInsertText insert_text;
+	InlineCompletionItemInsertText insert_text @Json("insertText");
 	// A text that is used to decide if this inline completion should be shown. When `falsy` the {@link InlineCompletionItem.insertText} is used.
-	Field{String} filter_text;
+	Field{String} filter_text @Json("filterText");
 	// The range to replace. Must begin and end on the same line.
-	Field{Range} range;
+	Field{Range} range @Json("range");
 	// An optional {@link Command} that is executed *after* inserting this completion.
-	Field{Command} command;
+	Field{Command} command @Json("command");
 }
 
 <*
@@ -1320,13 +1339,13 @@ struct InlineCompletionItem
 *>
 struct InlineCompletionRegistrationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -1337,7 +1356,7 @@ struct InlineCompletionRegistrationOptions
 struct TextDocumentContentParams
 {
 	// The uri of the text document.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 }
 
 <*
@@ -1351,7 +1370,7 @@ struct TextDocumentContentResult
 	// any subsequent open notifications for the text document might differ
 	// from the returned content due to whitespace and line ending
 	// normalizations done on the client
-	String text;
+	String text @Json("text");
 }
 
 <*
@@ -1362,10 +1381,10 @@ struct TextDocumentContentResult
 struct TextDocumentContentRegistrationOptions
 {
 	// The schemes for which the server provides content.
-	String[] schemes;
+	String[] schemes @Json("schemes");
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 <*
@@ -1376,33 +1395,33 @@ struct TextDocumentContentRegistrationOptions
 struct TextDocumentContentRefreshParams
 {
 	// The uri of the text document to refresh.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 }
 
 struct RegistrationParams
 {
-	Registration[] registrations;
+	Registration[] registrations @Json("registrations");
 }
 
 struct UnregistrationParams
 {
-	Unregistration[] unregisterations;
+	Unregistration[] unregisterations @Json("unregisterations");
 }
 
 struct InitializeParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// The process Id of the parent process that started
 	// the server.
 	//
 	// Is `null` if the process has not been started by another process.
 	// If the parent process is not alive then the server should exit.
-	InitializeParamsProcessId process_id;
+	InitializeParamsProcessId process_id @Json("processId");
 	// Information about the client
 	//
 	// Since 3.15.0
-	Field{ClientInfo} client_info;
+	Field{ClientInfo} client_info @Json("clientInfo");
 	// The locale the client is currently showing the user interface
 	// in. This must not necessarily be the locale of the operating
 	// system.
@@ -1411,24 +1430,24 @@ struct InitializeParams
 	// (See https://en.wikipedia.org/wiki/IETF_language_tag)
 	//
 	// Since 3.16.0
-	Field{String} locale;
+	Field{String} locale @Json("locale");
 	// The rootPath of the workspace. Is null
 	// if no folder is open.
 	//
 	// deprecated in favour of rootUri.
-	Field{InitializeParamsRootPath} root_path;
+	Field{InitializeParamsRootPath} root_path @Json("rootPath");
 	// The rootUri of the workspace. Is null if no
 	// folder is open. If both `rootPath` and `rootUri` are set
 	// `rootUri` wins.
 	//
 	// deprecated in favour of workspaceFolders.
-	InitializeParamsRootUri root_uri;
+	InitializeParamsRootUri root_uri @Json("rootUri");
 	// The capabilities provided by the client (editor or tool)
-	ClientCapabilities capabilities;
+	ClientCapabilities capabilities @Json("capabilities");
 	// User provided initialization options.
-	Field{Object*} initialization_options;
+	Field{Object*} initialization_options @Json("initializationOptions");
 	// The initial trace setting. If omitted trace is disabled ('off').
-	Field{TraceValue} trace;
+	Field{TraceValue} trace @Json("trace");
 	// The workspace folders configured in the client when the server starts.
 	//
 	// This property is only available if the client supports workspace folders.
@@ -1436,7 +1455,7 @@ struct InitializeParams
 	// configured.
 	//
 	// Since 3.6.0
-	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders;
+	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders @Json("workspaceFolders");
 }
 
 <*
@@ -1445,11 +1464,11 @@ struct InitializeParams
 struct InitializeResult
 {
 	// The capabilities the language server provides.
-	ServerCapabilities capabilities;
+	ServerCapabilities capabilities @Json("capabilities");
 	// Information about the server.
 	//
 	// Since 3.15.0
-	Field{ServerInfo} server_info;
+	Field{ServerInfo} server_info @Json("serverInfo");
 }
 
 <*
@@ -1462,7 +1481,7 @@ struct InitializeError
 	// (1) show the message provided by the ResponseError to the user
 	// (2) user selects retry or cancel
 	// (3) if user selected retry the initialize method is sent again.
-	bool retry;
+	bool retry @Json("retry");
 }
 
 struct InitializedParams
@@ -1476,12 +1495,12 @@ struct InitializedParams
 struct DidChangeConfigurationParams
 {
 	// The actual changed settings
-	Object* settings;
+	Object* settings @Json("settings");
 }
 
 struct DidChangeConfigurationRegistrationOptions
 {
-	Field{DidChangeConfigurationRegistrationOptionsSection} section;
+	Field{DidChangeConfigurationRegistrationOptionsSection} section @Json("section");
 }
 
 <*
@@ -1490,25 +1509,25 @@ struct DidChangeConfigurationRegistrationOptions
 struct ShowMessageParams
 {
 	// The message type. See {@link MessageType}
-	MessageType type;
+	MessageType type @Json("type");
 	// The actual message.
-	String message;
+	String message @Json("message");
 }
 
 struct ShowMessageRequestParams
 {
 	// The message type. See {@link MessageType}
-	MessageType type;
+	MessageType type @Json("type");
 	// The actual message.
-	String message;
+	String message @Json("message");
 	// The message action items to present.
-	Field{MessageActionItem[]} actions;
+	Field{MessageActionItem[]} actions @Json("actions");
 }
 
 struct MessageActionItem
 {
 	// A short title like 'Retry', 'Open Log' etc.
-	String title;
+	String title @Json("title");
 }
 
 <*
@@ -1517,9 +1536,9 @@ struct MessageActionItem
 struct LogMessageParams
 {
 	// The message type. See {@link MessageType}
-	MessageType type;
+	MessageType type @Json("type");
 	// The actual message.
-	String message;
+	String message @Json("message");
 }
 
 <*
@@ -1528,7 +1547,7 @@ struct LogMessageParams
 struct DidOpenTextDocumentParams
 {
 	// The document that was opened.
-	TextDocumentItem text_document;
+	TextDocumentItem text_document @Json("textDocument");
 }
 
 <*
@@ -1538,7 +1557,7 @@ struct TextDocumentRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 }
 
 <*
@@ -1549,7 +1568,7 @@ struct DidChangeTextDocumentParams
 	// The document that did change. The version number points
 	// to the version after all provided content changes have
 	// been applied.
-	VersionedTextDocumentIdentifier text_document;
+	VersionedTextDocumentIdentifier text_document @Json("textDocument");
 	// The actual content changes. The content changes describe single state changes
 	// to the document. So if there are two content changes c1 (at array index 0) and
 	// c2 (at array index 1) for a document in state S then c1 moves the document from
@@ -1561,7 +1580,7 @@ struct DidChangeTextDocumentParams
 	// - apply the 'textDocument/didChange' notifications in the order you receive them.
 	// - apply the `TextDocumentContentChangeEvent`s in a single notification in the order
 	//   you receive them.
-	TextDocumentContentChangeEvent[] content_changes;
+	TextDocumentContentChangeEvent[] content_changes @Json("contentChanges");
 }
 
 <*
@@ -1571,9 +1590,9 @@ struct TextDocumentChangeRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 	// How documents are synced to the server.
-	TextDocumentSyncKind sync_kind;
+	TextDocumentSyncKind sync_kind @Json("syncKind");
 }
 
 <*
@@ -1582,7 +1601,7 @@ struct TextDocumentChangeRegistrationOptions
 struct DidCloseTextDocumentParams
 {
 	// The document that was closed.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 }
 
 <*
@@ -1591,10 +1610,10 @@ struct DidCloseTextDocumentParams
 struct DidSaveTextDocumentParams
 {
 	// The document that was saved.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// Optional the content when saved. Depends on the includeText value
 	// when the save notification was requested.
-	Field{String} text;
+	Field{String} text @Json("text");
 }
 
 <*
@@ -1604,9 +1623,9 @@ struct TextDocumentSaveRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 	// The client is supposed to include the content on save.
-	Field{bool} include_text;
+	Field{bool} include_text @Json("includeText");
 }
 
 <*
@@ -1615,9 +1634,9 @@ struct TextDocumentSaveRegistrationOptions
 struct WillSaveTextDocumentParams
 {
 	// The document that will be saved.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The 'TextDocumentSaveReason'.
-	TextDocumentSaveReason reason;
+	TextDocumentSaveReason reason @Json("reason");
 }
 
 <*
@@ -1627,10 +1646,10 @@ struct TextEdit
 {
 	// The range of the text document to be manipulated. To insert
 	// text into a document create a range where start === end.
-	Range range;
+	Range range @Json("range");
 	// The string to be inserted. For delete operations use an
 	// empty string.
-	String new_text;
+	String new_text @Json("newText");
 }
 
 <*
@@ -1639,7 +1658,7 @@ struct TextEdit
 struct DidChangeWatchedFilesParams
 {
 	// The actual file events.
-	FileEvent[] changes;
+	FileEvent[] changes @Json("changes");
 }
 
 <*
@@ -1648,7 +1667,7 @@ struct DidChangeWatchedFilesParams
 struct DidChangeWatchedFilesRegistrationOptions
 {
 	// The watchers to register.
-	FileSystemWatcher[] watchers;
+	FileSystemWatcher[] watchers @Json("watchers");
 }
 
 <*
@@ -1657,13 +1676,13 @@ struct DidChangeWatchedFilesRegistrationOptions
 struct PublishDiagnosticsParams
 {
 	// The URI for which diagnostic information is reported.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// Optional the version number of the document the diagnostics are published for.
 	//
 	// Since 3.15.0
-	Field{long} version;
+	Field{long} version @Json("version");
 	// An array of diagnostic information items.
-	Diagnostic[] diagnostics;
+	Diagnostic[] diagnostics @Json("diagnostics");
 }
 
 <*
@@ -1672,17 +1691,17 @@ struct PublishDiagnosticsParams
 struct CompletionParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The completion context. This is only available it the client specifies
 	// to send this using the client capability `textDocument.completion.contextSupport === true`
-	Field{CompletionContext} context;
+	Field{CompletionContext} context @Json("context");
 }
 
 <*
@@ -1698,40 +1717,40 @@ struct CompletionItem
 	//
 	// If label details are provided the label itself should
 	// be an unqualified name of the completion item.
-	String label;
+	String label @Json("label");
 	// Additional details for the label
 	//
 	// Since 3.17.0
-	Field{CompletionItemLabelDetails} label_details;
+	Field{CompletionItemLabelDetails} label_details @Json("labelDetails");
 	// The kind of this completion item. Based of the kind
 	// an icon is chosen by the editor.
-	Field{CompletionItemKind} kind;
+	Field{CompletionItemKind} kind @Json("kind");
 	// Tags for this completion item.
 	//
 	// Since 3.15.0
-	Field{CompletionItemTag[]} tags;
+	Field{CompletionItemTag[]} tags @Json("tags");
 	// A human-readable string with additional information
 	// about this item, like type or symbol information.
-	Field{String} detail;
+	Field{String} detail @Json("detail");
 	// A human-readable string that represents a doc-comment.
-	Field{CompletionItemDocumentation} documentation;
+	Field{CompletionItemDocumentation} documentation @Json("documentation");
 	// Indicates if this item is deprecated.
 	// deprecated Use `tags` instead.
-	Field{bool} deprecated;
+	Field{bool} deprecated @Json("deprecated");
 	// Select this item when showing.
 	//
 	// *Note* that only one completion item can be selected and that the
 	// tool / client decides which item that is. The rule is that the *first*
 	// item of those that match best is selected.
-	Field{bool} preselect;
+	Field{bool} preselect @Json("preselect");
 	// A string that should be used when comparing this item
 	// with other items. When `falsy` the {@link CompletionItem.label label}
 	// is used.
-	Field{String} sort_text;
+	Field{String} sort_text @Json("sortText");
 	// A string that should be used when filtering a set of
 	// completion items. When `falsy` the {@link CompletionItem.label label}
 	// is used.
-	Field{String} filter_text;
+	Field{String} filter_text @Json("filterText");
 	// A string that should be inserted into a document when selecting
 	// this completion. When `falsy` the {@link CompletionItem.label label}
 	// is used.
@@ -1743,20 +1762,20 @@ struct CompletionItem
 	// `console` is provided it will only insert `sole`. Therefore it is
 	// recommended to use `textEdit` instead since it avoids additional client
 	// side interpretation.
-	Field{String} insert_text;
+	Field{String} insert_text @Json("insertText");
 	// The format of the insert text. The format applies to both the
 	// `insertText` property and the `newText` property of a provided
 	// `textEdit`. If omitted defaults to `InsertTextFormat.PlainText`.
 	//
 	// Please note that the insertTextFormat doesn't apply to
 	// `additionalTextEdits`.
-	Field{InsertTextFormat} insert_text_format;
+	Field{InsertTextFormat} insert_text_format @Json("insertTextFormat");
 	// How whitespace and indentation is handled during completion
 	// item insertion. If not provided the clients default value depends on
 	// the `textDocument.completion.insertTextMode` client capability.
 	//
 	// Since 3.16.0
-	Field{InsertTextMode} insert_text_mode;
+	Field{InsertTextMode} insert_text_mode @Json("insertTextMode");
 	// An {@link TextEdit edit} which is applied to a document when selecting
 	// this completion. When an edit is provided the value of
 	// {@link CompletionItem.insertText insertText} is ignored.
@@ -1777,7 +1796,7 @@ struct CompletionItem
 	// contained and starting at the same position.
 	//
 	// Since 3.16.0: additional type `InsertReplaceEdit`
-	Field{CompletionItemTextEdit} text_edit;
+	Field{CompletionItemTextEdit} text_edit @Json("textEdit");
 	// The edit text used if the completion item is part of a CompletionList and
 	// CompletionList defines an item default for the text edit range.
 	//
@@ -1788,7 +1807,7 @@ struct CompletionItem
 	// property is used as a text.
 	//
 	// Since 3.17.0
-	Field{String} text_edit_text;
+	Field{String} text_edit_text @Json("textEditText");
 	// An optional array of additional {@link TextEdit text edits} that are applied when
 	// selecting this completion. Edits must not overlap (including the same insert position)
 	// with the main {@link CompletionItem.textEdit edit} nor with themselves.
@@ -1796,18 +1815,18 @@ struct CompletionItem
 	// Additional text edits should be used to change text unrelated to the current cursor position
 	// (for example adding an import statement at the top of the file if the completion item will
 	// insert an unqualified type).
-	Field{TextEdit[]} additional_text_edits;
+	Field{TextEdit[]} additional_text_edits @Json("additionalTextEdits");
 	// An optional set of characters that when pressed while this completion is active will accept it first and
 	// then type that character. *Note* that all commit characters should have `length=1` and that superfluous
 	// characters will be ignored.
-	Field{String[]} commit_characters;
+	Field{String[]} commit_characters @Json("commitCharacters");
 	// An optional {@link Command command} that is executed *after* inserting this completion. *Note* that
 	// additional modifications to the current document should be described with the
 	// {@link CompletionItem.additionalTextEdits additionalTextEdits}-property.
-	Field{Command} command;
+	Field{Command} command @Json("command");
 	// A data entry field that is preserved on a completion item between a
 	// {@link CompletionRequest} and a {@link CompletionResolveRequest}.
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -1820,7 +1839,7 @@ struct CompletionList
 	//
 	// Recomputed lists have all their items replaced (not appended) in the
 	// incomplete completion sessions.
-	bool is_incomplete;
+	bool is_incomplete @Json("isIncomplete");
 	// In many cases the items of an actual completion result share the same
 	// value for properties like `commitCharacters` or the range of a text
 	// edit. A completion list can therefore define item defaults which will
@@ -1836,7 +1855,7 @@ struct CompletionList
 	// capability.
 	//
 	// Since 3.17.0
-	Field{CompletionItemDefaults} item_defaults;
+	Field{CompletionItemDefaults} item_defaults @Json("itemDefaults");
 	// Specifies how fields from a completion item should be combined with those
 	// from `completionList.itemDefaults`.
 	//
@@ -1854,9 +1873,9 @@ struct CompletionList
 	// capability.
 	//
 	// Since 3.18.0
-	Field{CompletionItemApplyKinds} apply_kind;
+	Field{CompletionItemApplyKinds} apply_kind @Json("applyKind");
 	// The completion items.
-	CompletionItem[] items;
+	CompletionItem[] items @Json("items");
 }
 
 <*
@@ -1866,8 +1885,8 @@ struct CompletionRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Most tools trigger completion request automatically without explicitly requesting
 	// it using a keyboard shortcut (e.g. Ctrl+Space). Typically they do so when the user
 	// starts to type an identifier. For example if the user types `c` in a JavaScript file
@@ -1876,7 +1895,7 @@ struct CompletionRegistrationOptions
 	//
 	// If code complete should automatically be trigger on characters not being valid inside
 	// an identifier (for example `.` in JavaScript) list them in `triggerCharacters`.
-	Field{String[]} trigger_characters;
+	Field{String[]} trigger_characters @Json("triggerCharacters");
 	// The list of all possible characters that commit a completion. This field can be used
 	// if clients don't support individual commit characters per completion item. See
 	// `ClientCapabilities.textDocument.completion.completionItem.commitCharactersSupport`
@@ -1885,15 +1904,15 @@ struct CompletionRegistrationOptions
 	// completion item the ones on the completion item win.
 	//
 	// Since 3.2.0
-	Field{String[]} all_commit_characters;
+	Field{String[]} all_commit_characters @Json("allCommitCharacters");
 	// The server provides support to resolve additional
 	// information for a completion item.
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 	// The server supports the following `CompletionItem` specific
 	// capabilities.
 	//
 	// Since 3.17.0
-	Field{ServerCompletionItemOptions} completion_item;
+	Field{ServerCompletionItemOptions} completion_item @Json("completionItem");
 }
 
 <*
@@ -1902,11 +1921,11 @@ struct CompletionRegistrationOptions
 struct HoverParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 }
 
 <*
@@ -1915,10 +1934,10 @@ struct HoverParams
 struct Hover
 {
 	// The hover's content
-	HoverContents contents;
+	HoverContents contents @Json("contents");
 	// An optional range inside the text document that is used to
 	// visualize the hover, e.g. by changing the background color.
-	Field{Range} range;
+	Field{Range} range @Json("range");
 }
 
 <*
@@ -1928,8 +1947,8 @@ struct HoverRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -1938,16 +1957,16 @@ struct HoverRegistrationOptions
 struct SignatureHelpParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// The signature help context. This is only available if the client specifies
 	// to send this using the client capability `textDocument.signatureHelp.contextSupport === true`
 	//
 	// Since 3.15.0
-	Field{SignatureHelpContext} context;
+	Field{SignatureHelpContext} context @Json("context");
 }
 
 <*
@@ -1958,7 +1977,7 @@ struct SignatureHelpParams
 struct SignatureHelp
 {
 	// One or more signatures.
-	SignatureInformation[] signatures;
+	SignatureInformation[] signatures @Json("signatures");
 	// The active signature. If omitted or the value lies outside the
 	// range of `signatures` the value defaults to zero or is ignored if
 	// the `SignatureHelp` has no signatures.
@@ -1968,7 +1987,7 @@ struct SignatureHelp
 	//
 	// In future version of the protocol this property might become
 	// mandatory to better express this.
-	Field{uint} active_signature;
+	Field{uint} active_signature @Json("activeSignature");
 	// The active parameter of the active signature.
 	//
 	// If `null`, no parameter of the signature is active (for example a named
@@ -1988,7 +2007,7 @@ struct SignatureHelp
 	//
 	// Since version 3.16.0 the `SignatureInformation` itself provides a
 	// `activeParameter` property and it should be used instead of this one.
-	Field{SignatureHelpActiveParameter} active_parameter;
+	Field{SignatureHelpActiveParameter} active_parameter @Json("activeParameter");
 }
 
 <*
@@ -1998,17 +2017,17 @@ struct SignatureHelpRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// List of characters that trigger signature help automatically.
-	Field{String[]} trigger_characters;
+	Field{String[]} trigger_characters @Json("triggerCharacters");
 	// List of characters that re-trigger signature help.
 	//
 	// These trigger characters are only active when signature help is already showing. All trigger characters
 	// are also counted as re-trigger characters.
 	//
 	// Since 3.15.0
-	Field{String[]} retrigger_characters;
+	Field{String[]} retrigger_characters @Json("retriggerCharacters");
 }
 
 <*
@@ -2017,14 +2036,14 @@ struct SignatureHelpRegistrationOptions
 struct DefinitionParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 }
 
 <*
@@ -2034,8 +2053,8 @@ struct DefinitionRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -2044,15 +2063,15 @@ struct DefinitionRegistrationOptions
 struct ReferenceParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
-	ReferenceContext context;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
+	ReferenceContext context @Json("context");
 }
 
 <*
@@ -2062,8 +2081,8 @@ struct ReferenceRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -2072,14 +2091,14 @@ struct ReferenceRegistrationOptions
 struct DocumentHighlightParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 }
 
 <*
@@ -2090,9 +2109,9 @@ struct DocumentHighlightParams
 struct DocumentHighlight
 {
 	// The range this highlight applies to.
-	Range range;
+	Range range @Json("range");
 	// The highlight kind, default is {@link DocumentHighlightKind.Text text}.
-	Field{DocumentHighlightKind} kind;
+	Field{DocumentHighlightKind} kind @Json("kind");
 }
 
 <*
@@ -2102,8 +2121,8 @@ struct DocumentHighlightRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -2112,12 +2131,12 @@ struct DocumentHighlightRegistrationOptions
 struct DocumentSymbolParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 }
 
 <*
@@ -2127,22 +2146,22 @@ struct DocumentSymbolParams
 struct SymbolInformation
 {
 	// The name of this symbol.
-	String name;
+	String name @Json("name");
 	// The kind of this symbol.
-	SymbolKind kind;
+	SymbolKind kind @Json("kind");
 	// Tags for this symbol.
 	//
 	// Since 3.16.0
-	Field{SymbolTag[]} tags;
+	Field{SymbolTag[]} tags @Json("tags");
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
 	// if necessary). It can't be used to re-infer a hierarchy for the document
 	// symbols.
-	Field{String} container_name;
+	Field{String} container_name @Json("containerName");
 	// Indicates if this symbol is deprecated.
 	//
 	// deprecated Use tags instead
-	Field{bool} deprecated;
+	Field{bool} deprecated @Json("deprecated");
 	// The location of this symbol. The location's range is used by a tool
 	// to reveal the location in the editor. If the symbol is selected in the
 	// tool the range's start information is used to position the cursor. So
@@ -2152,7 +2171,7 @@ struct SymbolInformation
 	// The range doesn't have to denote a node range in the sense of an abstract
 	// syntax tree. It can therefore not be used to re-construct a hierarchy of
 	// the symbols.
-	Location location;
+	Location location @Json("location");
 }
 
 <*
@@ -2165,28 +2184,28 @@ struct DocumentSymbol
 {
 	// The name of this symbol. Will be displayed in the user interface and therefore must not be
 	// an empty string or a string only consisting of white spaces.
-	String name;
+	String name @Json("name");
 	// More detail for this symbol, e.g the signature of a function.
-	Field{String} detail;
+	Field{String} detail @Json("detail");
 	// The kind of this symbol.
-	SymbolKind kind;
+	SymbolKind kind @Json("kind");
 	// Tags for this document symbol.
 	//
 	// Since 3.16.0
-	Field{SymbolTag[]} tags;
+	Field{SymbolTag[]} tags @Json("tags");
 	// Indicates if this symbol is deprecated.
 	//
 	// deprecated Use tags instead
-	Field{bool} deprecated;
+	Field{bool} deprecated @Json("deprecated");
 	// The range enclosing this symbol not including leading/trailing whitespace but everything else
 	// like comments. This information is typically used to determine if the clients cursor is
 	// inside the symbol to reveal in the symbol in the UI.
-	Range range;
+	Range range @Json("range");
 	// The range that should be selected and revealed when this symbol is being picked, e.g the name of a function.
 	// Must be contained by the `range`.
-	Range selection_range;
+	Range selection_range @Json("selectionRange");
 	// Children of this symbol, e.g. properties of a class.
-	Field{DocumentSymbol[]} children;
+	Field{DocumentSymbol[]} children @Json("children");
 }
 
 <*
@@ -2196,13 +2215,13 @@ struct DocumentSymbolRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// A human-readable string that is shown when multiple outlines trees
 	// are shown for the same document.
 	//
 	// Since 3.16.0
-	Field{String} label;
+	Field{String} label @Json("label");
 }
 
 <*
@@ -2211,16 +2230,16 @@ struct DocumentSymbolRegistrationOptions
 struct CodeActionParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The document in which the command was invoked.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The range for which the command was invoked.
-	Range range;
+	Range range @Json("range");
 	// Context carrying additional information.
-	CodeActionContext context;
+	CodeActionContext context @Json("context");
 }
 
 <*
@@ -2232,16 +2251,16 @@ struct CodeActionParams
 struct Command
 {
 	// Title of the command, like `save`.
-	String title;
+	String title @Json("title");
 	// An optional tooltip.
 	//
 	// Since 3.18.0
-	Field{String} tooltip;
+	Field{String} tooltip @Json("tooltip");
 	// The identifier of the actual command handler.
-	String command;
+	String command @Json("command");
 	// Arguments that the command handler should be
 	// invoked with.
-	Field{Object*[]} arguments;
+	Field{Object*[]} arguments @Json("arguments");
 }
 
 <*
@@ -2253,13 +2272,13 @@ struct Command
 struct CodeAction
 {
 	// A short, human-readable, title for this code action.
-	String title;
+	String title @Json("title");
 	// The kind of the code action.
 	//
 	// Used to filter code actions.
-	Field{CodeActionKind} kind;
+	Field{CodeActionKind} kind @Json("kind");
 	// The diagnostics that this code action resolves.
-	Field{Diagnostic[]} diagnostics;
+	Field{Diagnostic[]} diagnostics @Json("diagnostics");
 	// Marks this as a preferred action. Preferred actions are used by the `auto fix` command and can be targeted
 	// by keybindings.
 	//
@@ -2267,7 +2286,7 @@ struct CodeAction
 	// A refactoring should be marked preferred if it is the most reasonable choice of actions to take.
 	//
 	// Since 3.15.0
-	Field{bool} is_preferred;
+	Field{bool} is_preferred @Json("isPreferred");
 	// Marks that the code action cannot currently be applied.
 	//
 	// Clients should follow the following guidelines regarding disabled code actions:
@@ -2283,22 +2302,22 @@ struct CodeAction
 	//     error message with `reason` in the editor.
 	//
 	// Since 3.16.0
-	Field{CodeActionDisabled} disabled;
+	Field{CodeActionDisabled} disabled @Json("disabled");
 	// The workspace edit this code action performs.
-	Field{WorkspaceEdit} edit;
+	Field{WorkspaceEdit} edit @Json("edit");
 	// A command this code action executes. If a code action
 	// provides an edit and a command, first the edit is
 	// executed and then the command.
-	Field{Command} command;
+	Field{Command} command @Json("command");
 	// A data entry field that is preserved on a code action between
 	// a `textDocument/codeAction` and a `codeAction/resolve` request.
 	//
 	// Since 3.16.0
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 	// Tags for this code action.
 	//
 	// Since 3.18.0
-	Field{CodeActionTag[]} tags;
+	Field{CodeActionTag[]} tags @Json("tags");
 }
 
 <*
@@ -2308,13 +2327,13 @@ struct CodeActionRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// CodeActionKinds that this server may return.
 	//
 	// The list of kinds may be generic, such as `CodeActionKind.Refactor`, or the server
 	// may list out every specific kind they provide.
-	Field{CodeActionKind[]} code_action_kinds;
+	Field{CodeActionKind[]} code_action_kinds @Json("codeActionKinds");
 	// Static documentation for a class of code actions.
 	//
 	// Documentation from the provider should be shown in the code actions menu if either:
@@ -2329,12 +2348,12 @@ struct CodeActionRegistrationOptions
 	// At most one documentation entry should be shown per provider.
 	//
 	// Since 3.18.0
-	Field{CodeActionKindDocumentation[]} documentation;
+	Field{CodeActionKindDocumentation[]} documentation @Json("documentation");
 	// The server provides support to resolve additional
 	// information for a code action.
 	//
 	// Since 3.16.0
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -2343,10 +2362,10 @@ struct CodeActionRegistrationOptions
 struct WorkspaceSymbolParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// A query string to filter symbols by. Clients may send an empty
 	// string here to request all symbols.
 	//
@@ -2355,7 +2374,7 @@ struct WorkspaceSymbolParams
 	// of thumb is to match case-insensitive and to simply check that the
 	// characters of *query* appear in their order in a candidate symbol.
 	// Servers shouldn't use prefix, substring, or similar strict matching.
-	String query;
+	String query @Json("query");
 }
 
 <*
@@ -2368,27 +2387,27 @@ struct WorkspaceSymbolParams
 struct WorkspaceSymbol
 {
 	// The name of this symbol.
-	String name;
+	String name @Json("name");
 	// The kind of this symbol.
-	SymbolKind kind;
+	SymbolKind kind @Json("kind");
 	// Tags for this symbol.
 	//
 	// Since 3.16.0
-	Field{SymbolTag[]} tags;
+	Field{SymbolTag[]} tags @Json("tags");
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
 	// if necessary). It can't be used to re-infer a hierarchy for the document
 	// symbols.
-	Field{String} container_name;
+	Field{String} container_name @Json("containerName");
 	// The location of the symbol. Whether a server is allowed to
 	// return a location without a range depends on the client
 	// capability `workspace.symbol.resolveSupport`.
 	//
 	// See SymbolInformation#location for more details.
-	WorkspaceSymbolLocation location;
+	WorkspaceSymbolLocation location @Json("location");
 	// A data entry field that is preserved on a workspace symbol between a
 	// workspace symbol request and a workspace symbol resolve request.
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -2396,12 +2415,12 @@ struct WorkspaceSymbol
 *>
 struct WorkspaceSymbolRegistrationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The server provides support to resolve additional
 	// information for a workspace symbol.
 	//
 	// Since 3.17.0
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -2410,12 +2429,12 @@ struct WorkspaceSymbolRegistrationOptions
 struct CodeLensParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The document to request code lens for.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 }
 
 <*
@@ -2428,12 +2447,12 @@ struct CodeLensParams
 struct CodeLens
 {
 	// The range in which this code lens is valid. Should only span a single line.
-	Range range;
+	Range range @Json("range");
 	// The command this code lens represents.
-	Field{Command} command;
+	Field{Command} command @Json("command");
 	// A data entry field that is preserved on a code lens item between
 	// a {@link CodeLensRequest} and a {@link CodeLensResolveRequest}
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -2443,10 +2462,10 @@ struct CodeLensRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Code lens has a resolve provider as well.
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -2455,12 +2474,12 @@ struct CodeLensRegistrationOptions
 struct DocumentLinkParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 	// The document to provide document links for.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 }
 
 <*
@@ -2470,9 +2489,9 @@ struct DocumentLinkParams
 struct DocumentLink
 {
 	// The range this link applies to.
-	Range range;
+	Range range @Json("range");
 	// The uri this link points to. If missing a resolve request is sent later.
-	Field{Uri} target;
+	Field{Uri} target @Json("target");
 	// The tooltip text when you hover over this link.
 	//
 	// If a tooltip is provided, is will be displayed in a string that includes instructions on how to
@@ -2480,10 +2499,10 @@ struct DocumentLink
 	// user settings, and localization.
 	//
 	// Since 3.15.0
-	Field{String} tooltip;
+	Field{String} tooltip @Json("tooltip");
 	// A data entry field that is preserved on a document link between a
 	// DocumentLinkRequest and a DocumentLinkResolveRequest.
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -2493,10 +2512,10 @@ struct DocumentLinkRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Document links have a resolve provider as well.
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -2505,11 +2524,11 @@ struct DocumentLinkRegistrationOptions
 struct DocumentFormattingParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// The document to format.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The format options.
-	FormattingOptions options;
+	FormattingOptions options @Json("options");
 }
 
 <*
@@ -2519,8 +2538,8 @@ struct DocumentFormattingRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -2529,13 +2548,13 @@ struct DocumentFormattingRegistrationOptions
 struct DocumentRangeFormattingParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// The document to format.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The range to format
-	Range range;
+	Range range @Json("range");
 	// The format options
-	FormattingOptions options;
+	FormattingOptions options @Json("options");
 }
 
 <*
@@ -2545,12 +2564,12 @@ struct DocumentRangeFormattingRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Whether the server supports formatting multiple ranges at once.
 	//
 	// Since 3.18.0
-	Field{bool} ranges_support;
+	Field{bool} ranges_support @Json("rangesSupport");
 }
 
 <*
@@ -2561,13 +2580,13 @@ struct DocumentRangeFormattingRegistrationOptions
 struct DocumentRangesFormattingParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// The document to format.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The ranges to format
-	Range[] ranges;
+	Range[] ranges @Json("ranges");
 	// The format options
-	FormattingOptions options;
+	FormattingOptions options @Json("options");
 }
 
 <*
@@ -2576,18 +2595,18 @@ struct DocumentRangesFormattingParams
 struct DocumentOnTypeFormattingParams
 {
 	// The document to format.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position around which the on type formatting should happen.
 	// This is not necessarily the exact position where the character denoted
 	// by the property `ch` got typed.
-	Position position;
+	Position position @Json("position");
 	// The character that has been typed that triggered the formatting
 	// on type request. That is not necessarily the last character that
 	// got inserted into the document since the client could auto insert
 	// characters as well (e.g. like automatic brace completion).
-	String ch;
+	String ch @Json("ch");
 	// The formatting options.
-	FormattingOptions options;
+	FormattingOptions options @Json("options");
 }
 
 <*
@@ -2597,11 +2616,11 @@ struct DocumentOnTypeFormattingRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
 	// A character on which formatting should be triggered, like `{`.
-	String first_trigger_character;
+	String first_trigger_character @Json("firstTriggerCharacter");
 	// More trigger characters.
-	Field{String[]} more_trigger_character;
+	Field{String[]} more_trigger_character @Json("moreTriggerCharacter");
 }
 
 <*
@@ -2610,15 +2629,15 @@ struct DocumentOnTypeFormattingRegistrationOptions
 struct RenameParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// The new name of the symbol. If the given name is not valid the
 	// request must return a {@link ResponseError} with an
 	// appropriate message set.
-	String new_name;
+	String new_name @Json("newName");
 }
 
 <*
@@ -2628,24 +2647,24 @@ struct RenameRegistrationOptions
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
-	TextDocumentRegistrationOptionsDocumentSelector document_selector;
-	Field{bool} work_done_progress;
+	TextDocumentRegistrationOptionsDocumentSelector document_selector @Json("documentSelector");
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Renames should be checked and tested before being executed.
 	//
 	// since version 3.12.0
 	//
 	// Since 3.12.0
-	Field{bool} prepare_provider;
+	Field{bool} prepare_provider @Json("prepareProvider");
 }
 
 struct PrepareRenameParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 }
 
 <*
@@ -2654,11 +2673,11 @@ struct PrepareRenameParams
 struct ExecuteCommandParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// The identifier of the actual command handler.
-	String command;
+	String command @Json("command");
 	// Arguments that the command should be invoked with.
-	Field{Object*[]} arguments;
+	Field{Object*[]} arguments @Json("arguments");
 }
 
 <*
@@ -2666,9 +2685,9 @@ struct ExecuteCommandParams
 *>
 struct ExecuteCommandRegistrationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The commands to be executed on the server
-	String[] commands;
+	String[] commands @Json("commands");
 }
 
 <*
@@ -2679,13 +2698,13 @@ struct ApplyWorkspaceEditParams
 	// An optional label of the workspace edit. This label is
 	// presented in the user interface for example on an undo
 	// stack to undo the workspace edit.
-	Field{String} label;
+	Field{String} label @Json("label");
 	// The edits to apply.
-	WorkspaceEdit edit;
+	WorkspaceEdit edit @Json("edit");
 	// Additional data about the edit.
 	//
 	// Since 3.18.0
-	Field{WorkspaceEditMetadata} metadata;
+	Field{WorkspaceEditMetadata} metadata @Json("metadata");
 }
 
 <*
@@ -2698,98 +2717,98 @@ struct ApplyWorkspaceEditParams
 struct ApplyWorkspaceEditResult
 {
 	// Indicates whether the edit was applied or not.
-	bool applied;
+	bool applied @Json("applied");
 	// An optional textual description for why the edit was not applied.
 	// This may be used by the server for diagnostic logging or to provide
 	// a suitable error for a request that triggered the edit.
-	Field{String} failure_reason;
+	Field{String} failure_reason @Json("failureReason");
 	// Depending on the client's failure handling strategy `failedChange` might
 	// contain the index of the change that failed. This property is only available
 	// if the client signals a `failureHandlingStrategy` in its client capabilities.
-	Field{uint} failed_change;
+	Field{uint} failed_change @Json("failedChange");
 }
 
 struct WorkDoneProgressBegin
 {
-	String kind;
+	String kind @Json("kind");
 	// Mandatory title of the progress operation. Used to briefly inform about
 	// the kind of operation being performed.
 	//
 	// Examples: "Indexing" or "Linking dependencies".
-	String title;
+	String title @Json("title");
 	// Controls if a cancel button should show to allow the user to cancel the
 	// long running operation. Clients that don't support cancellation are allowed
 	// to ignore the setting.
-	Field{bool} cancellable;
+	Field{bool} cancellable @Json("cancellable");
 	// Optional, more detailed associated progress message. Contains
 	// complementary information to the `title`.
 	//
 	// Examples: "3/25 files", "project/src/module2", "node_modules/some_dep".
 	// If unset, the previous progress message (if any) is still valid.
-	Field{String} message;
+	Field{String} message @Json("message");
 	// Optional progress percentage to display (value 100 is considered 100%).
 	// If not provided infinite progress is assumed and clients are allowed
 	// to ignore the `percentage` value in subsequent in report notifications.
 	//
 	// The value should be steadily rising. Clients are free to ignore values
 	// that are not following this rule. The value range is [0, 100].
-	Field{uint} percentage;
+	Field{uint} percentage @Json("percentage");
 }
 
 struct WorkDoneProgressReport
 {
-	String kind;
+	String kind @Json("kind");
 	// Controls enablement state of a cancel button.
 	//
 	// Clients that don't support cancellation or don't support controlling the button's
 	// enablement state are allowed to ignore the property.
-	Field{bool} cancellable;
+	Field{bool} cancellable @Json("cancellable");
 	// Optional, more detailed associated progress message. Contains
 	// complementary information to the `title`.
 	//
 	// Examples: "3/25 files", "project/src/module2", "node_modules/some_dep".
 	// If unset, the previous progress message (if any) is still valid.
-	Field{String} message;
+	Field{String} message @Json("message");
 	// Optional progress percentage to display (value 100 is considered 100%).
 	// If not provided infinite progress is assumed and clients are allowed
 	// to ignore the `percentage` value in subsequent in report notifications.
 	//
 	// The value should be steadily rising. Clients are free to ignore values
 	// that are not following this rule. The value range is [0, 100]
-	Field{uint} percentage;
+	Field{uint} percentage @Json("percentage");
 }
 
 struct WorkDoneProgressEnd
 {
-	String kind;
+	String kind @Json("kind");
 	// Optional, a final message indicating to for example indicate the outcome
 	// of the operation.
-	Field{String} message;
+	Field{String} message @Json("message");
 }
 
 struct SetTraceParams
 {
-	TraceValue value;
+	TraceValue value @Json("value");
 }
 
 struct LogTraceParams
 {
-	String message;
-	Field{String} verbose;
+	String message @Json("message");
+	Field{String} verbose @Json("verbose");
 }
 
 struct CancelParams
 {
 	// The request id to cancel.
-	CancelParamsId id;
+	CancelParamsId id @Json("id");
 }
 
 struct ProgressParams
 {
 	// The progress token provided by the client or server.
-	ProgressToken token;
+	ProgressToken token @Json("token");
 	// The progress data.
-	Object* value;
+	Object* value @Json("value");
 }
 
 <*
@@ -2799,22 +2818,22 @@ struct ProgressParams
 struct TextDocumentPositionParams
 {
 	// The text document.
-	TextDocumentIdentifier text_document;
+	TextDocumentIdentifier text_document @Json("textDocument");
 	// The position inside the text document.
-	Position position;
+	Position position @Json("position");
 }
 
 struct WorkDoneProgressParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 }
 
 struct PartialResultParams
 {
 	// An optional token that a server can use to report partial results (e.g. streaming) to
 	// the client.
-	Field{ProgressToken} partial_result_token;
+	Field{ProgressToken} partial_result_token @Json("partialResultToken");
 }
 
 <*
@@ -2827,16 +2846,16 @@ struct LocationLink
 	//
 	// Used as the underlined span for mouse interaction. Defaults to the word range at
 	// the definition position.
-	Field{Range} origin_selection_range;
+	Field{Range} origin_selection_range @Json("originSelectionRange");
 	// The target resource identifier of this link.
-	DocumentUri target_uri;
+	DocumentUri target_uri @Json("targetUri");
 	// The full target range of this link. If the target for example is a symbol then target range is the
 	// range enclosing this symbol not including leading/trailing whitespace but everything else
 	// like comments. This information is typically used to highlight the range in the editor.
-	Range target_range;
+	Range target_range @Json("targetRange");
 	// The range that should be selected and revealed when this link is being followed, e.g the name of a function.
 	// Must be contained by the `targetRange`. See also `DocumentSymbol#range`
-	Range target_selection_range;
+	Range target_selection_range @Json("targetSelectionRange");
 }
 
 <*
@@ -2855,14 +2874,14 @@ struct LocationLink
 struct Range
 {
 	// The range's start position.
-	Position start;
+	Position start @Json("start");
 	// The range's end position.
-	Position end;
+	Position end @Json("end");
 }
 
 struct ImplementationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -2873,12 +2892,12 @@ struct StaticRegistrationOptions
 {
 	// The id used to register the request. The id can be used to deregister
 	// the request again. See also Registration#id.
-	Field{String} id;
+	Field{String} id @Json("id");
 }
 
 struct TypeDefinitionOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -2887,17 +2906,17 @@ struct TypeDefinitionOptions
 struct WorkspaceFoldersChangeEvent
 {
 	// The array of added workspace folders
-	WorkspaceFolder[] added;
+	WorkspaceFolder[] added @Json("added");
 	// The array of the removed workspace folders
-	WorkspaceFolder[] removed;
+	WorkspaceFolder[] removed @Json("removed");
 }
 
 struct ConfigurationItem
 {
 	// The scope to get the configuration section for.
-	Field{Uri} scope_uri;
+	Field{Uri} scope_uri @Json("scopeUri");
 	// The configuration section asked for.
-	Field{String} section;
+	Field{String} section @Json("section");
 }
 
 <*
@@ -2906,7 +2925,7 @@ struct ConfigurationItem
 struct TextDocumentIdentifier
 {
 	// The text document's uri.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 }
 
 <*
@@ -2915,28 +2934,28 @@ struct TextDocumentIdentifier
 struct Color
 {
 	// The red component of this color in the range [0-1].
-	double red;
+	double red @Json("red");
 	// The green component of this color in the range [0-1].
-	double green;
+	double green @Json("green");
 	// The blue component of this color in the range [0-1].
-	double blue;
+	double blue @Json("blue");
 	// The alpha component of this color in the range [0-1].
-	double alpha;
+	double alpha @Json("alpha");
 }
 
 struct DocumentColorOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 struct FoldingRangeOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 struct DeclarationOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -2973,17 +2992,17 @@ struct DeclarationOptions
 struct Position
 {
 	// Line position in a document (zero-based).
-	uint line;
+	uint line @Json("line");
 	// Character offset on a line in a document (zero-based).
 	//
 	// The meaning of this offset is determined by the negotiated
 	// `PositionEncodingKind`.
-	uint character;
+	uint character @Json("character");
 }
 
 struct SelectionRangeOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -2993,7 +3012,7 @@ struct SelectionRangeOptions
 *>
 struct CallHierarchyOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -3001,14 +3020,14 @@ struct CallHierarchyOptions
 *>
 struct SemanticTokensOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The legend used by the server
-	SemanticTokensLegend legend;
+	SemanticTokensLegend legend @Json("legend");
 	// Server supports providing semantic tokens for a specific range
 	// of a document.
-	Field{SemanticTokensOptionsRange} range;
+	Field{SemanticTokensOptionsRange} range @Json("range");
 	// Server supports providing semantic tokens for a full document.
-	Field{SemanticTokensOptionsFull} full;
+	Field{SemanticTokensOptionsFull} full @Json("full");
 }
 
 <*
@@ -3017,16 +3036,16 @@ struct SemanticTokensOptions
 struct SemanticTokensEdit
 {
 	// The start offset of the edit.
-	uint start;
+	uint start @Json("start");
 	// The count of elements to remove.
-	uint delete_count;
+	uint delete_count @Json("deleteCount");
 	// The elements to insert.
-	Field{uint[]} data;
+	Field{uint[]} data @Json("data");
 }
 
 struct LinkedEditingRangeOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -3037,7 +3056,7 @@ struct LinkedEditingRangeOptions
 struct FileCreate
 {
 	// A URI for the location of the file/folder being created.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 }
 
 <*
@@ -3049,7 +3068,7 @@ struct FileCreate
 struct TextDocumentEdit
 {
 	// The text document to change.
-	OptionalVersionedTextDocumentIdentifier text_document;
+	OptionalVersionedTextDocumentIdentifier text_document @Json("textDocument");
 	// The edits to be applied.
 	//
 	// Since 3.16.0: support for AnnotatedTextEdit. This is guarded using a
@@ -3057,7 +3076,7 @@ struct TextDocumentEdit
 	//
 	// Since 3.18.0: support for SnippetTextEdit. This is guarded using a
 	// client capability.
-	TextDocumentEditEdits[] edits;
+	TextDocumentEditEdits[] edits @Json("edits");
 }
 
 <*
@@ -3066,15 +3085,15 @@ struct TextDocumentEdit
 struct CreateFile
 {
 	// A create
-	String kind;
+	String kind @Json("kind");
 	// An optional annotation identifier describing the operation.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationIdentifier} annotation_id;
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
 	// The resource to create.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// Additional options
-	Field{CreateFileOptions} options;
+	Field{CreateFileOptions} options @Json("options");
 }
 
 <*
@@ -3083,17 +3102,17 @@ struct CreateFile
 struct RenameFile
 {
 	// A rename
-	String kind;
+	String kind @Json("kind");
 	// An optional annotation identifier describing the operation.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationIdentifier} annotation_id;
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
 	// The old (existing) location.
-	DocumentUri old_uri;
+	DocumentUri old_uri @Json("oldUri");
 	// The new location.
-	DocumentUri new_uri;
+	DocumentUri new_uri @Json("newUri");
 	// Rename options.
-	Field{RenameFileOptions} options;
+	Field{RenameFileOptions} options @Json("options");
 }
 
 <*
@@ -3102,15 +3121,15 @@ struct RenameFile
 struct DeleteFile
 {
 	// A delete
-	String kind;
+	String kind @Json("kind");
 	// An optional annotation identifier describing the operation.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationIdentifier} annotation_id;
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
 	// The file to delete.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// Delete options.
-	Field{DeleteFileOptions} options;
+	Field{DeleteFileOptions} options @Json("options");
 }
 
 <*
@@ -3122,13 +3141,13 @@ struct ChangeAnnotation
 {
 	// A human-readable string describing the actual change. The string
 	// is rendered prominent in the user interface.
-	String label;
+	String label @Json("label");
 	// A flag which indicates that user confirmation is needed
 	// before applying the change.
-	Field{bool} needs_confirmation;
+	Field{bool} needs_confirmation @Json("needsConfirmation");
 	// A human-readable string which is rendered less prominent in
 	// the user interface.
-	Field{String} description;
+	Field{String} description @Json("description");
 }
 
 <*
@@ -3140,9 +3159,9 @@ struct ChangeAnnotation
 struct FileOperationFilter
 {
 	// A Uri scheme like `file` or `untitled`.
-	Field{String} scheme;
+	Field{String} scheme @Json("scheme");
 	// The actual file operation pattern.
-	FileOperationPattern pattern;
+	FileOperationPattern pattern @Json("pattern");
 }
 
 <*
@@ -3153,9 +3172,9 @@ struct FileOperationFilter
 struct FileRename
 {
 	// A URI for the original location of the file/folder being renamed.
-	DocumentUri old_uri;
+	DocumentUri old_uri @Json("oldUri");
 	// A URI for the new location of the file/folder being renamed.
-	DocumentUri new_uri;
+	DocumentUri new_uri @Json("newUri");
 }
 
 <*
@@ -3166,12 +3185,12 @@ struct FileRename
 struct FileDelete
 {
 	// A URI for the location of the file/folder being deleted.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 }
 
 struct MonikerOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -3181,7 +3200,7 @@ struct MonikerOptions
 *>
 struct TypeHierarchyOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -3190,10 +3209,10 @@ struct TypeHierarchyOptions
 struct InlineValueContext
 {
 	// The stack frame (as a DAP Id) where the execution has stopped.
-	long frame_id;
+	long frame_id @Json("frameId");
 	// The document range where execution has stopped.
 	// Typically the end position of the range denotes the line where the inline values are shown.
-	Range stopped_location;
+	Range stopped_location @Json("stoppedLocation");
 }
 
 <*
@@ -3204,9 +3223,9 @@ struct InlineValueContext
 struct InlineValueText
 {
 	// The document range for which the inline value applies.
-	Range range;
+	Range range @Json("range");
 	// The text of the inline value.
-	String text;
+	String text @Json("text");
 }
 
 <*
@@ -3226,11 +3245,11 @@ struct InlineValueVariableLookup
 	//
 	// The range could be used to extract the variable name
 	// from the underlying document.
-	Range range;
+	Range range @Json("range");
 	// If specified the name of the variable to look up.
-	Field{String} variable_name;
+	Field{String} variable_name @Json("variableName");
 	// How to perform the lookup.
-	bool case_sensitive_lookup;
+	bool case_sensitive_lookup @Json("caseSensitiveLookup");
 }
 
 <*
@@ -3250,9 +3269,9 @@ struct InlineValueEvaluatableExpression
 	//
 	// The range could be used to extract the evaluatable expression
 	// from the underlying document.
-	Range range;
+	Range range @Json("range");
 	// If specified the expression could be evaluated instead.
-	Field{String} expression;
+	Field{String} expression @Json("expression");
 }
 
 <*
@@ -3262,7 +3281,7 @@ struct InlineValueEvaluatableExpression
 *>
 struct InlineValueOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -3274,11 +3293,11 @@ struct InlineValueOptions
 struct InlayHintLabelPart
 {
 	// The value of this label part.
-	String value;
+	String value @Json("value");
 	// The tooltip text when you hover over this label part. Depending on
 	// the client capability `inlayHint.resolveSupport` clients might resolve
 	// this property late using the resolve request.
-	Field{InlayHintLabelPartTooltip} tooltip;
+	Field{InlayHintLabelPartTooltip} tooltip @Json("tooltip");
 	// An optional source code location that represents this
 	// label part.
 	//
@@ -3290,12 +3309,12 @@ struct InlayHintLabelPart
 	//
 	// Depending on the client capability `inlayHint.resolveSupport` clients
 	// might resolve this property late using the resolve request.
-	Field{Location} location;
+	Field{Location} location @Json("location");
 	// An optional command for this label part.
 	//
 	// Depending on the client capability `inlayHint.resolveSupport` clients
 	// might resolve this property late using the resolve request.
-	Field{Command} command;
+	Field{Command} command @Json("command");
 }
 
 <*
@@ -3325,9 +3344,9 @@ struct InlayHintLabelPart
 struct MarkupContent
 {
 	// The type of the Markup
-	MarkupKind kind;
+	MarkupKind kind @Json("kind");
 	// The content itself
-	String value;
+	String value @Json("value");
 }
 
 <*
@@ -3337,10 +3356,10 @@ struct MarkupContent
 *>
 struct InlayHintOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The server provides support to resolve additional
 	// information for an inlay hint item.
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -3351,13 +3370,13 @@ struct InlayHintOptions
 struct RelatedFullDocumentDiagnosticReport
 {
 	// A full document diagnostic report.
-	String kind;
+	String kind @Json("kind");
 	// An optional result id. If provided it will
 	// be sent on the next diagnostic request for the
 	// same document.
-	Field{String} result_id;
+	Field{String} result_id @Json("resultId");
 	// The actual items.
-	Diagnostic[] items;
+	Diagnostic[] items @Json("items");
 	// Diagnostics of related documents. This information is useful
 	// in programming languages where code in a file A can generate
 	// diagnostics in a file B which A depends on. An example of
@@ -3365,7 +3384,7 @@ struct RelatedFullDocumentDiagnosticReport
 	// a.cpp and result in errors in a header file b.hpp.
 	//
 	// Since 3.17.0
-	Field{map::HashMap{String, RelatedFullDocumentDiagnosticReportRelatedDocuments}} related_documents;
+	Field{map::HashMap{String, RelatedFullDocumentDiagnosticReportRelatedDocuments}} related_documents @Json("relatedDocuments");
 }
 
 <*
@@ -3379,10 +3398,10 @@ struct RelatedUnchangedDocumentDiagnosticReport
 	// no changes to the last result. A server can
 	// only return `unchanged` if result ids are
 	// provided.
-	String kind;
+	String kind @Json("kind");
 	// A result id which will be sent on the next
 	// diagnostic request for the same document.
-	String result_id;
+	String result_id @Json("resultId");
 	// Diagnostics of related documents. This information is useful
 	// in programming languages where code in a file A can generate
 	// diagnostics in a file B which A depends on. An example of
@@ -3390,7 +3409,7 @@ struct RelatedUnchangedDocumentDiagnosticReport
 	// a.cpp and result in errors in a header file b.hpp.
 	//
 	// Since 3.17.0
-	Field{map::HashMap{String, RelatedUnchangedDocumentDiagnosticReportRelatedDocuments}} related_documents;
+	Field{map::HashMap{String, RelatedUnchangedDocumentDiagnosticReportRelatedDocuments}} related_documents @Json("relatedDocuments");
 }
 
 <*
@@ -3400,7 +3419,7 @@ struct RelatedUnchangedDocumentDiagnosticReport
 *>
 struct DocumentDiagnosticReportPartialResult
 {
-	map::HashMap{String, DocumentDiagnosticReportPartialResultRelatedDocuments} related_documents;
+	map::HashMap{String, DocumentDiagnosticReportPartialResultRelatedDocuments} related_documents @Json("relatedDocuments");
 }
 
 <*
@@ -3410,17 +3429,17 @@ struct DocumentDiagnosticReportPartialResult
 *>
 struct DiagnosticOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// An optional identifier under which the diagnostics are
 	// managed by the client.
-	Field{String} identifier;
+	Field{String} identifier @Json("identifier");
 	// Whether the language has inter file dependencies meaning that
 	// editing code in one file can result in a different diagnostic
 	// set in another file. Inter file dependencies are common for
 	// most programming languages and typically uncommon for linters.
-	bool inter_file_dependencies;
+	bool inter_file_dependencies @Json("interFileDependencies");
 	// The server provides support for workspace diagnostics as well.
-	bool workspace_diagnostics;
+	bool workspace_diagnostics @Json("workspaceDiagnostics");
 }
 
 <*
@@ -3432,9 +3451,9 @@ struct PreviousResultId
 {
 	// The URI for which the client knowns a
 	// result id.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The value of the previous result id.
-	String value;
+	String value @Json("value");
 }
 
 <*
@@ -3445,19 +3464,19 @@ struct PreviousResultId
 struct NotebookDocument
 {
 	// The notebook document's uri.
-	Uri uri;
+	Uri uri @Json("uri");
 	// The type of the notebook.
-	String notebook_type;
+	String notebook_type @Json("notebookType");
 	// The version number of this document (it will increase after each
 	// change, including undo/redo).
-	long version;
+	long version @Json("version");
 	// Additional metadata stored with the notebook
 	// document.
 	//
 	// Note: should always be an object literal (e.g. LSPObject)
-	Field{Object*} metadata;
+	Field{Object*} metadata @Json("metadata");
 	// The cells of a notebook.
-	NotebookCell[] cells;
+	NotebookCell[] cells @Json("cells");
 }
 
 <*
@@ -3467,14 +3486,14 @@ struct NotebookDocument
 struct TextDocumentItem
 {
 	// The text document's uri.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The text document's language identifier.
-	LanguageKind language_id;
+	LanguageKind language_id @Json("languageId");
 	// The version number of this document (it will increase after each
 	// change, including undo/redo).
-	long version;
+	long version @Json("version");
 	// The content of the opened text document.
-	String text;
+	String text @Json("text");
 }
 
 <*
@@ -3495,10 +3514,10 @@ struct TextDocumentItem
 struct NotebookDocumentSyncOptions
 {
 	// The notebooks to be synced
-	NotebookDocumentSyncOptionsNotebookSelector[] notebook_selector;
+	NotebookDocumentSyncOptionsNotebookSelector[] notebook_selector @Json("notebookSelector");
 	// Whether save notification should be forwarded to
 	// the server. Will only be honored if mode === `notebook`.
-	Field{bool} save;
+	Field{bool} save @Json("save");
 }
 
 <*
@@ -3509,9 +3528,9 @@ struct NotebookDocumentSyncOptions
 struct VersionedNotebookDocumentIdentifier
 {
 	// The version number of this notebook document.
-	long version;
+	long version @Json("version");
 	// The notebook document's uri.
-	Uri uri;
+	Uri uri @Json("uri");
 }
 
 <*
@@ -3524,9 +3543,9 @@ struct NotebookDocumentChangeEvent
 	// The changed meta data if any.
 	//
 	// Note: should always be an object literal (e.g. LSPObject)
-	Field{Object*} metadata;
+	Field{Object*} metadata @Json("metadata");
 	// Changes to cells
-	Field{NotebookDocumentCellChanges} cells;
+	Field{NotebookDocumentCellChanges} cells @Json("cells");
 }
 
 <*
@@ -3537,7 +3556,7 @@ struct NotebookDocumentChangeEvent
 struct NotebookDocumentIdentifier
 {
 	// The notebook document's uri.
-	Uri uri;
+	Uri uri @Json("uri");
 }
 
 <*
@@ -3548,9 +3567,9 @@ struct NotebookDocumentIdentifier
 struct InlineCompletionContext
 {
 	// Describes how the inline completion was triggered.
-	InlineCompletionTriggerKind trigger_kind;
+	InlineCompletionTriggerKind trigger_kind @Json("triggerKind");
 	// Provides information about the currently selected item in the autocomplete widget if it is visible.
-	Field{SelectedCompletionInfo} selected_completion_info;
+	Field{SelectedCompletionInfo} selected_completion_info @Json("selectedCompletionInfo");
 }
 
 <*
@@ -3567,9 +3586,9 @@ struct InlineCompletionContext
 struct StringValue
 {
 	// The kind of string value.
-	String kind;
+	String kind @Json("kind");
 	// The snippet string.
-	String value;
+	String value @Json("value");
 }
 
 <*
@@ -3579,7 +3598,7 @@ struct StringValue
 *>
 struct InlineCompletionOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -3590,7 +3609,7 @@ struct InlineCompletionOptions
 struct TextDocumentContentOptions
 {
 	// The schemes for which the server provides content.
-	String[] schemes;
+	String[] schemes @Json("schemes");
 }
 
 <*
@@ -3600,11 +3619,11 @@ struct Registration
 {
 	// The id used to register the request. The id can be used to deregister
 	// the request again.
-	String id;
+	String id @Json("id");
 	// The method / capability to register for.
-	String method;
+	String method @Json("method");
 	// Options necessary for the registration.
-	Field{Object*} register_options;
+	Field{Object*} register_options @Json("registerOptions");
 }
 
 <*
@@ -3614,9 +3633,9 @@ struct Unregistration
 {
 	// The id used to unregister the request or notification. Usually an id
 	// provided during the register request.
-	String id;
+	String id @Json("id");
 	// The method to unregister for.
-	String method;
+	String method @Json("method");
 }
 
 <*
@@ -3625,17 +3644,17 @@ struct Unregistration
 struct _InitializeParams
 {
 	// An optional token that a server can use to report work done progress.
-	Field{ProgressToken} work_done_token;
+	Field{ProgressToken} work_done_token @Json("workDoneToken");
 	// The process Id of the parent process that started
 	// the server.
 	//
 	// Is `null` if the process has not been started by another process.
 	// If the parent process is not alive then the server should exit.
-	InitializeParamsProcessId process_id;
+	InitializeParamsProcessId process_id @Json("processId");
 	// Information about the client
 	//
 	// Since 3.15.0
-	Field{ClientInfo} client_info;
+	Field{ClientInfo} client_info @Json("clientInfo");
 	// The locale the client is currently showing the user interface
 	// in. This must not necessarily be the locale of the operating
 	// system.
@@ -3644,24 +3663,24 @@ struct _InitializeParams
 	// (See https://en.wikipedia.org/wiki/IETF_language_tag)
 	//
 	// Since 3.16.0
-	Field{String} locale;
+	Field{String} locale @Json("locale");
 	// The rootPath of the workspace. Is null
 	// if no folder is open.
 	//
 	// deprecated in favour of rootUri.
-	Field{InitializeParamsRootPath} root_path;
+	Field{InitializeParamsRootPath} root_path @Json("rootPath");
 	// The rootUri of the workspace. Is null if no
 	// folder is open. If both `rootPath` and `rootUri` are set
 	// `rootUri` wins.
 	//
 	// deprecated in favour of workspaceFolders.
-	InitializeParamsRootUri root_uri;
+	InitializeParamsRootUri root_uri @Json("rootUri");
 	// The capabilities provided by the client (editor or tool)
-	ClientCapabilities capabilities;
+	ClientCapabilities capabilities @Json("capabilities");
 	// User provided initialization options.
-	Field{Object*} initialization_options;
+	Field{Object*} initialization_options @Json("initializationOptions");
 	// The initial trace setting. If omitted trace is disabled ('off').
-	Field{TraceValue} trace;
+	Field{TraceValue} trace @Json("trace");
 }
 
 struct WorkspaceFoldersInitializeParams
@@ -3673,7 +3692,7 @@ struct WorkspaceFoldersInitializeParams
 	// configured.
 	//
 	// Since 3.6.0
-	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders;
+	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders @Json("workspaceFolders");
 }
 
 <*
@@ -3691,103 +3710,103 @@ struct ServerCapabilities
 	// If omitted it defaults to 'utf-16'.
 	//
 	// Since 3.17.0
-	Field{PositionEncodingKind} position_encoding;
+	Field{PositionEncodingKind} position_encoding @Json("positionEncoding");
 	// Defines how text documents are synced. Is either a detailed structure
 	// defining each notification or for backwards compatibility the
 	// TextDocumentSyncKind number.
-	Field{ServerCapabilitiesTextDocumentSync} text_document_sync;
+	Field{ServerCapabilitiesTextDocumentSync} text_document_sync @Json("textDocumentSync");
 	// Defines how notebook documents are synced.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesNotebookDocumentSync} notebook_document_sync;
+	Field{ServerCapabilitiesNotebookDocumentSync} notebook_document_sync @Json("notebookDocumentSync");
 	// The server provides completion support.
-	Field{CompletionOptions} completion_provider;
+	Field{CompletionOptions} completion_provider @Json("completionProvider");
 	// The server provides hover support.
-	Field{ServerCapabilitiesHoverProvider} hover_provider;
+	Field{ServerCapabilitiesHoverProvider} hover_provider @Json("hoverProvider");
 	// The server provides signature help support.
-	Field{SignatureHelpOptions} signature_help_provider;
+	Field{SignatureHelpOptions} signature_help_provider @Json("signatureHelpProvider");
 	// The server provides Goto Declaration support.
-	Field{ServerCapabilitiesDeclarationProvider} declaration_provider;
+	Field{ServerCapabilitiesDeclarationProvider} declaration_provider @Json("declarationProvider");
 	// The server provides goto definition support.
-	Field{ServerCapabilitiesDefinitionProvider} definition_provider;
+	Field{ServerCapabilitiesDefinitionProvider} definition_provider @Json("definitionProvider");
 	// The server provides Goto Type Definition support.
-	Field{ServerCapabilitiesTypeDefinitionProvider} type_definition_provider;
+	Field{ServerCapabilitiesTypeDefinitionProvider} type_definition_provider @Json("typeDefinitionProvider");
 	// The server provides Goto Implementation support.
-	Field{ServerCapabilitiesImplementationProvider} implementation_provider;
+	Field{ServerCapabilitiesImplementationProvider} implementation_provider @Json("implementationProvider");
 	// The server provides find references support.
-	Field{ServerCapabilitiesReferencesProvider} references_provider;
+	Field{ServerCapabilitiesReferencesProvider} references_provider @Json("referencesProvider");
 	// The server provides document highlight support.
-	Field{ServerCapabilitiesDocumentHighlightProvider} document_highlight_provider;
+	Field{ServerCapabilitiesDocumentHighlightProvider} document_highlight_provider @Json("documentHighlightProvider");
 	// The server provides document symbol support.
-	Field{ServerCapabilitiesDocumentSymbolProvider} document_symbol_provider;
+	Field{ServerCapabilitiesDocumentSymbolProvider} document_symbol_provider @Json("documentSymbolProvider");
 	// The server provides code actions. CodeActionOptions may only be
 	// specified if the client states that it supports
 	// `codeActionLiteralSupport` in its initial `initialize` request.
-	Field{ServerCapabilitiesCodeActionProvider} code_action_provider;
+	Field{ServerCapabilitiesCodeActionProvider} code_action_provider @Json("codeActionProvider");
 	// The server provides code lens.
-	Field{CodeLensOptions} code_lens_provider;
+	Field{CodeLensOptions} code_lens_provider @Json("codeLensProvider");
 	// The server provides document link support.
-	Field{DocumentLinkOptions} document_link_provider;
+	Field{DocumentLinkOptions} document_link_provider @Json("documentLinkProvider");
 	// The server provides color provider support.
-	Field{ServerCapabilitiesColorProvider} color_provider;
+	Field{ServerCapabilitiesColorProvider} color_provider @Json("colorProvider");
 	// The server provides workspace symbol support.
-	Field{ServerCapabilitiesWorkspaceSymbolProvider} workspace_symbol_provider;
+	Field{ServerCapabilitiesWorkspaceSymbolProvider} workspace_symbol_provider @Json("workspaceSymbolProvider");
 	// The server provides document formatting.
-	Field{ServerCapabilitiesDocumentFormattingProvider} document_formatting_provider;
+	Field{ServerCapabilitiesDocumentFormattingProvider} document_formatting_provider @Json("documentFormattingProvider");
 	// The server provides document range formatting.
-	Field{ServerCapabilitiesDocumentRangeFormattingProvider} document_range_formatting_provider;
+	Field{ServerCapabilitiesDocumentRangeFormattingProvider} document_range_formatting_provider @Json("documentRangeFormattingProvider");
 	// The server provides document formatting on typing.
-	Field{DocumentOnTypeFormattingOptions} document_on_type_formatting_provider;
+	Field{DocumentOnTypeFormattingOptions} document_on_type_formatting_provider @Json("documentOnTypeFormattingProvider");
 	// The server provides rename support. RenameOptions may only be
 	// specified if the client states that it supports
 	// `prepareSupport` in its initial `initialize` request.
-	Field{ServerCapabilitiesRenameProvider} rename_provider;
+	Field{ServerCapabilitiesRenameProvider} rename_provider @Json("renameProvider");
 	// The server provides folding provider support.
-	Field{ServerCapabilitiesFoldingRangeProvider} folding_range_provider;
+	Field{ServerCapabilitiesFoldingRangeProvider} folding_range_provider @Json("foldingRangeProvider");
 	// The server provides selection range support.
-	Field{ServerCapabilitiesSelectionRangeProvider} selection_range_provider;
+	Field{ServerCapabilitiesSelectionRangeProvider} selection_range_provider @Json("selectionRangeProvider");
 	// The server provides execute command support.
-	Field{ExecuteCommandOptions} execute_command_provider;
+	Field{ExecuteCommandOptions} execute_command_provider @Json("executeCommandProvider");
 	// The server provides call hierarchy support.
 	//
 	// Since 3.16.0
-	Field{ServerCapabilitiesCallHierarchyProvider} call_hierarchy_provider;
+	Field{ServerCapabilitiesCallHierarchyProvider} call_hierarchy_provider @Json("callHierarchyProvider");
 	// The server provides linked editing range support.
 	//
 	// Since 3.16.0
-	Field{ServerCapabilitiesLinkedEditingRangeProvider} linked_editing_range_provider;
+	Field{ServerCapabilitiesLinkedEditingRangeProvider} linked_editing_range_provider @Json("linkedEditingRangeProvider");
 	// The server provides semantic tokens support.
 	//
 	// Since 3.16.0
-	Field{ServerCapabilitiesSemanticTokensProvider} semantic_tokens_provider;
+	Field{ServerCapabilitiesSemanticTokensProvider} semantic_tokens_provider @Json("semanticTokensProvider");
 	// The server provides moniker support.
 	//
 	// Since 3.16.0
-	Field{ServerCapabilitiesMonikerProvider} moniker_provider;
+	Field{ServerCapabilitiesMonikerProvider} moniker_provider @Json("monikerProvider");
 	// The server provides type hierarchy support.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesTypeHierarchyProvider} type_hierarchy_provider;
+	Field{ServerCapabilitiesTypeHierarchyProvider} type_hierarchy_provider @Json("typeHierarchyProvider");
 	// The server provides inline values.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesInlineValueProvider} inline_value_provider;
+	Field{ServerCapabilitiesInlineValueProvider} inline_value_provider @Json("inlineValueProvider");
 	// The server provides inlay hints.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesInlayHintProvider} inlay_hint_provider;
+	Field{ServerCapabilitiesInlayHintProvider} inlay_hint_provider @Json("inlayHintProvider");
 	// The server has support for pull model diagnostics.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesDiagnosticProvider} diagnostic_provider;
+	Field{ServerCapabilitiesDiagnosticProvider} diagnostic_provider @Json("diagnosticProvider");
 	// Inline completion options used during static registration.
 	//
 	// Since 3.18.0
-	Field{ServerCapabilitiesInlineCompletionProvider} inline_completion_provider;
+	Field{ServerCapabilitiesInlineCompletionProvider} inline_completion_provider @Json("inlineCompletionProvider");
 	// Workspace specific server capabilities.
-	Field{WorkspaceOptions} workspace;
+	Field{WorkspaceOptions} workspace @Json("workspace");
 	// Experimental server capabilities.
-	Field{Object*} experimental;
+	Field{Object*} experimental @Json("experimental");
 }
 
 <*
@@ -3801,9 +3820,9 @@ struct ServerCapabilities
 struct ServerInfo
 {
 	// The name of the server as defined by the server.
-	String name;
+	String name @Json("name");
 	// The server's version as defined by the server.
-	Field{String} version;
+	Field{String} version @Json("version");
 }
 
 <*
@@ -3812,9 +3831,9 @@ struct ServerInfo
 struct VersionedTextDocumentIdentifier
 {
 	// The text document's uri.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The version number of this document.
-	long version;
+	long version @Json("version");
 }
 
 <*
@@ -3823,7 +3842,7 @@ struct VersionedTextDocumentIdentifier
 struct SaveOptions
 {
 	// The client is supposed to include the content on save.
-	Field{bool} include_text;
+	Field{bool} include_text @Json("includeText");
 }
 
 <*
@@ -3832,9 +3851,9 @@ struct SaveOptions
 struct FileEvent
 {
 	// The file's uri.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The change type.
-	FileChangeType type;
+	FileChangeType type @Json("type");
 }
 
 struct FileSystemWatcher
@@ -3842,11 +3861,11 @@ struct FileSystemWatcher
 	// The glob pattern to watch. See {@link GlobPattern glob pattern} for more detail.
 	//
 	// Since 3.17.0: support for relative patterns.
-	GlobPattern glob_pattern;
+	GlobPattern glob_pattern @Json("globPattern");
 	// The kind of events of interest. If omitted it defaults
 	// to WatchKind.Create | WatchKind.Change | WatchKind.Delete
 	// which is 7.
-	Field{WatchKind} kind;
+	Field{WatchKind} kind @Json("kind");
 }
 
 <*
@@ -3856,39 +3875,39 @@ struct FileSystemWatcher
 struct Diagnostic
 {
 	// The range at which the message applies
-	Range range;
+	Range range @Json("range");
 	// The diagnostic's severity. To avoid interpretation mismatches when a
 	// server is used with different clients it is highly recommended that servers
 	// always provide a severity value.
-	Field{DiagnosticSeverity} severity;
+	Field{DiagnosticSeverity} severity @Json("severity");
 	// The diagnostic's code, which usually appear in the user interface.
-	Field{DiagnosticCode} code;
+	Field{DiagnosticCode} code @Json("code");
 	// An optional property to describe the error code.
 	// Requires the code field (above) to be present/not null.
 	//
 	// Since 3.16.0
-	Field{CodeDescription} code_description;
+	Field{CodeDescription} code_description @Json("codeDescription");
 	// A human-readable string describing the source of this
 	// diagnostic, e.g. 'typescript' or 'super lint'. It usually
 	// appears in the user interface.
-	Field{String} source;
+	Field{String} source @Json("source");
 	// The diagnostic's message. It usually appears in the user interface.
 	//
 	// Since 3.18.0: support for MarkupContent. This is guarded by the client
 	// capability `textDocument.diagnostic.markupMessageSupport`.
-	DiagnosticMessage message;
+	DiagnosticMessage message @Json("message");
 	// Additional metadata about the diagnostic.
 	//
 	// Since 3.15.0
-	Field{DiagnosticTag[]} tags;
+	Field{DiagnosticTag[]} tags @Json("tags");
 	// An array of related diagnostic information, e.g. when symbol-names within
 	// a scope collide all definitions can be marked via this property.
-	Field{DiagnosticRelatedInformation[]} related_information;
+	Field{DiagnosticRelatedInformation[]} related_information @Json("relatedInformation");
 	// A data entry field that is preserved between a `textDocument/publishDiagnostics`
 	// notification and `textDocument/codeAction` request.
 	//
 	// Since 3.16.0
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -3897,10 +3916,10 @@ struct Diagnostic
 struct CompletionContext
 {
 	// How the completion was triggered.
-	CompletionTriggerKind trigger_kind;
+	CompletionTriggerKind trigger_kind @Json("triggerKind");
 	// The trigger character (a single character) that has trigger code complete.
 	// Is undefined if `triggerKind !== CompletionTriggerKind.TriggerCharacter`
-	Field{String} trigger_character;
+	Field{String} trigger_character @Json("triggerCharacter");
 }
 
 <*
@@ -3912,10 +3931,10 @@ struct CompletionItemLabelDetails
 {
 	// An optional string which is rendered less prominently directly after {@link CompletionItem.label label},
 	// without any spacing. Should be used for function signatures and type annotations.
-	Field{String} detail;
+	Field{String} detail @Json("detail");
 	// An optional string which is rendered less prominently after {@link CompletionItem.detail}. Should be used
 	// for fully qualified names and file paths.
-	Field{String} description;
+	Field{String} description @Json("description");
 }
 
 <*
@@ -3926,11 +3945,11 @@ struct CompletionItemLabelDetails
 struct InsertReplaceEdit
 {
 	// The string to be inserted.
-	String new_text;
+	String new_text @Json("newText");
 	// The range if the insert is requested
-	Range insert;
+	Range insert @Json("insert");
 	// The range if the replace is requested.
-	Range replace;
+	Range replace @Json("replace");
 }
 
 <*
@@ -3955,23 +3974,23 @@ struct CompletionItemDefaults
 	// A default commit character set.
 	//
 	// Since 3.17.0
-	Field{String[]} commit_characters;
+	Field{String[]} commit_characters @Json("commitCharacters");
 	// A default edit range.
 	//
 	// Since 3.17.0
-	Field{CompletionItemDefaultsEditRange} edit_range;
+	Field{CompletionItemDefaultsEditRange} edit_range @Json("editRange");
 	// A default insert text format.
 	//
 	// Since 3.17.0
-	Field{InsertTextFormat} insert_text_format;
+	Field{InsertTextFormat} insert_text_format @Json("insertTextFormat");
 	// A default insert text mode.
 	//
 	// Since 3.17.0
-	Field{InsertTextMode} insert_text_mode;
+	Field{InsertTextMode} insert_text_mode @Json("insertTextMode");
 	// A default data value.
 	//
 	// Since 3.17.0
-	Field{Object*} data;
+	Field{Object*} data @Json("data");
 }
 
 <*
@@ -4010,7 +4029,7 @@ struct CompletionItemApplyKinds
 	// and the completion's own `commitCharacters`.
 	//
 	// Since 3.18.0
-	Field{ApplyKind} commit_characters;
+	Field{ApplyKind} commit_characters @Json("commitCharacters");
 	// Specifies whether the `data` field on a completion will replace or
 	// be merged with data from `completionList.itemDefaults.data`.
 	//
@@ -4033,7 +4052,7 @@ struct CompletionItemApplyKinds
 	//   within that value will occur.
 	//
 	// Since 3.18.0
-	Field{ApplyKind} data;
+	Field{ApplyKind} data @Json("data");
 }
 
 <*
@@ -4041,7 +4060,7 @@ struct CompletionItemApplyKinds
 *>
 struct CompletionOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Most tools trigger completion request automatically without explicitly requesting
 	// it using a keyboard shortcut (e.g. Ctrl+Space). Typically they do so when the user
 	// starts to type an identifier. For example if the user types `c` in a JavaScript file
@@ -4050,7 +4069,7 @@ struct CompletionOptions
 	//
 	// If code complete should automatically be trigger on characters not being valid inside
 	// an identifier (for example `.` in JavaScript) list them in `triggerCharacters`.
-	Field{String[]} trigger_characters;
+	Field{String[]} trigger_characters @Json("triggerCharacters");
 	// The list of all possible characters that commit a completion. This field can be used
 	// if clients don't support individual commit characters per completion item. See
 	// `ClientCapabilities.textDocument.completion.completionItem.commitCharactersSupport`
@@ -4059,15 +4078,15 @@ struct CompletionOptions
 	// completion item the ones on the completion item win.
 	//
 	// Since 3.2.0
-	Field{String[]} all_commit_characters;
+	Field{String[]} all_commit_characters @Json("allCommitCharacters");
 	// The server provides support to resolve additional
 	// information for a completion item.
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 	// The server supports the following `CompletionItem` specific
 	// capabilities.
 	//
 	// Since 3.17.0
-	Field{ServerCompletionItemOptions} completion_item;
+	Field{ServerCompletionItemOptions} completion_item @Json("completionItem");
 }
 
 <*
@@ -4075,7 +4094,7 @@ struct CompletionOptions
 *>
 struct HoverOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -4086,21 +4105,21 @@ struct HoverOptions
 struct SignatureHelpContext
 {
 	// Action that caused signature help to be triggered.
-	SignatureHelpTriggerKind trigger_kind;
+	SignatureHelpTriggerKind trigger_kind @Json("triggerKind");
 	// Character that caused signature help to be triggered.
 	//
 	// This is undefined when `triggerKind !== SignatureHelpTriggerKind.TriggerCharacter`
-	Field{String} trigger_character;
+	Field{String} trigger_character @Json("triggerCharacter");
 	// `true` if signature help was already showing when it was triggered.
 	//
 	// Retriggers occurs when the signature help is already active and can be caused by actions such as
 	// typing a trigger character, a cursor move, or document content changes.
-	bool is_retrigger;
+	bool is_retrigger @Json("isRetrigger");
 	// The currently active `SignatureHelp`.
 	//
 	// The `activeSignatureHelp` has its `SignatureHelp.activeSignature` field updated based on
 	// the user navigating through available signatures.
-	Field{SignatureHelp} active_signature_help;
+	Field{SignatureHelp} active_signature_help @Json("activeSignatureHelp");
 }
 
 <*
@@ -4112,12 +4131,12 @@ struct SignatureInformation
 {
 	// The label of this signature. Will be shown in
 	// the UI.
-	String label;
+	String label @Json("label");
 	// The human-readable doc-comment of this signature. Will be shown
 	// in the UI but can be omitted.
-	Field{SignatureInformationDocumentation} documentation;
+	Field{SignatureInformationDocumentation} documentation @Json("documentation");
 	// The parameters of this signature.
-	Field{ParameterInformation[]} parameters;
+	Field{ParameterInformation[]} parameters @Json("parameters");
 	// The index of the active parameter.
 	//
 	// If `null`, no parameter of the signature is active (for example a named
@@ -4129,7 +4148,7 @@ struct SignatureInformation
 	// `SignatureHelp.activeParameter`.
 	//
 	// Since 3.16.0
-	Field{SignatureInformationActiveParameter} active_parameter;
+	Field{SignatureInformationActiveParameter} active_parameter @Json("activeParameter");
 }
 
 <*
@@ -4137,16 +4156,16 @@ struct SignatureInformation
 *>
 struct SignatureHelpOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// List of characters that trigger signature help automatically.
-	Field{String[]} trigger_characters;
+	Field{String[]} trigger_characters @Json("triggerCharacters");
 	// List of characters that re-trigger signature help.
 	//
 	// These trigger characters are only active when signature help is already showing. All trigger characters
 	// are also counted as re-trigger characters.
 	//
 	// Since 3.15.0
-	Field{String[]} retrigger_characters;
+	Field{String[]} retrigger_characters @Json("retriggerCharacters");
 }
 
 <*
@@ -4154,7 +4173,7 @@ struct SignatureHelpOptions
 *>
 struct DefinitionOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -4164,7 +4183,7 @@ struct DefinitionOptions
 struct ReferenceContext
 {
 	// Include the declaration of the current symbol.
-	bool include_declaration;
+	bool include_declaration @Json("includeDeclaration");
 }
 
 <*
@@ -4172,7 +4191,7 @@ struct ReferenceContext
 *>
 struct ReferenceOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -4180,7 +4199,7 @@ struct ReferenceOptions
 *>
 struct DocumentHighlightOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -4189,18 +4208,18 @@ struct DocumentHighlightOptions
 struct BaseSymbolInformation
 {
 	// The name of this symbol.
-	String name;
+	String name @Json("name");
 	// The kind of this symbol.
-	SymbolKind kind;
+	SymbolKind kind @Json("kind");
 	// Tags for this symbol.
 	//
 	// Since 3.16.0
-	Field{SymbolTag[]} tags;
+	Field{SymbolTag[]} tags @Json("tags");
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
 	// if necessary). It can't be used to re-infer a hierarchy for the document
 	// symbols.
-	Field{String} container_name;
+	Field{String} container_name @Json("containerName");
 }
 
 <*
@@ -4208,12 +4227,12 @@ struct BaseSymbolInformation
 *>
 struct DocumentSymbolOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// A human-readable string that is shown when multiple outlines trees
 	// are shown for the same document.
 	//
 	// Since 3.16.0
-	Field{String} label;
+	Field{String} label @Json("label");
 }
 
 <*
@@ -4227,16 +4246,16 @@ struct CodeActionContext
 	// errors are currently presented to the user for the given range. There is no guarantee
 	// that these accurately reflect the error state of the resource. The primary parameter
 	// to compute code actions is the provided range.
-	Diagnostic[] diagnostics;
+	Diagnostic[] diagnostics @Json("diagnostics");
 	// Requested kind of actions to return.
 	//
 	// Actions not of this kind are filtered out by the client before being shown. So servers
 	// can omit computing them.
-	Field{CodeActionKind[]} only;
+	Field{CodeActionKind[]} only @Json("only");
 	// The reason why code actions were requested.
 	//
 	// Since 3.17.0
-	Field{CodeActionTriggerKind} trigger_kind;
+	Field{CodeActionTriggerKind} trigger_kind @Json("triggerKind");
 }
 
 <*
@@ -4249,7 +4268,7 @@ struct CodeActionDisabled
 	// Human readable description of why the code action is currently disabled.
 	//
 	// This is displayed in the code actions UI.
-	String reason;
+	String reason @Json("reason");
 }
 
 <*
@@ -4257,12 +4276,12 @@ struct CodeActionDisabled
 *>
 struct CodeActionOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// CodeActionKinds that this server may return.
 	//
 	// The list of kinds may be generic, such as `CodeActionKind.Refactor`, or the server
 	// may list out every specific kind they provide.
-	Field{CodeActionKind[]} code_action_kinds;
+	Field{CodeActionKind[]} code_action_kinds @Json("codeActionKinds");
 	// Static documentation for a class of code actions.
 	//
 	// Documentation from the provider should be shown in the code actions menu if either:
@@ -4277,12 +4296,12 @@ struct CodeActionOptions
 	// At most one documentation entry should be shown per provider.
 	//
 	// Since 3.18.0
-	Field{CodeActionKindDocumentation[]} documentation;
+	Field{CodeActionKindDocumentation[]} documentation @Json("documentation");
 	// The server provides support to resolve additional
 	// information for a code action.
 	//
 	// Since 3.16.0
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -4292,7 +4311,7 @@ struct CodeActionOptions
 *>
 struct LocationUriOnly
 {
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 }
 
 <*
@@ -4300,12 +4319,12 @@ struct LocationUriOnly
 *>
 struct WorkspaceSymbolOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The server provides support to resolve additional
 	// information for a workspace symbol.
 	//
 	// Since 3.17.0
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -4313,9 +4332,9 @@ struct WorkspaceSymbolOptions
 *>
 struct CodeLensOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Code lens has a resolve provider as well.
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -4323,9 +4342,9 @@ struct CodeLensOptions
 *>
 struct DocumentLinkOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Document links have a resolve provider as well.
-	Field{bool} resolve_provider;
+	Field{bool} resolve_provider @Json("resolveProvider");
 }
 
 <*
@@ -4334,21 +4353,21 @@ struct DocumentLinkOptions
 struct FormattingOptions
 {
 	// Size of a tab in spaces.
-	uint tab_size;
+	uint tab_size @Json("tabSize");
 	// Prefer spaces over tabs.
-	bool insert_spaces;
+	bool insert_spaces @Json("insertSpaces");
 	// Trim trailing whitespace on a line.
 	//
 	// Since 3.15.0
-	Field{bool} trim_trailing_whitespace;
+	Field{bool} trim_trailing_whitespace @Json("trimTrailingWhitespace");
 	// Insert a newline character at the end of the file if one does not exist.
 	//
 	// Since 3.15.0
-	Field{bool} insert_final_newline;
+	Field{bool} insert_final_newline @Json("insertFinalNewline");
 	// Trim all newlines after the final newline at the end of the file.
 	//
 	// Since 3.15.0
-	Field{bool} trim_final_newlines;
+	Field{bool} trim_final_newlines @Json("trimFinalNewlines");
 }
 
 <*
@@ -4356,7 +4375,7 @@ struct FormattingOptions
 *>
 struct DocumentFormattingOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -4364,11 +4383,11 @@ struct DocumentFormattingOptions
 *>
 struct DocumentRangeFormattingOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Whether the server supports formatting multiple ranges at once.
 	//
 	// Since 3.18.0
-	Field{bool} ranges_support;
+	Field{bool} ranges_support @Json("rangesSupport");
 }
 
 <*
@@ -4377,9 +4396,9 @@ struct DocumentRangeFormattingOptions
 struct DocumentOnTypeFormattingOptions
 {
 	// A character on which formatting should be triggered, like `{`.
-	String first_trigger_character;
+	String first_trigger_character @Json("firstTriggerCharacter");
 	// More trigger characters.
-	Field{String[]} more_trigger_character;
+	Field{String[]} more_trigger_character @Json("moreTriggerCharacter");
 }
 
 <*
@@ -4387,13 +4406,13 @@ struct DocumentOnTypeFormattingOptions
 *>
 struct RenameOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Renames should be checked and tested before being executed.
 	//
 	// since version 3.12.0
 	//
 	// Since 3.12.0
-	Field{bool} prepare_provider;
+	Field{bool} prepare_provider @Json("prepareProvider");
 }
 
 <*
@@ -4401,8 +4420,8 @@ struct RenameOptions
 *>
 struct PrepareRenamePlaceholder
 {
-	Range range;
-	String placeholder;
+	Range range @Json("range");
+	String placeholder @Json("placeholder");
 }
 
 <*
@@ -4410,7 +4429,7 @@ struct PrepareRenamePlaceholder
 *>
 struct PrepareRenameDefaultBehavior
 {
-	bool default_behavior;
+	bool default_behavior @Json("defaultBehavior");
 }
 
 <*
@@ -4418,9 +4437,9 @@ struct PrepareRenameDefaultBehavior
 *>
 struct ExecuteCommandOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The commands to be executed on the server
-	String[] commands;
+	String[] commands @Json("commands");
 }
 
 <*
@@ -4431,12 +4450,12 @@ struct ExecuteCommandOptions
 struct WorkspaceEditMetadata
 {
 	// Signal to the editor that this edit is a refactoring.
-	Field{bool} is_refactoring;
+	Field{bool} is_refactoring @Json("isRefactoring");
 }
 
 struct WorkDoneProgressOptions
 {
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 }
 
 <*
@@ -4445,9 +4464,9 @@ struct WorkDoneProgressOptions
 struct SemanticTokensLegend
 {
 	// The token types a server uses.
-	String[] token_types;
+	String[] token_types @Json("tokenTypes");
 	// The token modifiers a server uses.
-	String[] token_modifiers;
+	String[] token_modifiers @Json("tokenModifiers");
 }
 
 <*
@@ -4458,7 +4477,7 @@ struct SemanticTokensLegend
 struct SemanticTokensFullDelta
 {
 	// The server supports deltas for full documents.
-	Field{bool} delta;
+	Field{bool} delta @Json("delta");
 }
 
 <*
@@ -4467,13 +4486,13 @@ struct SemanticTokensFullDelta
 struct OptionalVersionedTextDocumentIdentifier
 {
 	// The text document's uri.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The version number of this document. If a versioned text document identifier
 	// is sent from the server to the client and the file is not open in the editor
 	// (the server has not received an open notification before) the server can send
 	// `null` to indicate that the version is unknown and the content on disk is the
 	// truth (as specified with document content ownership).
-	OptionalVersionedTextDocumentIdentifierVersion version;
+	OptionalVersionedTextDocumentIdentifierVersion version @Json("version");
 }
 
 <*
@@ -4487,12 +4506,12 @@ struct AnnotatedTextEdit
 {
 	// The range of the text document to be manipulated. To insert
 	// text into a document create a range where start === end.
-	Range range;
+	Range range @Json("range");
 	// The string to be inserted. For delete operations use an
 	// empty string.
-	String new_text;
+	String new_text @Json("newText");
 	// The actual identifier of the change annotation
-	ChangeAnnotationIdentifier annotation_id;
+	ChangeAnnotationIdentifier annotation_id @Json("annotationId");
 }
 
 <*
@@ -4503,11 +4522,11 @@ struct AnnotatedTextEdit
 struct SnippetTextEdit
 {
 	// The range of the text document to be manipulated.
-	Range range;
+	Range range @Json("range");
 	// The snippet to be inserted.
-	StringValue snippet;
+	StringValue snippet @Json("snippet");
 	// The actual identifier of the snippet edit.
-	Field{ChangeAnnotationIdentifier} annotation_id;
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
 }
 
 <*
@@ -4516,11 +4535,11 @@ struct SnippetTextEdit
 struct ResourceOperation
 {
 	// The resource operation kind.
-	String kind;
+	String kind @Json("kind");
 	// An optional annotation identifier describing the operation.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationIdentifier} annotation_id;
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
 }
 
 <*
@@ -4529,9 +4548,9 @@ struct ResourceOperation
 struct CreateFileOptions
 {
 	// Overwrite existing file. Overwrite wins over `ignoreIfExists`
-	Field{bool} overwrite;
+	Field{bool} overwrite @Json("overwrite");
 	// Ignore if exists.
-	Field{bool} ignore_if_exists;
+	Field{bool} ignore_if_exists @Json("ignoreIfExists");
 }
 
 <*
@@ -4540,9 +4559,9 @@ struct CreateFileOptions
 struct RenameFileOptions
 {
 	// Overwrite target if existing. Overwrite wins over `ignoreIfExists`
-	Field{bool} overwrite;
+	Field{bool} overwrite @Json("overwrite");
 	// Ignores if target exists.
-	Field{bool} ignore_if_exists;
+	Field{bool} ignore_if_exists @Json("ignoreIfExists");
 }
 
 <*
@@ -4551,9 +4570,9 @@ struct RenameFileOptions
 struct DeleteFileOptions
 {
 	// Delete the content recursively if a folder is denoted.
-	Field{bool} recursive;
+	Field{bool} recursive @Json("recursive");
 	// Ignore the operation if the file doesn't exist.
-	Field{bool} ignore_if_not_exists;
+	Field{bool} ignore_if_not_exists @Json("ignoreIfNotExists");
 }
 
 <*
@@ -4571,13 +4590,13 @@ struct FileOperationPattern
 	// - `{}` to group sub patterns into an OR expression. (e.g. `**​/*.{ts,js}` matches all TypeScript and JavaScript files)
 	// - `[]` to declare a range of characters to match in a path segment (e.g., `example.[0-9]` to match on `example.0`, `example.1`, …)
 	// - `[!...]` to negate a range of characters to match in a path segment (e.g., `example.[!0-9]` to match on `example.a`, `example.b`, but not `example.0`)
-	String glob;
+	String glob @Json("glob");
 	// Whether to match files or folders with this pattern.
 	//
 	// Matches both if undefined.
-	Field{FileOperationPatternKind} matches;
+	Field{FileOperationPatternKind} matches @Json("matches");
 	// Additional options used during matching.
-	Field{FileOperationPatternOptions} options;
+	Field{FileOperationPatternOptions} options @Json("options");
 }
 
 <*
@@ -4588,13 +4607,13 @@ struct FileOperationPattern
 struct FullDocumentDiagnosticReport
 {
 	// A full document diagnostic report.
-	String kind;
+	String kind @Json("kind");
 	// An optional result id. If provided it will
 	// be sent on the next diagnostic request for the
 	// same document.
-	Field{String} result_id;
+	Field{String} result_id @Json("resultId");
 	// The actual items.
-	Diagnostic[] items;
+	Diagnostic[] items @Json("items");
 }
 
 <*
@@ -4609,10 +4628,10 @@ struct UnchangedDocumentDiagnosticReport
 	// no changes to the last result. A server can
 	// only return `unchanged` if result ids are
 	// provided.
-	String kind;
+	String kind @Json("kind");
 	// A result id which will be sent on the next
 	// diagnostic request for the same document.
-	String result_id;
+	String result_id @Json("resultId");
 }
 
 <*
@@ -4623,18 +4642,18 @@ struct UnchangedDocumentDiagnosticReport
 struct WorkspaceFullDocumentDiagnosticReport
 {
 	// A full document diagnostic report.
-	String kind;
+	String kind @Json("kind");
 	// An optional result id. If provided it will
 	// be sent on the next diagnostic request for the
 	// same document.
-	Field{String} result_id;
+	Field{String} result_id @Json("resultId");
 	// The actual items.
-	Diagnostic[] items;
+	Diagnostic[] items @Json("items");
 	// The URI for which diagnostic information is reported.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The version number for which the diagnostics are reported.
 	// If the document is not marked as open `null` can be provided.
-	WorkspaceFullDocumentDiagnosticReportVersion version;
+	WorkspaceFullDocumentDiagnosticReportVersion version @Json("version");
 }
 
 <*
@@ -4648,15 +4667,15 @@ struct WorkspaceUnchangedDocumentDiagnosticReport
 	// no changes to the last result. A server can
 	// only return `unchanged` if result ids are
 	// provided.
-	String kind;
+	String kind @Json("kind");
 	// A result id which will be sent on the next
 	// diagnostic request for the same document.
-	String result_id;
+	String result_id @Json("resultId");
 	// The URI for which diagnostic information is reported.
-	DocumentUri uri;
+	DocumentUri uri @Json("uri");
 	// The version number for which the diagnostics are reported.
 	// If the document is not marked as open `null` can be provided.
-	WorkspaceUnchangedDocumentDiagnosticReportVersion version;
+	WorkspaceUnchangedDocumentDiagnosticReportVersion version @Json("version");
 }
 
 <*
@@ -4671,17 +4690,17 @@ struct WorkspaceUnchangedDocumentDiagnosticReport
 struct NotebookCell
 {
 	// The cell's kind
-	NotebookCellKind kind;
+	NotebookCellKind kind @Json("kind");
 	// The URI of the cell's text document
 	// content.
-	DocumentUri document;
+	DocumentUri document @Json("document");
 	// Additional metadata stored with the cell.
 	//
 	// Note: should always be an object literal (e.g. LSPObject)
-	Field{Object*} metadata;
+	Field{Object*} metadata @Json("metadata");
 	// Additional execution summary information
 	// if supported by the client.
-	Field{ExecutionSummary} execution_summary;
+	Field{ExecutionSummary} execution_summary @Json("executionSummary");
 }
 
 <*
@@ -4692,9 +4711,9 @@ struct NotebookDocumentFilterWithNotebook
 	// The notebook to be synced If a string
 	// value is provided it matches against the
 	// notebook type. '*' matches every notebook.
-	NotebookDocumentFilterWithNotebookNotebook notebook;
+	NotebookDocumentFilterWithNotebookNotebook notebook @Json("notebook");
 	// The cells of the matching notebook to be synced.
-	Field{NotebookCellLanguage[]} cells;
+	Field{NotebookCellLanguage[]} cells @Json("cells");
 }
 
 <*
@@ -4705,9 +4724,9 @@ struct NotebookDocumentFilterWithCells
 	// The notebook to be synced If a string
 	// value is provided it matches against the
 	// notebook type. '*' matches every notebook.
-	Field{NotebookDocumentFilterWithCellsNotebook} notebook;
+	Field{NotebookDocumentFilterWithCellsNotebook} notebook @Json("notebook");
 	// The cells of the matching notebook to be synced.
-	NotebookCellLanguage[] cells;
+	NotebookCellLanguage[] cells @Json("cells");
 }
 
 <*
@@ -4719,12 +4738,12 @@ struct NotebookDocumentCellChanges
 {
 	// Changes to the cell structure to add or
 	// remove cells.
-	Field{NotebookDocumentCellChangeStructure} structure;
+	Field{NotebookDocumentCellChangeStructure} structure @Json("structure");
 	// Changes to notebook cells properties like its
 	// kind, execution summary or metadata.
-	Field{NotebookCell[]} data;
+	Field{NotebookCell[]} data @Json("data");
 	// Changes to the text content of notebook cells.
-	Field{NotebookDocumentCellContentChanges[]} text_content;
+	Field{NotebookDocumentCellContentChanges[]} text_content @Json("textContent");
 }
 
 <*
@@ -4735,9 +4754,9 @@ struct NotebookDocumentCellChanges
 struct SelectedCompletionInfo
 {
 	// The range that will be replaced if this completion item is accepted.
-	Range range;
+	Range range @Json("range");
 	// The text the range will be replaced with if this completion is accepted.
-	String text;
+	String text @Json("text");
 }
 
 <*
@@ -4751,9 +4770,9 @@ struct SelectedCompletionInfo
 struct ClientInfo
 {
 	// The name of the client as defined by the client.
-	String name;
+	String name @Json("name");
 	// The client's version as defined by the client.
-	Field{String} version;
+	Field{String} version @Json("version");
 }
 
 <*
@@ -4762,40 +4781,40 @@ struct ClientInfo
 struct ClientCapabilities
 {
 	// Workspace specific client capabilities.
-	Field{WorkspaceClientCapabilities} workspace;
+	Field{WorkspaceClientCapabilities} workspace @Json("workspace");
 	// Text document specific client capabilities.
-	Field{TextDocumentClientCapabilities} text_document;
+	Field{TextDocumentClientCapabilities} text_document @Json("textDocument");
 	// Capabilities specific to the notebook document support.
 	//
 	// Since 3.17.0
-	Field{NotebookDocumentClientCapabilities} notebook_document;
+	Field{NotebookDocumentClientCapabilities} notebook_document @Json("notebookDocument");
 	// Window specific client capabilities.
-	Field{WindowClientCapabilities} window;
+	Field{WindowClientCapabilities} window @Json("window");
 	// General client capabilities.
 	//
 	// Since 3.16.0
-	Field{GeneralClientCapabilities} general;
+	Field{GeneralClientCapabilities} general @Json("general");
 	// Experimental client capabilities.
-	Field{Object*} experimental;
+	Field{Object*} experimental @Json("experimental");
 }
 
 struct TextDocumentSyncOptions
 {
 	// Open and close notifications are sent to the server. If omitted open close notification should not
 	// be sent.
-	Field{bool} open_close;
+	Field{bool} open_close @Json("openClose");
 	// Change notifications are sent to the server. See TextDocumentSyncKind.None, TextDocumentSyncKind.Full
 	// and TextDocumentSyncKind.Incremental. If omitted it defaults to TextDocumentSyncKind.None.
-	Field{TextDocumentSyncKind} change;
+	Field{TextDocumentSyncKind} change @Json("change");
 	// If present will save notifications are sent to the server. If omitted the notification should not be
 	// sent.
-	Field{bool} will_save;
+	Field{bool} will_save @Json("willSave");
 	// If present will save wait until requests are sent to the server. If omitted the request should not be
 	// sent.
-	Field{bool} will_save_wait_until;
+	Field{bool} will_save_wait_until @Json("willSaveWaitUntil");
 	// If present save notifications are sent to the server. If omitted the notification should not be
 	// sent.
-	Field{TextDocumentSyncOptionsSave} save;
+	Field{TextDocumentSyncOptionsSave} save @Json("save");
 }
 
 <*
@@ -4808,15 +4827,15 @@ struct WorkspaceOptions
 	// The server supports workspace folder.
 	//
 	// Since 3.6.0
-	Field{WorkspaceFoldersServerCapabilities} workspace_folders;
+	Field{WorkspaceFoldersServerCapabilities} workspace_folders @Json("workspaceFolders");
 	// The server is interested in notifications/requests for operations on files.
 	//
 	// Since 3.16.0
-	Field{FileOperationOptions} file_operations;
+	Field{FileOperationOptions} file_operations @Json("fileOperations");
 	// The server supports the `workspace/textDocumentContent` request.
 	//
 	// Since 3.18.0
-	Field{WorkspaceOptionsTextDocumentContent} text_document_content;
+	Field{WorkspaceOptionsTextDocumentContent} text_document_content @Json("textDocumentContent");
 }
 
 <*
@@ -4825,13 +4844,13 @@ struct WorkspaceOptions
 struct TextDocumentContentChangePartial
 {
 	// The range of the document that changed.
-	Range range;
+	Range range @Json("range");
 	// The optional length of the range that got replaced.
 	//
 	// deprecated use range instead.
-	Field{uint} range_length;
+	Field{uint} range_length @Json("rangeLength");
 	// The new text for the provided range.
-	String text;
+	String text @Json("text");
 }
 
 <*
@@ -4840,7 +4859,7 @@ struct TextDocumentContentChangePartial
 struct TextDocumentContentChangeWholeDocument
 {
 	// The new text of the whole document.
-	String text;
+	String text @Json("text");
 }
 
 <*
@@ -4851,7 +4870,7 @@ struct TextDocumentContentChangeWholeDocument
 struct CodeDescription
 {
 	// An URI to open with more information about the diagnostic error.
-	Uri href;
+	Uri href @Json("href");
 }
 
 <*
@@ -4862,9 +4881,9 @@ struct CodeDescription
 struct DiagnosticRelatedInformation
 {
 	// The location of this related diagnostic information.
-	Location location;
+	Location location @Json("location");
 	// The message of this related diagnostic information.
-	String message;
+	String message @Json("message");
 }
 
 <*
@@ -4874,8 +4893,8 @@ struct DiagnosticRelatedInformation
 *>
 struct EditRangeWithInsertReplace
 {
-	Range insert;
-	Range replace;
+	Range insert @Json("insert");
+	Range replace @Json("replace");
 }
 
 <*
@@ -4888,7 +4907,7 @@ struct ServerCompletionItemOptions
 	// receiving a completion item in a resolve call.
 	//
 	// Since 3.17.0
-	Field{bool} label_details_support;
+	Field{bool} label_details_support @Json("labelDetailsSupport");
 }
 
 <*
@@ -4898,8 +4917,8 @@ struct ServerCompletionItemOptions
 *>
 struct MarkedStringWithLanguage
 {
-	String language;
-	String value;
+	String language @Json("language");
+	String value @Json("value");
 }
 
 <*
@@ -4920,10 +4939,10 @@ struct ParameterInformation
 	//
 	// *Note*: a label of type string should be a substring of its containing signature label.
 	// Its intended use case is to highlight the parameter label part in the `SignatureInformation.label`.
-	ParameterInformationLabel label;
+	ParameterInformationLabel label @Json("label");
 	// The human-readable doc-comment of this parameter. Will be shown
 	// in the UI but can be omitted.
-	Field{ParameterInformationDocumentation} documentation;
+	Field{ParameterInformationDocumentation} documentation @Json("documentation");
 }
 
 <*
@@ -4938,11 +4957,11 @@ struct CodeActionKindDocumentation
 	// If the kind is generic, such as `CodeActionKind.Refactor`, the documentation will be shown whenever any
 	// refactorings are returned. If the kind if more specific, such as `CodeActionKind.RefactorExtract`, the
 	// documentation will only be shown when extract refactoring code actions are returned.
-	CodeActionKind kind;
+	CodeActionKind kind @Json("kind");
 	// Command that is ued to display the documentation to the user.
 	//
 	// The title of this documentation code action is taken from {@linkcode Command.title}
-	Command command;
+	Command command @Json("command");
 }
 
 <*
@@ -4953,7 +4972,7 @@ struct CodeActionKindDocumentation
 struct FileOperationPatternOptions
 {
 	// The pattern should be matched ignoring casing.
-	Field{bool} ignore_case;
+	Field{bool} ignore_case @Json("ignoreCase");
 }
 
 struct ExecutionSummary
@@ -4961,10 +4980,10 @@ struct ExecutionSummary
 	// A strict monotonically increasing value
 	// indicating the execution order of a cell
 	// inside a notebook.
-	uint execution_order;
+	uint execution_order @Json("executionOrder");
 	// Whether the execution was successful or
 	// not if known by the client.
-	Field{bool} success;
+	Field{bool} success @Json("success");
 }
 
 <*
@@ -4972,7 +4991,7 @@ struct ExecutionSummary
 *>
 struct NotebookCellLanguage
 {
-	String language;
+	String language @Json("language");
 }
 
 <*
@@ -4983,11 +5002,11 @@ struct NotebookCellLanguage
 struct NotebookDocumentCellChangeStructure
 {
 	// The change to the cell array.
-	NotebookCellArrayChange array;
+	NotebookCellArrayChange array @Json("array");
 	// Additional opened cell text documents.
-	Field{TextDocumentItem[]} did_open;
+	Field{TextDocumentItem[]} did_open @Json("didOpen");
 	// Additional closed cell text documents.
-	Field{TextDocumentIdentifier[]} did_close;
+	Field{TextDocumentIdentifier[]} did_close @Json("didClose");
 }
 
 <*
@@ -4997,8 +5016,8 @@ struct NotebookDocumentCellChangeStructure
 *>
 struct NotebookDocumentCellContentChanges
 {
-	VersionedTextDocumentIdentifier document;
-	TextDocumentContentChangeEvent[] changes;
+	VersionedTextDocumentIdentifier document @Json("document");
+	TextDocumentContentChangeEvent[] changes @Json("changes");
 }
 
 <*
@@ -5009,72 +5028,72 @@ struct WorkspaceClientCapabilities
 	// The client supports applying batch edits
 	// to the workspace by supporting the request
 	// 'workspace/applyEdit'
-	Field{bool} apply_edit;
+	Field{bool} apply_edit @Json("applyEdit");
 	// Capabilities specific to `WorkspaceEdit`s.
-	Field{WorkspaceEditClientCapabilities} workspace_edit;
+	Field{WorkspaceEditClientCapabilities} workspace_edit @Json("workspaceEdit");
 	// Capabilities specific to the `workspace/didChangeConfiguration` notification.
-	Field{DidChangeConfigurationClientCapabilities} did_change_configuration;
+	Field{DidChangeConfigurationClientCapabilities} did_change_configuration @Json("didChangeConfiguration");
 	// Capabilities specific to the `workspace/didChangeWatchedFiles` notification.
-	Field{DidChangeWatchedFilesClientCapabilities} did_change_watched_files;
+	Field{DidChangeWatchedFilesClientCapabilities} did_change_watched_files @Json("didChangeWatchedFiles");
 	// Capabilities specific to the `workspace/symbol` request.
-	Field{WorkspaceSymbolClientCapabilities} symbol;
+	Field{WorkspaceSymbolClientCapabilities} symbol @Json("symbol");
 	// Capabilities specific to the `workspace/executeCommand` request.
-	Field{ExecuteCommandClientCapabilities} execute_command;
+	Field{ExecuteCommandClientCapabilities} execute_command @Json("executeCommand");
 	// The client has support for workspace folders.
 	//
 	// Since 3.6.0
-	Field{bool} workspace_folders;
+	Field{bool} workspace_folders @Json("workspaceFolders");
 	// The client supports `workspace/configuration` requests.
 	//
 	// Since 3.6.0
-	Field{bool} configuration;
+	Field{bool} configuration @Json("configuration");
 	// Capabilities specific to the semantic token requests scoped to the
 	// workspace.
 	//
 	// since 3.16.0.
 	//
 	// Since 3.16.0
-	Field{SemanticTokensWorkspaceClientCapabilities} semantic_tokens;
+	Field{SemanticTokensWorkspaceClientCapabilities} semantic_tokens @Json("semanticTokens");
 	// Capabilities specific to the code lens requests scoped to the
 	// workspace.
 	//
 	// since 3.16.0.
 	//
 	// Since 3.16.0
-	Field{CodeLensWorkspaceClientCapabilities} code_lens;
+	Field{CodeLensWorkspaceClientCapabilities} code_lens @Json("codeLens");
 	// The client has support for file notifications/requests for user operations on files.
 	//
 	// Since 3.16.0
-	Field{FileOperationClientCapabilities} file_operations;
+	Field{FileOperationClientCapabilities} file_operations @Json("fileOperations");
 	// Capabilities specific to the inline values requests scoped to the
 	// workspace.
 	//
 	// since 3.17.0.
 	//
 	// Since 3.17.0
-	Field{InlineValueWorkspaceClientCapabilities} inline_value;
+	Field{InlineValueWorkspaceClientCapabilities} inline_value @Json("inlineValue");
 	// Capabilities specific to the inlay hint requests scoped to the
 	// workspace.
 	//
 	// since 3.17.0.
 	//
 	// Since 3.17.0
-	Field{InlayHintWorkspaceClientCapabilities} inlay_hint;
+	Field{InlayHintWorkspaceClientCapabilities} inlay_hint @Json("inlayHint");
 	// Capabilities specific to the diagnostic requests scoped to the
 	// workspace.
 	//
 	// since 3.17.0.
 	//
 	// Since 3.17.0
-	Field{DiagnosticWorkspaceClientCapabilities} diagnostics;
+	Field{DiagnosticWorkspaceClientCapabilities} diagnostics @Json("diagnostics");
 	// Capabilities specific to the folding range requests scoped to the workspace.
 	//
 	// Since 3.18.0
-	Field{FoldingRangeWorkspaceClientCapabilities} folding_range;
+	Field{FoldingRangeWorkspaceClientCapabilities} folding_range @Json("foldingRange");
 	// Capabilities specific to the `workspace/textDocumentContent` request.
 	//
 	// Since 3.18.0
-	Field{TextDocumentContentClientCapabilities} text_document_content;
+	Field{TextDocumentContentClientCapabilities} text_document_content @Json("textDocumentContent");
 }
 
 <*
@@ -5083,102 +5102,102 @@ struct WorkspaceClientCapabilities
 struct TextDocumentClientCapabilities
 {
 	// Defines which synchronization capabilities the client supports.
-	Field{TextDocumentSyncClientCapabilities} synchronization;
+	Field{TextDocumentSyncClientCapabilities} synchronization @Json("synchronization");
 	// Defines which filters the client supports.
 	//
 	// Since 3.18.0
-	Field{TextDocumentFilterClientCapabilities} filters;
+	Field{TextDocumentFilterClientCapabilities} filters @Json("filters");
 	// Capabilities specific to the `textDocument/completion` request.
-	Field{CompletionClientCapabilities} completion;
+	Field{CompletionClientCapabilities} completion @Json("completion");
 	// Capabilities specific to the `textDocument/hover` request.
-	Field{HoverClientCapabilities} hover;
+	Field{HoverClientCapabilities} hover @Json("hover");
 	// Capabilities specific to the `textDocument/signatureHelp` request.
-	Field{SignatureHelpClientCapabilities} signature_help;
+	Field{SignatureHelpClientCapabilities} signature_help @Json("signatureHelp");
 	// Capabilities specific to the `textDocument/declaration` request.
 	//
 	// Since 3.14.0
-	Field{DeclarationClientCapabilities} declaration;
+	Field{DeclarationClientCapabilities} declaration @Json("declaration");
 	// Capabilities specific to the `textDocument/definition` request.
-	Field{DefinitionClientCapabilities} definition;
+	Field{DefinitionClientCapabilities} definition @Json("definition");
 	// Capabilities specific to the `textDocument/typeDefinition` request.
 	//
 	// Since 3.6.0
-	Field{TypeDefinitionClientCapabilities} type_definition;
+	Field{TypeDefinitionClientCapabilities} type_definition @Json("typeDefinition");
 	// Capabilities specific to the `textDocument/implementation` request.
 	//
 	// Since 3.6.0
-	Field{ImplementationClientCapabilities} implementation;
+	Field{ImplementationClientCapabilities} implementation @Json("implementation");
 	// Capabilities specific to the `textDocument/references` request.
-	Field{ReferenceClientCapabilities} references;
+	Field{ReferenceClientCapabilities} references @Json("references");
 	// Capabilities specific to the `textDocument/documentHighlight` request.
-	Field{DocumentHighlightClientCapabilities} document_highlight;
+	Field{DocumentHighlightClientCapabilities} document_highlight @Json("documentHighlight");
 	// Capabilities specific to the `textDocument/documentSymbol` request.
-	Field{DocumentSymbolClientCapabilities} document_symbol;
+	Field{DocumentSymbolClientCapabilities} document_symbol @Json("documentSymbol");
 	// Capabilities specific to the `textDocument/codeAction` request.
-	Field{CodeActionClientCapabilities} code_action;
+	Field{CodeActionClientCapabilities} code_action @Json("codeAction");
 	// Capabilities specific to the `textDocument/codeLens` request.
-	Field{CodeLensClientCapabilities} code_lens;
+	Field{CodeLensClientCapabilities} code_lens @Json("codeLens");
 	// Capabilities specific to the `textDocument/documentLink` request.
-	Field{DocumentLinkClientCapabilities} document_link;
+	Field{DocumentLinkClientCapabilities} document_link @Json("documentLink");
 	// Capabilities specific to the `textDocument/documentColor` and the
 	// `textDocument/colorPresentation` request.
 	//
 	// Since 3.6.0
-	Field{DocumentColorClientCapabilities} color_provider;
+	Field{DocumentColorClientCapabilities} color_provider @Json("colorProvider");
 	// Capabilities specific to the `textDocument/formatting` request.
-	Field{DocumentFormattingClientCapabilities} formatting;
+	Field{DocumentFormattingClientCapabilities} formatting @Json("formatting");
 	// Capabilities specific to the `textDocument/rangeFormatting` request.
-	Field{DocumentRangeFormattingClientCapabilities} range_formatting;
+	Field{DocumentRangeFormattingClientCapabilities} range_formatting @Json("rangeFormatting");
 	// Capabilities specific to the `textDocument/onTypeFormatting` request.
-	Field{DocumentOnTypeFormattingClientCapabilities} on_type_formatting;
+	Field{DocumentOnTypeFormattingClientCapabilities} on_type_formatting @Json("onTypeFormatting");
 	// Capabilities specific to the `textDocument/rename` request.
-	Field{RenameClientCapabilities} rename;
+	Field{RenameClientCapabilities} rename @Json("rename");
 	// Capabilities specific to the `textDocument/foldingRange` request.
 	//
 	// Since 3.10.0
-	Field{FoldingRangeClientCapabilities} folding_range;
+	Field{FoldingRangeClientCapabilities} folding_range @Json("foldingRange");
 	// Capabilities specific to the `textDocument/selectionRange` request.
 	//
 	// Since 3.15.0
-	Field{SelectionRangeClientCapabilities} selection_range;
+	Field{SelectionRangeClientCapabilities} selection_range @Json("selectionRange");
 	// Capabilities specific to the `textDocument/publishDiagnostics` notification.
-	Field{PublishDiagnosticsClientCapabilities} publish_diagnostics;
+	Field{PublishDiagnosticsClientCapabilities} publish_diagnostics @Json("publishDiagnostics");
 	// Capabilities specific to the various call hierarchy requests.
 	//
 	// Since 3.16.0
-	Field{CallHierarchyClientCapabilities} call_hierarchy;
+	Field{CallHierarchyClientCapabilities} call_hierarchy @Json("callHierarchy");
 	// Capabilities specific to the various semantic token request.
 	//
 	// Since 3.16.0
-	Field{SemanticTokensClientCapabilities} semantic_tokens;
+	Field{SemanticTokensClientCapabilities} semantic_tokens @Json("semanticTokens");
 	// Capabilities specific to the `textDocument/linkedEditingRange` request.
 	//
 	// Since 3.16.0
-	Field{LinkedEditingRangeClientCapabilities} linked_editing_range;
+	Field{LinkedEditingRangeClientCapabilities} linked_editing_range @Json("linkedEditingRange");
 	// Client capabilities specific to the `textDocument/moniker` request.
 	//
 	// Since 3.16.0
-	Field{MonikerClientCapabilities} moniker;
+	Field{MonikerClientCapabilities} moniker @Json("moniker");
 	// Capabilities specific to the various type hierarchy requests.
 	//
 	// Since 3.17.0
-	Field{TypeHierarchyClientCapabilities} type_hierarchy;
+	Field{TypeHierarchyClientCapabilities} type_hierarchy @Json("typeHierarchy");
 	// Capabilities specific to the `textDocument/inlineValue` request.
 	//
 	// Since 3.17.0
-	Field{InlineValueClientCapabilities} inline_value;
+	Field{InlineValueClientCapabilities} inline_value @Json("inlineValue");
 	// Capabilities specific to the `textDocument/inlayHint` request.
 	//
 	// Since 3.17.0
-	Field{InlayHintClientCapabilities} inlay_hint;
+	Field{InlayHintClientCapabilities} inlay_hint @Json("inlayHint");
 	// Capabilities specific to the diagnostic pull model.
 	//
 	// Since 3.17.0
-	Field{DiagnosticClientCapabilities} diagnostic;
+	Field{DiagnosticClientCapabilities} diagnostic @Json("diagnostic");
 	// Client capabilities specific to inline completions.
 	//
 	// Since 3.18.0
-	Field{InlineCompletionClientCapabilities} inline_completion;
+	Field{InlineCompletionClientCapabilities} inline_completion @Json("inlineCompletion");
 }
 
 <*
@@ -5191,7 +5210,7 @@ struct NotebookDocumentClientCapabilities
 	// Capabilities specific to notebook document synchronization
 	//
 	// Since 3.17.0
-	NotebookDocumentSyncClientCapabilities synchronization;
+	NotebookDocumentSyncClientCapabilities synchronization @Json("synchronization");
 }
 
 struct WindowClientCapabilities
@@ -5205,15 +5224,15 @@ struct WindowClientCapabilities
 	// capabilities.
 	//
 	// Since 3.15.0
-	Field{bool} work_done_progress;
+	Field{bool} work_done_progress @Json("workDoneProgress");
 	// Capabilities specific to the showMessage request.
 	//
 	// Since 3.16.0
-	Field{ShowMessageRequestClientCapabilities} show_message;
+	Field{ShowMessageRequestClientCapabilities} show_message @Json("showMessage");
 	// Capabilities specific to the showDocument request.
 	//
 	// Since 3.16.0
-	Field{ShowDocumentClientCapabilities} show_document;
+	Field{ShowDocumentClientCapabilities} show_document @Json("showDocument");
 }
 
 <*
@@ -5229,15 +5248,15 @@ struct GeneralClientCapabilities
 	// anymore since the information is outdated).
 	//
 	// Since 3.17.0
-	Field{StaleRequestSupportOptions} stale_request_support;
+	Field{StaleRequestSupportOptions} stale_request_support @Json("staleRequestSupport");
 	// Client capabilities specific to regular expressions.
 	//
 	// Since 3.16.0
-	Field{RegularExpressionsClientCapabilities} regular_expressions;
+	Field{RegularExpressionsClientCapabilities} regular_expressions @Json("regularExpressions");
 	// Client capabilities specific to the client's markdown parser.
 	//
 	// Since 3.16.0
-	Field{MarkdownClientCapabilities} markdown;
+	Field{MarkdownClientCapabilities} markdown @Json("markdown");
 	// The position encodings supported by the client. Client and server
 	// have to agree on the same position encoding to ensure that offsets
 	// (e.g. character position in a line) are interpreted the same on both
@@ -5256,13 +5275,13 @@ struct GeneralClientCapabilities
 	// side.
 	//
 	// Since 3.17.0
-	Field{PositionEncodingKind[]} position_encodings;
+	Field{PositionEncodingKind[]} position_encodings @Json("positionEncodings");
 }
 
 struct WorkspaceFoldersServerCapabilities
 {
 	// The server has support for workspace folders
-	Field{bool} supported;
+	Field{bool} supported @Json("supported");
 	// Whether the server wants to receive workspace folder
 	// change notifications.
 	//
@@ -5270,7 +5289,7 @@ struct WorkspaceFoldersServerCapabilities
 	// under which the notification is registered on the client
 	// side. The ID can be used to unregister for these events
 	// using the `client/unregisterCapability` request.
-	Field{WorkspaceFoldersServerCapabilitiesChangeNotifications} change_notifications;
+	Field{WorkspaceFoldersServerCapabilitiesChangeNotifications} change_notifications @Json("changeNotifications");
 }
 
 <*
@@ -5281,17 +5300,17 @@ struct WorkspaceFoldersServerCapabilities
 struct FileOperationOptions
 {
 	// The server is interested in receiving didCreateFiles notifications.
-	Field{FileOperationRegistrationOptions} did_create;
+	Field{FileOperationRegistrationOptions} did_create @Json("didCreate");
 	// The server is interested in receiving willCreateFiles requests.
-	Field{FileOperationRegistrationOptions} will_create;
+	Field{FileOperationRegistrationOptions} will_create @Json("willCreate");
 	// The server is interested in receiving didRenameFiles notifications.
-	Field{FileOperationRegistrationOptions} did_rename;
+	Field{FileOperationRegistrationOptions} did_rename @Json("didRename");
 	// The server is interested in receiving willRenameFiles requests.
-	Field{FileOperationRegistrationOptions} will_rename;
+	Field{FileOperationRegistrationOptions} will_rename @Json("willRename");
 	// The server is interested in receiving didDeleteFiles file notifications.
-	Field{FileOperationRegistrationOptions} did_delete;
+	Field{FileOperationRegistrationOptions} did_delete @Json("didDelete");
 	// The server is interested in receiving willDeleteFiles file requests.
-	Field{FileOperationRegistrationOptions} will_delete;
+	Field{FileOperationRegistrationOptions} will_delete @Json("willDelete");
 }
 
 <*
@@ -5306,12 +5325,12 @@ struct NotebookCellTextDocumentFilter
 	// containing the notebook cell. If a string
 	// value is provided it matches against the
 	// notebook type. '*' matches every notebook.
-	NotebookCellTextDocumentFilterNotebook notebook;
+	NotebookCellTextDocumentFilterNotebook notebook @Json("notebook");
 	// A language id like `python`.
 	//
 	// Will be matched against the language id of the
 	// notebook cell document. '*' matches every language.
-	Field{String} language;
+	Field{String} language @Json("language");
 }
 
 <*
@@ -5325,9 +5344,9 @@ struct RelativePattern
 {
 	// A workspace folder or a base URI to which this pattern will be matched
 	// against relatively.
-	RelativePatternBaseUri base_uri;
+	RelativePatternBaseUri base_uri @Json("baseUri");
 	// The actual glob pattern;
-	Pattern pattern;
+	Pattern pattern @Json("pattern");
 }
 
 <*
@@ -5338,11 +5357,11 @@ struct RelativePattern
 struct NotebookDocumentFilterNotebookType
 {
 	// The type of the enclosing notebook.
-	String notebook_type;
+	String notebook_type @Json("notebookType");
 	// A Uri {@link Uri.scheme scheme}, like `file` or `untitled`.
-	Field{String} scheme;
+	Field{String} scheme @Json("scheme");
 	// A glob pattern.
-	Field{GlobPattern} pattern;
+	Field{GlobPattern} pattern @Json("pattern");
 }
 
 <*
@@ -5353,11 +5372,11 @@ struct NotebookDocumentFilterNotebookType
 struct NotebookDocumentFilterScheme
 {
 	// The type of the enclosing notebook.
-	Field{String} notebook_type;
+	Field{String} notebook_type @Json("notebookType");
 	// A Uri {@link Uri.scheme scheme}, like `file` or `untitled`.
-	String scheme;
+	String scheme @Json("scheme");
 	// A glob pattern.
-	Field{GlobPattern} pattern;
+	Field{GlobPattern} pattern @Json("pattern");
 }
 
 <*
@@ -5368,11 +5387,11 @@ struct NotebookDocumentFilterScheme
 struct NotebookDocumentFilterPattern
 {
 	// The type of the enclosing notebook.
-	Field{String} notebook_type;
+	Field{String} notebook_type @Json("notebookType");
 	// A Uri {@link Uri.scheme scheme}, like `file` or `untitled`.
-	Field{String} scheme;
+	Field{String} scheme @Json("scheme");
 	// A glob pattern.
-	GlobPattern pattern;
+	GlobPattern pattern @Json("pattern");
 }
 
 <*
@@ -5384,27 +5403,27 @@ struct NotebookDocumentFilterPattern
 struct NotebookCellArrayChange
 {
 	// The start oftest of the cell that changed.
-	uint start;
+	uint start @Json("start");
 	// The deleted cells
-	uint delete_count;
+	uint delete_count @Json("deleteCount");
 	// The new cells, if any
-	Field{NotebookCell[]} cells;
+	Field{NotebookCell[]} cells @Json("cells");
 }
 
 struct WorkspaceEditClientCapabilities
 {
 	// The client supports versioned document changes in `WorkspaceEdit`s
-	Field{bool} document_changes;
+	Field{bool} document_changes @Json("documentChanges");
 	// The resource operations the client supports. Clients should at least
 	// support 'create', 'rename' and 'delete' files and folders.
 	//
 	// Since 3.13.0
-	Field{ResourceOperationKind[]} resource_operations;
+	Field{ResourceOperationKind[]} resource_operations @Json("resourceOperations");
 	// The failure handling strategy of a client if applying the workspace edit
 	// fails.
 	//
 	// Since 3.13.0
-	Field{FailureHandlingKind} failure_handling;
+	Field{FailureHandlingKind} failure_handling @Json("failureHandling");
 	// Whether the client normalizes line endings to the client specific
 	// setting.
 	// If set to `true` the client will normalize line ending characters
@@ -5412,26 +5431,26 @@ struct WorkspaceEditClientCapabilities
 	// character.
 	//
 	// Since 3.16.0
-	Field{bool} normalizes_line_endings;
+	Field{bool} normalizes_line_endings @Json("normalizesLineEndings");
 	// Whether the client in general supports change annotations on text edits,
 	// create file, rename file and delete file changes.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationsSupportOptions} change_annotation_support;
+	Field{ChangeAnnotationsSupportOptions} change_annotation_support @Json("changeAnnotationSupport");
 	// Whether the client supports `WorkspaceEditMetadata` in `WorkspaceEdit`s.
 	//
 	// Since 3.18.0
-	Field{bool} metadata_support;
+	Field{bool} metadata_support @Json("metadataSupport");
 	// Whether the client supports snippets as text edits.
 	//
 	// Since 3.18.0
-	Field{bool} snippet_edit_support;
+	Field{bool} snippet_edit_support @Json("snippetEditSupport");
 }
 
 struct DidChangeConfigurationClientCapabilities
 {
 	// Did change configuration notification supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 struct DidChangeWatchedFilesClientCapabilities
@@ -5439,12 +5458,12 @@ struct DidChangeWatchedFilesClientCapabilities
 	// Did change watched files notification supports dynamic registration. Please note
 	// that the current protocol doesn't support static configuration for file changes
 	// from the server side.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Whether the client has support for {@link  RelativePattern relative pattern}
 	// or not.
 	//
 	// Since 3.17.0
-	Field{bool} relative_pattern_support;
+	Field{bool} relative_pattern_support @Json("relativePatternSupport");
 }
 
 <*
@@ -5453,20 +5472,20 @@ struct DidChangeWatchedFilesClientCapabilities
 struct WorkspaceSymbolClientCapabilities
 {
 	// Symbol request supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Specific capabilities for the `SymbolKind` in the `workspace/symbol` request.
-	Field{ClientSymbolKindOptions} symbol_kind;
+	Field{ClientSymbolKindOptions} symbol_kind @Json("symbolKind");
 	// The client supports tags on `SymbolInformation`.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.16.0
-	Field{ClientSymbolTagOptions} tag_support;
+	Field{ClientSymbolTagOptions} tag_support @Json("tagSupport");
 	// The client support partial workspace symbols. The client will send the
 	// request `workspaceSymbol/resolve` to the server to resolve additional
 	// properties.
 	//
 	// Since 3.17.0
-	Field{ClientSymbolResolveOptions} resolve_support;
+	Field{ClientSymbolResolveOptions} resolve_support @Json("resolveSupport");
 }
 
 <*
@@ -5475,7 +5494,7 @@ struct WorkspaceSymbolClientCapabilities
 struct ExecuteCommandClientCapabilities
 {
 	// Execute command supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -5490,7 +5509,7 @@ struct SemanticTokensWorkspaceClientCapabilities
 	// semantic tokens currently shown. It should be used with absolute care
 	// and is useful for situation where a server for example detects a project
 	// wide change that requires such a calculation.
-	Field{bool} refresh_support;
+	Field{bool} refresh_support @Json("refreshSupport");
 }
 
 <*
@@ -5505,7 +5524,7 @@ struct CodeLensWorkspaceClientCapabilities
 	// code lenses currently shown. It should be used with absolute care and is
 	// useful for situation where a server for example detect a project wide
 	// change that requires such a calculation.
-	Field{bool} refresh_support;
+	Field{bool} refresh_support @Json("refreshSupport");
 }
 
 <*
@@ -5519,19 +5538,19 @@ struct CodeLensWorkspaceClientCapabilities
 struct FileOperationClientCapabilities
 {
 	// Whether the client supports dynamic registration for file requests/notifications.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client has support for sending didCreateFiles notifications.
-	Field{bool} did_create;
+	Field{bool} did_create @Json("didCreate");
 	// The client has support for sending willCreateFiles requests.
-	Field{bool} will_create;
+	Field{bool} will_create @Json("willCreate");
 	// The client has support for sending didRenameFiles notifications.
-	Field{bool} did_rename;
+	Field{bool} did_rename @Json("didRename");
 	// The client has support for sending willRenameFiles requests.
-	Field{bool} will_rename;
+	Field{bool} will_rename @Json("willRename");
 	// The client has support for sending didDeleteFiles notifications.
-	Field{bool} did_delete;
+	Field{bool} did_delete @Json("didDelete");
 	// The client has support for sending willDeleteFiles requests.
-	Field{bool} will_delete;
+	Field{bool} will_delete @Json("willDelete");
 }
 
 <*
@@ -5548,7 +5567,7 @@ struct InlineValueWorkspaceClientCapabilities
 	// inline values currently shown. It should be used with absolute care and is
 	// useful for situation where a server for example detects a project wide
 	// change that requires such a calculation.
-	Field{bool} refresh_support;
+	Field{bool} refresh_support @Json("refreshSupport");
 }
 
 <*
@@ -5565,7 +5584,7 @@ struct InlayHintWorkspaceClientCapabilities
 	// inlay hints currently shown. It should be used with absolute care and
 	// is useful for situation where a server for example detects a project wide
 	// change that requires such a calculation.
-	Field{bool} refresh_support;
+	Field{bool} refresh_support @Json("refreshSupport");
 }
 
 <*
@@ -5582,7 +5601,7 @@ struct DiagnosticWorkspaceClientCapabilities
 	// pulled diagnostics currently shown. It should be used with absolute care and
 	// is useful for situation where a server for example detects a project wide
 	// change that requires such a calculation.
-	Field{bool} refresh_support;
+	Field{bool} refresh_support @Json("refreshSupport");
 }
 
 <*
@@ -5601,7 +5620,7 @@ struct FoldingRangeWorkspaceClientCapabilities
 	// change that requires such a calculation.
 	//
 	// Since 3.18.0
-	Field{bool} refresh_support;
+	Field{bool} refresh_support @Json("refreshSupport");
 }
 
 <*
@@ -5612,21 +5631,21 @@ struct FoldingRangeWorkspaceClientCapabilities
 struct TextDocumentContentClientCapabilities
 {
 	// Text document content provider supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 struct TextDocumentSyncClientCapabilities
 {
 	// Whether text document synchronization supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client supports sending will save notifications.
-	Field{bool} will_save;
+	Field{bool} will_save @Json("willSave");
 	// The client supports sending a will save request and
 	// waits for a response providing text edits which will
 	// be applied to the document before it is saved.
-	Field{bool} will_save_wait_until;
+	Field{bool} will_save_wait_until @Json("willSaveWaitUntil");
 	// The client supports did save notifications.
-	Field{bool} did_save;
+	Field{bool} did_save @Json("didSave");
 }
 
 struct TextDocumentFilterClientCapabilities
@@ -5634,7 +5653,7 @@ struct TextDocumentFilterClientCapabilities
 	// The client supports Relative Patterns.
 	//
 	// Since 3.18.0
-	Field{bool} relative_pattern_support;
+	Field{bool} relative_pattern_support @Json("relativePatternSupport");
 }
 
 <*
@@ -5643,35 +5662,35 @@ struct TextDocumentFilterClientCapabilities
 struct CompletionClientCapabilities
 {
 	// Whether completion supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client supports the following `CompletionItem` specific
 	// capabilities.
-	Field{ClientCompletionItemOptions} completion_item;
+	Field{ClientCompletionItemOptions} completion_item @Json("completionItem");
 	// The client supports the following completion item kinds.
-	Field{ClientCompletionItemOptionsKind} completion_item_kind;
+	Field{ClientCompletionItemOptionsKind} completion_item_kind @Json("completionItemKind");
 	// Defines how the client handles whitespace and indentation
 	// when accepting a completion item that uses multi line
 	// text in either `insertText` or `textEdit`.
 	//
 	// Since 3.17.0
-	Field{InsertTextMode} insert_text_mode;
+	Field{InsertTextMode} insert_text_mode @Json("insertTextMode");
 	// The client supports to send additional context information for a
 	// `textDocument/completion` request.
-	Field{bool} context_support;
+	Field{bool} context_support @Json("contextSupport");
 	// The client supports the following `CompletionList` specific
 	// capabilities.
 	//
 	// Since 3.17.0
-	Field{CompletionListCapabilities} completion_list;
+	Field{CompletionListCapabilities} completion_list @Json("completionList");
 }
 
 struct HoverClientCapabilities
 {
 	// Whether hover supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Client supports the following content formats for the content
 	// property. The order describes the preferred format of the client.
-	Field{MarkupKind[]} content_format;
+	Field{MarkupKind[]} content_format @Json("contentFormat");
 }
 
 <*
@@ -5680,17 +5699,17 @@ struct HoverClientCapabilities
 struct SignatureHelpClientCapabilities
 {
 	// Whether signature help supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client supports the following `SignatureInformation`
 	// specific properties.
-	Field{ClientSignatureInformationOptions} signature_information;
+	Field{ClientSignatureInformationOptions} signature_information @Json("signatureInformation");
 	// The client supports to send additional context information for a
 	// `textDocument/signatureHelp` request. A client that opts into
 	// contextSupport will also support the `retriggerCharacters` on
 	// `SignatureHelpOptions`.
 	//
 	// Since 3.15.0
-	Field{bool} context_support;
+	Field{bool} context_support @Json("contextSupport");
 }
 
 <*
@@ -5701,9 +5720,9 @@ struct DeclarationClientCapabilities
 	// Whether declaration supports dynamic registration. If this is set to `true`
 	// the client supports the new `DeclarationRegistrationOptions` return value
 	// for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client supports additional metadata in the form of declaration links.
-	Field{bool} link_support;
+	Field{bool} link_support @Json("linkSupport");
 }
 
 <*
@@ -5712,11 +5731,11 @@ struct DeclarationClientCapabilities
 struct DefinitionClientCapabilities
 {
 	// Whether definition supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client supports additional metadata in the form of definition links.
 	//
 	// Since 3.14.0
-	Field{bool} link_support;
+	Field{bool} link_support @Json("linkSupport");
 }
 
 <*
@@ -5727,11 +5746,11 @@ struct TypeDefinitionClientCapabilities
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `TypeDefinitionRegistrationOptions` return value
 	// for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client supports additional metadata in the form of definition links.
 	//
 	// Since 3.14.0
-	Field{bool} link_support;
+	Field{bool} link_support @Json("linkSupport");
 }
 
 <*
@@ -5742,11 +5761,11 @@ struct ImplementationClientCapabilities
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `ImplementationRegistrationOptions` return value
 	// for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client supports additional metadata in the form of definition links.
 	//
 	// Since 3.14.0
-	Field{bool} link_support;
+	Field{bool} link_support @Json("linkSupport");
 }
 
 <*
@@ -5755,7 +5774,7 @@ struct ImplementationClientCapabilities
 struct ReferenceClientCapabilities
 {
 	// Whether references supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -5764,7 +5783,7 @@ struct ReferenceClientCapabilities
 struct DocumentHighlightClientCapabilities
 {
 	// Whether document highlight supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -5773,23 +5792,23 @@ struct DocumentHighlightClientCapabilities
 struct DocumentSymbolClientCapabilities
 {
 	// Whether document symbol supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Specific capabilities for the `SymbolKind` in the
 	// `textDocument/documentSymbol` request.
-	Field{ClientSymbolKindOptions} symbol_kind;
+	Field{ClientSymbolKindOptions} symbol_kind @Json("symbolKind");
 	// The client supports hierarchical document symbols.
-	Field{bool} hierarchical_document_symbol_support;
+	Field{bool} hierarchical_document_symbol_support @Json("hierarchicalDocumentSymbolSupport");
 	// The client supports tags on `SymbolInformation`. Tags are supported on
 	// `DocumentSymbol` if `hierarchicalDocumentSymbolSupport` is set to true.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.16.0
-	Field{ClientSymbolTagOptions} tag_support;
+	Field{ClientSymbolTagOptions} tag_support @Json("tagSupport");
 	// The client supports an additional label presented in the UI when
 	// registering a document symbol provider.
 	//
 	// Since 3.16.0
-	Field{bool} label_support;
+	Field{bool} label_support @Json("labelSupport");
 }
 
 <*
@@ -5798,32 +5817,32 @@ struct DocumentSymbolClientCapabilities
 struct CodeActionClientCapabilities
 {
 	// Whether code action supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client support code action literals of type `CodeAction` as a valid
 	// response of the `textDocument/codeAction` request. If the property is not
 	// set the request can only return `Command` literals.
 	//
 	// Since 3.8.0
-	Field{ClientCodeActionLiteralOptions} code_action_literal_support;
+	Field{ClientCodeActionLiteralOptions} code_action_literal_support @Json("codeActionLiteralSupport");
 	// Whether code action supports the `isPreferred` property.
 	//
 	// Since 3.15.0
-	Field{bool} is_preferred_support;
+	Field{bool} is_preferred_support @Json("isPreferredSupport");
 	// Whether code action supports the `disabled` property.
 	//
 	// Since 3.16.0
-	Field{bool} disabled_support;
+	Field{bool} disabled_support @Json("disabledSupport");
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/codeAction` and a
 	// `codeAction/resolve` request.
 	//
 	// Since 3.16.0
-	Field{bool} data_support;
+	Field{bool} data_support @Json("dataSupport");
 	// Whether the client supports resolving additional code action
 	// properties via a separate `codeAction/resolve` request.
 	//
 	// Since 3.16.0
-	Field{ClientCodeActionResolveOptions} resolve_support;
+	Field{ClientCodeActionResolveOptions} resolve_support @Json("resolveSupport");
 	// Whether the client honors the change annotations in
 	// text edits and resource operations returned via the
 	// `CodeAction#edit` property by for example presenting
@@ -5831,17 +5850,17 @@ struct CodeActionClientCapabilities
 	// for confirmation.
 	//
 	// Since 3.16.0
-	Field{bool} honors_change_annotations;
+	Field{bool} honors_change_annotations @Json("honorsChangeAnnotations");
 	// Whether the client supports documentation for a class of
 	// code actions.
 	//
 	// Since 3.18.0
-	Field{bool} documentation_support;
+	Field{bool} documentation_support @Json("documentationSupport");
 	// Client supports the tag property on a code action. Clients
 	// supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.18.0
-	Field{CodeActionTagOptions} tag_support;
+	Field{CodeActionTagOptions} tag_support @Json("tagSupport");
 }
 
 <*
@@ -5850,12 +5869,12 @@ struct CodeActionClientCapabilities
 struct CodeLensClientCapabilities
 {
 	// Whether code lens supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Whether the client supports resolving additional code lens
 	// properties via a separate `codeLens/resolve` request.
 	//
 	// Since 3.18.0
-	Field{ClientCodeLensResolveOptions} resolve_support;
+	Field{ClientCodeLensResolveOptions} resolve_support @Json("resolveSupport");
 }
 
 <*
@@ -5864,11 +5883,11 @@ struct CodeLensClientCapabilities
 struct DocumentLinkClientCapabilities
 {
 	// Whether document link supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Whether the client supports the `tooltip` property on `DocumentLink`.
 	//
 	// Since 3.15.0
-	Field{bool} tooltip_support;
+	Field{bool} tooltip_support @Json("tooltipSupport");
 }
 
 struct DocumentColorClientCapabilities
@@ -5876,7 +5895,7 @@ struct DocumentColorClientCapabilities
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `DocumentColorRegistrationOptions` return value
 	// for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -5885,7 +5904,7 @@ struct DocumentColorClientCapabilities
 struct DocumentFormattingClientCapabilities
 {
 	// Whether formatting supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -5894,11 +5913,11 @@ struct DocumentFormattingClientCapabilities
 struct DocumentRangeFormattingClientCapabilities
 {
 	// Whether range formatting supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Whether the client supports formatting multiple ranges at once.
 	//
 	// Since 3.18.0
-	Field{bool} ranges_support;
+	Field{bool} ranges_support @Json("rangesSupport");
 }
 
 <*
@@ -5907,25 +5926,25 @@ struct DocumentRangeFormattingClientCapabilities
 struct DocumentOnTypeFormattingClientCapabilities
 {
 	// Whether on type formatting supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 struct RenameClientCapabilities
 {
 	// Whether rename supports dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Client supports testing for validity of rename operations
 	// before execution.
 	//
 	// Since 3.12.0
-	Field{bool} prepare_support;
+	Field{bool} prepare_support @Json("prepareSupport");
 	// Client supports the default behavior result.
 	//
 	// The value indicates the default behavior used by the
 	// client.
 	//
 	// Since 3.16.0
-	Field{PrepareSupportDefaultBehavior} prepare_support_default_behavior;
+	Field{PrepareSupportDefaultBehavior} prepare_support_default_behavior @Json("prepareSupportDefaultBehavior");
 	// Whether the client honors the change annotations in
 	// text edits and resource operations returned via the
 	// rename request's workspace edit by for example presenting
@@ -5933,7 +5952,7 @@ struct RenameClientCapabilities
 	// for confirmation.
 	//
 	// Since 3.16.0
-	Field{bool} honors_change_annotations;
+	Field{bool} honors_change_annotations @Json("honorsChangeAnnotations");
 }
 
 struct FoldingRangeClientCapabilities
@@ -5942,23 +5961,23 @@ struct FoldingRangeClientCapabilities
 	// providers. If this is set to `true` the client supports the new
 	// `FoldingRangeRegistrationOptions` return value for the corresponding
 	// server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The maximum number of folding ranges that the client prefers to receive
 	// per document. The value serves as a hint, servers are free to follow the
 	// limit.
-	Field{uint} range_limit;
+	Field{uint} range_limit @Json("rangeLimit");
 	// If set, the client signals that it only supports folding complete lines.
 	// If set, client will ignore specified `startCharacter` and `endCharacter`
 	// properties in a FoldingRange.
-	Field{bool} line_folding_only;
+	Field{bool} line_folding_only @Json("lineFoldingOnly");
 	// Specific options for the folding range kind.
 	//
 	// Since 3.17.0
-	Field{ClientFoldingRangeKindOptions} folding_range_kind;
+	Field{ClientFoldingRangeKindOptions} folding_range_kind @Json("foldingRangeKind");
 	// Specific options for the folding range.
 	//
 	// Since 3.17.0
-	Field{ClientFoldingRangeOptions} folding_range;
+	Field{ClientFoldingRangeOptions} folding_range @Json("foldingRange");
 }
 
 struct SelectionRangeClientCapabilities
@@ -5966,7 +5985,7 @@ struct SelectionRangeClientCapabilities
 	// Whether implementation supports dynamic registration for selection range providers. If this is set to `true`
 	// the client supports the new `SelectionRangeRegistrationOptions` return value for the corresponding server
 	// capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -5975,27 +5994,27 @@ struct SelectionRangeClientCapabilities
 struct PublishDiagnosticsClientCapabilities
 {
 	// Whether the clients accepts diagnostics with related information.
-	Field{bool} related_information;
+	Field{bool} related_information @Json("relatedInformation");
 	// Client supports the tag property to provide meta data about a diagnostic.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.15.0
-	Field{ClientDiagnosticsTagOptions} tag_support;
+	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport");
 	// Client supports a codeDescription property
 	//
 	// Since 3.16.0
-	Field{bool} code_description_support;
+	Field{bool} code_description_support @Json("codeDescriptionSupport");
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
 	// Since 3.16.0
-	Field{bool} data_support;
+	Field{bool} data_support @Json("dataSupport");
 	// Whether the client interprets the version property of the
 	// `textDocument/publishDiagnostics` notification's parameter.
 	//
 	// Since 3.15.0
-	Field{bool} version_support;
+	Field{bool} version_support @Json("versionSupport");
 }
 
 <*
@@ -6006,7 +6025,7 @@ struct CallHierarchyClientCapabilities
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
 	// return value for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -6017,7 +6036,7 @@ struct SemanticTokensClientCapabilities
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
 	// return value for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Which requests the client supports and might send to the server
 	// depending on the server's capability. Please note that clients might not
 	// show semantic tokens or degrade some of the user experience if a range
@@ -6026,24 +6045,24 @@ struct SemanticTokensClientCapabilities
 	// `request.range` are both set to true but the server only provides a
 	// range provider the client might not render a minimap correctly or might
 	// even decide to not show any semantic tokens at all.
-	ClientSemanticTokensRequestOptions requests;
+	ClientSemanticTokensRequestOptions requests @Json("requests");
 	// The token types that the client supports.
-	String[] token_types;
+	String[] token_types @Json("tokenTypes");
 	// The token modifiers that the client supports.
-	String[] token_modifiers;
+	String[] token_modifiers @Json("tokenModifiers");
 	// The token formats the clients supports.
-	TokenFormat[] formats;
+	TokenFormat[] formats @Json("formats");
 	// Whether the client supports tokens that can overlap each other.
-	Field{bool} overlapping_token_support;
+	Field{bool} overlapping_token_support @Json("overlappingTokenSupport");
 	// Whether the client supports tokens that can span multiple lines.
-	Field{bool} multiline_token_support;
+	Field{bool} multiline_token_support @Json("multilineTokenSupport");
 	// Whether the client allows the server to actively cancel a
 	// semantic token request, e.g. supports returning
 	// LSPErrorCodes.ServerCancelled. If a server does the client
 	// needs to retrigger the request.
 	//
 	// Since 3.17.0
-	Field{bool} server_cancel_support;
+	Field{bool} server_cancel_support @Json("serverCancelSupport");
 	// Whether the client uses semantic tokens to augment existing
 	// syntax tokens. If set to `true` client side created syntax
 	// tokens and semantic tokens are both used for colorization. If
@@ -6054,7 +6073,7 @@ struct SemanticTokensClientCapabilities
 	// specified.
 	//
 	// Since 3.17.0
-	Field{bool} augments_syntax_tokens;
+	Field{bool} augments_syntax_tokens @Json("augmentsSyntaxTokens");
 }
 
 <*
@@ -6067,7 +6086,7 @@ struct LinkedEditingRangeClientCapabilities
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
 	// return value for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -6080,7 +6099,7 @@ struct MonikerClientCapabilities
 	// Whether moniker supports dynamic registration. If this is set to `true`
 	// the client supports the new `MonikerRegistrationOptions` return value
 	// for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -6091,7 +6110,7 @@ struct TypeHierarchyClientCapabilities
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
 	// return value for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -6102,7 +6121,7 @@ struct TypeHierarchyClientCapabilities
 struct InlineValueClientCapabilities
 {
 	// Whether implementation supports dynamic registration for inline value providers.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -6113,10 +6132,10 @@ struct InlineValueClientCapabilities
 struct InlayHintClientCapabilities
 {
 	// Whether inlay hints support dynamic registration.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Indicates which properties a client can resolve lazily on an inlay
 	// hint.
-	Field{ClientInlayHintResolveOptions} resolve_support;
+	Field{ClientInlayHintResolveOptions} resolve_support @Json("resolveSupport");
 }
 
 <*
@@ -6127,32 +6146,32 @@ struct InlayHintClientCapabilities
 struct DiagnosticClientCapabilities
 {
 	// Whether the clients accepts diagnostics with related information.
-	Field{bool} related_information;
+	Field{bool} related_information @Json("relatedInformation");
 	// Client supports the tag property to provide meta data about a diagnostic.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.15.0
-	Field{ClientDiagnosticsTagOptions} tag_support;
+	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport");
 	// Client supports a codeDescription property
 	//
 	// Since 3.16.0
-	Field{bool} code_description_support;
+	Field{bool} code_description_support @Json("codeDescriptionSupport");
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
 	// Since 3.16.0
-	Field{bool} data_support;
+	Field{bool} data_support @Json("dataSupport");
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
 	// return value for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// Whether the clients supports related documents for document diagnostic pulls.
-	Field{bool} related_document_support;
+	Field{bool} related_document_support @Json("relatedDocumentSupport");
 	// Whether the client supports `MarkupContent` in diagnostic messages.
 	//
 	// Since 3.18.0
-	Field{bool} markup_message_support;
+	Field{bool} markup_message_support @Json("markupMessageSupport");
 }
 
 <*
@@ -6163,7 +6182,7 @@ struct DiagnosticClientCapabilities
 struct InlineCompletionClientCapabilities
 {
 	// Whether implementation supports dynamic registration for inline completion providers.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 }
 
 <*
@@ -6177,9 +6196,9 @@ struct NotebookDocumentSyncClientCapabilities
 	// set to `true` the client supports the new
 	// `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
 	// return value for the corresponding server capability as well.
-	Field{bool} dynamic_registration;
+	Field{bool} dynamic_registration @Json("dynamicRegistration");
 	// The client supports sending execution summary data per cell.
-	Field{bool} execution_summary_support;
+	Field{bool} execution_summary_support @Json("executionSummarySupport");
 }
 
 <*
@@ -6188,7 +6207,7 @@ struct NotebookDocumentSyncClientCapabilities
 struct ShowMessageRequestClientCapabilities
 {
 	// Capabilities specific to the `MessageActionItem` type.
-	Field{ClientShowMessageActionItemOptions} message_action_item;
+	Field{ClientShowMessageActionItemOptions} message_action_item @Json("messageActionItem");
 }
 
 <*
@@ -6200,7 +6219,7 @@ struct ShowDocumentClientCapabilities
 {
 	// The client has support for the showDocument
 	// request.
-	bool support;
+	bool support @Json("support");
 }
 
 <*
@@ -6209,11 +6228,11 @@ struct ShowDocumentClientCapabilities
 struct StaleRequestSupportOptions
 {
 	// The client will actively cancel the request.
-	bool cancel;
+	bool cancel @Json("cancel");
 	// The list of requests for which the client
 	// will retry the request if it receives a
 	// response with error code `ContentModified`
-	String[] retry_on_content_modified;
+	String[] retry_on_content_modified @Json("retryOnContentModified");
 }
 
 <*
@@ -6224,9 +6243,9 @@ struct StaleRequestSupportOptions
 struct RegularExpressionsClientCapabilities
 {
 	// The engine's name.
-	RegularExpressionEngineKind engine;
+	RegularExpressionEngineKind engine @Json("engine");
 	// The engine's version.
-	Field{String} version;
+	Field{String} version @Json("version");
 }
 
 <*
@@ -6237,14 +6256,14 @@ struct RegularExpressionsClientCapabilities
 struct MarkdownClientCapabilities
 {
 	// The name of the parser.
-	String parser;
+	String parser @Json("parser");
 	// The version of the parser.
-	Field{String} version;
+	Field{String} version @Json("version");
 	// A list of HTML tags that the client allows / supports in
 	// Markdown.
 	//
 	// Since 3.17.0
-	Field{String[]} allowed_tags;
+	Field{String[]} allowed_tags @Json("allowedTags");
 }
 
 <*
@@ -6255,15 +6274,15 @@ struct MarkdownClientCapabilities
 struct TextDocumentFilterLanguage
 {
 	// A language id, like `typescript`.
-	String language;
+	String language @Json("language");
 	// A Uri {@link Uri.scheme scheme}, like `file` or `untitled`.
-	Field{String} scheme;
+	Field{String} scheme @Json("scheme");
 	// A glob pattern, like **​/*.{ts,js}. See TextDocumentFilter for examples.
 	//
 	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
-	Field{GlobPattern} pattern;
+	Field{GlobPattern} pattern @Json("pattern");
 }
 
 <*
@@ -6274,15 +6293,15 @@ struct TextDocumentFilterLanguage
 struct TextDocumentFilterScheme
 {
 	// A language id, like `typescript`.
-	Field{String} language;
+	Field{String} language @Json("language");
 	// A Uri {@link Uri.scheme scheme}, like `file` or `untitled`.
-	String scheme;
+	String scheme @Json("scheme");
 	// A glob pattern, like **​/*.{ts,js}. See TextDocumentFilter for examples.
 	//
 	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
-	Field{GlobPattern} pattern;
+	Field{GlobPattern} pattern @Json("pattern");
 }
 
 <*
@@ -6293,15 +6312,15 @@ struct TextDocumentFilterScheme
 struct TextDocumentFilterPattern
 {
 	// A language id, like `typescript`.
-	Field{String} language;
+	Field{String} language @Json("language");
 	// A Uri {@link Uri.scheme scheme}, like `file` or `untitled`.
-	Field{String} scheme;
+	Field{String} scheme @Json("scheme");
 	// A glob pattern, like **​/*.{ts,js}. See TextDocumentFilter for examples.
 	//
 	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
-	GlobPattern pattern;
+	GlobPattern pattern @Json("pattern");
 }
 
 <*
@@ -6312,7 +6331,7 @@ struct ChangeAnnotationsSupportOptions
 	// Whether the client groups edits with equal labels into tree nodes,
 	// for instance all edits labelled with "Changes in Strings" would
 	// be a tree node.
-	Field{bool} groups_on_label;
+	Field{bool} groups_on_label @Json("groupsOnLabel");
 }
 
 <*
@@ -6328,7 +6347,7 @@ struct ClientSymbolKindOptions
 	// If this property is not present the client only supports
 	// the symbol kinds from `File` to `Array` as defined in
 	// the initial version of the protocol.
-	Field{SymbolKind[]} value_set;
+	Field{SymbolKind[]} value_set @Json("valueSet");
 }
 
 <*
@@ -6337,7 +6356,7 @@ struct ClientSymbolKindOptions
 struct ClientSymbolTagOptions
 {
 	// The tags supported by the client.
-	SymbolTag[] value_set;
+	SymbolTag[] value_set @Json("valueSet");
 }
 
 <*
@@ -6347,7 +6366,7 @@ struct ClientSymbolResolveOptions
 {
 	// The properties that a client can resolve lazily. Usually
 	// `location.range`
-	String[] properties;
+	String[] properties @Json("properties");
 }
 
 <*
@@ -6361,45 +6380,45 @@ struct ClientCompletionItemOptions
 	// and `${3:foo}`. `$0` defines the final tab stop, it defaults to
 	// the end of the snippet. Placeholders with equal identifiers are linked,
 	// that is typing in one will update others too.
-	Field{bool} snippet_support;
+	Field{bool} snippet_support @Json("snippetSupport");
 	// Client supports commit characters on a completion item.
-	Field{bool} commit_characters_support;
+	Field{bool} commit_characters_support @Json("commitCharactersSupport");
 	// Client supports the following content formats for the documentation
 	// property. The order describes the preferred format of the client.
-	Field{MarkupKind[]} documentation_format;
+	Field{MarkupKind[]} documentation_format @Json("documentationFormat");
 	// Client supports the deprecated property on a completion item.
-	Field{bool} deprecated_support;
+	Field{bool} deprecated_support @Json("deprecatedSupport");
 	// Client supports the preselect property on a completion item.
-	Field{bool} preselect_support;
+	Field{bool} preselect_support @Json("preselectSupport");
 	// Client supports the tag property on a completion item. Clients supporting
 	// tags have to handle unknown tags gracefully. Clients especially need to
 	// preserve unknown tags when sending a completion item back to the server in
 	// a resolve call.
 	//
 	// Since 3.15.0
-	Field{CompletionItemTagOptions} tag_support;
+	Field{CompletionItemTagOptions} tag_support @Json("tagSupport");
 	// Client support insert replace edit to control different behavior if a
 	// completion item is inserted in the text or should replace text.
 	//
 	// Since 3.16.0
-	Field{bool} insert_replace_support;
+	Field{bool} insert_replace_support @Json("insertReplaceSupport");
 	// Indicates which properties a client can resolve lazily on a completion
 	// item. Before version 3.16.0 only the predefined properties `documentation`
 	// and `details` could be resolved lazily.
 	//
 	// Since 3.16.0
-	Field{ClientCompletionItemResolveOptions} resolve_support;
+	Field{ClientCompletionItemResolveOptions} resolve_support @Json("resolveSupport");
 	// The client supports the `insertTextMode` property on
 	// a completion item to override the whitespace handling mode
 	// as defined by the client (see `insertTextMode`).
 	//
 	// Since 3.16.0
-	Field{ClientCompletionItemInsertTextModeOptions} insert_text_mode_support;
+	Field{ClientCompletionItemInsertTextModeOptions} insert_text_mode_support @Json("insertTextModeSupport");
 	// The client has support for completion item label
 	// details (see also `CompletionItemLabelDetails`).
 	//
 	// Since 3.17.0
-	Field{bool} label_details_support;
+	Field{bool} label_details_support @Json("labelDetailsSupport");
 }
 
 <*
@@ -6415,7 +6434,7 @@ struct ClientCompletionItemOptionsKind
 	// If this property is not present the client only supports
 	// the completion items kinds from `Text` to `Reference` as defined in
 	// the initial version of the protocol.
-	Field{CompletionItemKind[]} value_set;
+	Field{CompletionItemKind[]} value_set @Json("valueSet");
 }
 
 <*
@@ -6434,7 +6453,7 @@ struct CompletionListCapabilities
 	// no properties are supported.
 	//
 	// Since 3.17.0
-	Field{String[]} item_defaults;
+	Field{String[]} item_defaults @Json("itemDefaults");
 	// Specifies whether the client supports `CompletionList.applyKind` to
 	// indicate how supported values from `completionList.itemDefaults`
 	// and `completion` will be combined.
@@ -6446,7 +6465,7 @@ struct CompletionListCapabilities
 	// defined in `CompletionList.applyKind`.
 	//
 	// Since 3.18.0
-	Field{bool} apply_kind_support;
+	Field{bool} apply_kind_support @Json("applyKindSupport");
 }
 
 <*
@@ -6456,20 +6475,20 @@ struct ClientSignatureInformationOptions
 {
 	// Client supports the following content formats for the documentation
 	// property. The order describes the preferred format of the client.
-	Field{MarkupKind[]} documentation_format;
+	Field{MarkupKind[]} documentation_format @Json("documentationFormat");
 	// Client capabilities specific to parameter information.
-	Field{ClientSignatureParameterInformationOptions} parameter_information;
+	Field{ClientSignatureParameterInformationOptions} parameter_information @Json("parameterInformation");
 	// The client supports the `activeParameter` property on `SignatureInformation`
 	// literal.
 	//
 	// Since 3.16.0
-	Field{bool} active_parameter_support;
+	Field{bool} active_parameter_support @Json("activeParameterSupport");
 	// The client supports the `activeParameter` property on
 	// `SignatureHelp`/`SignatureInformation` being set to `null` to
 	// indicate that no parameter should be active.
 	//
 	// Since 3.18.0
-	Field{bool} no_active_parameter_support;
+	Field{bool} no_active_parameter_support @Json("noActiveParameterSupport");
 }
 
 <*
@@ -6479,7 +6498,7 @@ struct ClientCodeActionLiteralOptions
 {
 	// The code action kind is support with the following value
 	// set.
-	ClientCodeActionKindOptions code_action_kind;
+	ClientCodeActionKindOptions code_action_kind @Json("codeActionKind");
 }
 
 <*
@@ -6488,7 +6507,7 @@ struct ClientCodeActionLiteralOptions
 struct ClientCodeActionResolveOptions
 {
 	// The properties that a client can resolve lazily.
-	String[] properties;
+	String[] properties @Json("properties");
 }
 
 <*
@@ -6497,7 +6516,7 @@ struct ClientCodeActionResolveOptions
 struct CodeActionTagOptions
 {
 	// The tags supported by the client.
-	CodeActionTag[] value_set;
+	CodeActionTag[] value_set @Json("valueSet");
 }
 
 <*
@@ -6506,7 +6525,7 @@ struct CodeActionTagOptions
 struct ClientCodeLensResolveOptions
 {
 	// The properties that a client can resolve lazily.
-	String[] properties;
+	String[] properties @Json("properties");
 }
 
 <*
@@ -6518,7 +6537,7 @@ struct ClientFoldingRangeKindOptions
 	// property exists the client also guarantees that it will
 	// handle values outside its set gracefully and falls back
 	// to a default value when unknown.
-	Field{FoldingRangeKind[]} value_set;
+	Field{FoldingRangeKind[]} value_set @Json("valueSet");
 }
 
 <*
@@ -6530,7 +6549,7 @@ struct ClientFoldingRangeOptions
 	// folding ranges to display custom labels instead of the default text.
 	//
 	// Since 3.17.0
-	Field{bool} collapsed_text;
+	Field{bool} collapsed_text @Json("collapsedText");
 }
 
 <*
@@ -6539,22 +6558,22 @@ struct ClientFoldingRangeOptions
 struct DiagnosticsCapabilities
 {
 	// Whether the clients accepts diagnostics with related information.
-	Field{bool} related_information;
+	Field{bool} related_information @Json("relatedInformation");
 	// Client supports the tag property to provide meta data about a diagnostic.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.15.0
-	Field{ClientDiagnosticsTagOptions} tag_support;
+	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport");
 	// Client supports a codeDescription property
 	//
 	// Since 3.16.0
-	Field{bool} code_description_support;
+	Field{bool} code_description_support @Json("codeDescriptionSupport");
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
 	// Since 3.16.0
-	Field{bool} data_support;
+	Field{bool} data_support @Json("dataSupport");
 }
 
 <*
@@ -6564,10 +6583,10 @@ struct ClientSemanticTokensRequestOptions
 {
 	// The client will send the `textDocument/semanticTokens/range` request if
 	// the server provides a corresponding handler.
-	Field{ClientSemanticTokensRequestOptionsRange} range;
+	Field{ClientSemanticTokensRequestOptionsRange} range @Json("range");
 	// The client will send the `textDocument/semanticTokens/full` request if
 	// the server provides a corresponding handler.
-	Field{ClientSemanticTokensRequestOptionsFull} full;
+	Field{ClientSemanticTokensRequestOptionsFull} full @Json("full");
 }
 
 <*
@@ -6576,7 +6595,7 @@ struct ClientSemanticTokensRequestOptions
 struct ClientInlayHintResolveOptions
 {
 	// The properties that a client can resolve lazily.
-	String[] properties;
+	String[] properties @Json("properties");
 }
 
 <*
@@ -6587,7 +6606,7 @@ struct ClientShowMessageActionItemOptions
 	// Whether the client supports additional attributes which
 	// are preserved and send back to the server in the
 	// request's response.
-	Field{bool} additional_properties_support;
+	Field{bool} additional_properties_support @Json("additionalPropertiesSupport");
 }
 
 <*
@@ -6596,7 +6615,7 @@ struct ClientShowMessageActionItemOptions
 struct CompletionItemTagOptions
 {
 	// The tags supported by the client.
-	CompletionItemTag[] value_set;
+	CompletionItemTag[] value_set @Json("valueSet");
 }
 
 <*
@@ -6605,7 +6624,7 @@ struct CompletionItemTagOptions
 struct ClientCompletionItemResolveOptions
 {
 	// The properties that a client can resolve lazily.
-	String[] properties;
+	String[] properties @Json("properties");
 }
 
 <*
@@ -6613,7 +6632,7 @@ struct ClientCompletionItemResolveOptions
 *>
 struct ClientCompletionItemInsertTextModeOptions
 {
-	InsertTextMode[] value_set;
+	InsertTextMode[] value_set @Json("valueSet");
 }
 
 <*
@@ -6625,7 +6644,7 @@ struct ClientSignatureParameterInformationOptions
 	// simple label string.
 	//
 	// Since 3.14.0
-	Field{bool} label_offset_support;
+	Field{bool} label_offset_support @Json("labelOffsetSupport");
 }
 
 <*
@@ -6637,7 +6656,7 @@ struct ClientCodeActionKindOptions
 	// property exists the client also guarantees that it will
 	// handle values outside its set gracefully and falls back
 	// to a default value when unknown.
-	CodeActionKind[] value_set;
+	CodeActionKind[] value_set @Json("valueSet");
 }
 
 <*
@@ -6646,7 +6665,7 @@ struct ClientCodeActionKindOptions
 struct ClientDiagnosticsTagOptions
 {
 	// The tags supported by the client.
-	DiagnosticTag[] value_set;
+	DiagnosticTag[] value_set @Json("valueSet");
 }
 
 <*
@@ -6656,7 +6675,7 @@ struct ClientSemanticTokensRequestFullDelta
 {
 	// The client will send the `textDocument/semanticTokens/full/delta` request if
 	// the server provides a corresponding handler.
-	Field{bool} delta;
+	Field{bool} delta @Json("delta");
 }
 
 <*

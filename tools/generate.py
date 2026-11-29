@@ -747,9 +747,9 @@ class Emit:
             if self.g.field_is_ptr(name, p["type"]):
                 c3 += "*"
             if p.get("optional"):
-                out.append(f"\tField{{{c3}}} {fname};")
+                out.append(f'\tField{{{c3}}} {fname} @Json("{self.escape_string(p["name"])}");')
             else:
-                out.append(f"\t{c3} {fname};")
+                out.append(f'\t{c3} {fname} @Json("{self.escape_string(p["name"])}");')
         out.append("}")
         out.append("")
         self.decls.extend(out)
@@ -1577,6 +1577,25 @@ class Emit:
             "",
             "// Faults raised by the generated decoders.",
             "excuse DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH;",
+            "",
+            "<*",
+            " JSON wire key of a member, as written in the protocol.",
+            "",
+            " `@Json(\"uri\")` is an attribute macro for the standard `@tag(\"json\", \"uri\")`,",
+            " so the key of a property is data, not a string literal buried in the codec.",
+            " It is readable at compile time:",
+            "",
+            " - `$reflect(T.member).get_tag(\"json\")` gives the key of one member.",
+            " - `$foreach $m : T::members` plus `$m.get_tag(\"json\")` walks a struct.",
+            "",
+            " `c3c docgen --json` lists `@Json` under the module's `attrdefs`; the key of",
+            " an individual member is not part of the JSON output, so reflection is the",
+            " way to read it. The generated codec writes exactly these keys, and",
+            " `tools/audit.py` cross-checks the two, so a renamed property cannot drift.",
+            " Members of an untagged-union wrapper carry no key: the wrapper has no JSON",
+            " object of its own, it is written as the object of its active variant.",
+            "*>",
+            "attrmacro @Json(key) = @tag(\"json\", key);",
             "",
             "<*",
             " Presence- and null-aware optional value.",

@@ -22,6 +22,7 @@ c3-lsp-types/
 │  ├─ spec_test.c3                  # 14 个手写行为测试（三态、or 判别、递归、方法表……）
 │  ├─ edge_case_test.c3             # 13 个对抗性测试（整数写进 decimal、越界 integer、UTF-8 帧、真实诊断负载……）
 │  ├─ rpc_test.c3                   # 8 个帧协议测试
+│  ├─ json_attr_test.c3             # 5 个 @Json 线名测试（编译期覆盖、键名文本、与 codec 一致）
 │  └─ keyword_escape_test.c3         # 生成器产出：保留字转义的真编译检查
 ├─ examples/
 │  └─ initialize_demo.c3            # 可运行 demo：帧 → 解码 → 构造 → 编码
@@ -38,23 +39,24 @@ c3-lsp-types/
 
 ```bash
 c3c build lsp-types               # out/lsp-types.lib + out/headers/
-c3c test                          # 收集所有 @test 并运行：476 passed, 0 failed
+c3c test                          # 收集所有 @test 并运行：481 passed, 0 failed
 c3c build example && ./out/example.exe
 c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
-python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 40 枚举 / 95 方法 / 文档格式 / @since，0 差异
+python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 文档格式 / @since，0 差异
 python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
 ```
 
 当前状态（可复现）：
 
 ```
-476 tests run.
-Test Result: PASSED: 476 passed, 0 failed, 0 skipped.
+481 tests run.
+Test Result: PASSED: 481 passed, 0 failed, 0 skipped.
 
 codec functions documented: 1054
 unions with integer arms guarded: 10
 @since annotations: 588 (185 codec docs on versioned structs)
 structures checked: 387/387
+@Json wire keys: 1095 members, 527 codecs cross-checked
 enumerations checked: 40
 methods: 69 requests + 26 notifications = 95, table arms 95
 problems: 0
@@ -71,7 +73,7 @@ framed 117 bytes of payload
 initialize is a request: params InitializeParams -> result InitializeResult
 client pid = 4242
 root uri = file:///work
-result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.1.0"}}
+result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.2.0"}}
 ```
 
 ## 用法
@@ -276,6 +278,53 @@ JSON 侧永远写原始键名（`_o.set("textDocument", ...)`），只有 C3 标
 
 当前 metaModel 的 389 个属性名与保留字没有交集，所以这次修正不改变生成产物的任何内容——它修的是"换一份 metaModel 就会炸"的隐患。
 
+### 成员的 JSON 键：`@Json`
+
+每个属性成员都带着自己在线上的键名：
+
+```c3
+struct Position
+{
+	uint line @Json("line");
+	uint character @Json("character");
+}
+```
+
+`@Json` 是库自己声明的属性宏，落成标准 `@tag`：
+
+```c3
+attrmacro @Json(key) = @tag("json", key);
+```
+
+于是键名成了**编译期数据**，可以用反射读，不必在别处重复写一遍字符串：
+
+```c3
+String k = $reflect(Position.character).get_tag("json");   // "character"
+
+// 或者遍历整个结构体
+$foreach $m : Position::members:
+    io::printfn("%s -> %s", $m.name, $m.get_tag("json"));
+$endforeach
+```
+
+几个设计取舍：
+
+- **不复用 `std::encoding::json` 的注解.** 0.8.6 的 `std::encoding::json` 完全按 `$member.name` 取键
+  （`json_marshal.c3` 里键名只来自成员名），没有任何重命名或字段注解机制可对接；把本库类型直接喂给它，
+  `Field{T}` 会变成 `{"present":false,"is_null":false,"value":{...}}`，联合类型会把所有变体连同深层嵌套全 dump 出来。
+  所以键名注解只能是我们自己的层，由本库的 codec 消费。
+- **键名必须独立存在.** LSP 的键是 camelCase（`processId`），C3 成员是 snake_case（`process_id`），两者永久不同名，
+  没有从成员名推导键名的捷径。
+- **覆盖范围.** 1095 个属性全部带注解，注解文本与 metaModel 的属性名逐字相同；137 个"联合包装"
+  （`DocumentFilter`、`GlobPattern` 这类 `struct + ...Kind`）的成员**不带**注解——包装结构自己没有 JSON 对象，
+  它直接写成活动变体的对象，没有属于自己的键。
+- **两条独立的事实互相校对.** `tools/audit.py` 同时读成员注解与 `to_object` 里 `_o.set("...")` 的字面量，
+  要求集合与顺序都一致，还要与 metaModel 的属性名一致。把 `Position.line` 的注解改成 `lines` 试一次，
+  会同时报 `Position.line: wire key 'lines' != metaModel 'line'` 和 `Position: codec keys [...] != annotated keys [...]`。
+- **工具面.** `c3c docgen --json` 把 `@Json` 收在模块的 `attrdefs` 里（成员级属性不进 docgen 输出，
+  读具体键名要靠反射）；`test/json_attr_test.c3` 用编译期 `$error` 证明"每个属性都有非空注解"，
+  并用运行时断言证明 codec 写的正是这些键。
+
 ### 错误处理
 
 解码器返回 `T?`，失败时抛出 `DECODE_ERROR` / `MISSING_FIELD` / `TYPE_MISMATCH`（定义在 `lsp_types.c3` 的 `faultdef`）：
@@ -428,6 +477,7 @@ switch (catch err = f) { ... }
 | 整数枚举 | newtype + 常量 | `constset` |
 | URI | `Uri` newtype 包 `String` | `alias = String` |
 | 编解码 | serde derive | 生成 `T.to_object(&self, Allocator)` + `decode_t(Allocator, Object*)` |
+| JSON 键名 | `#[serde(rename)]` / 成员名 | 成员 `@Json("wireKey")` 注解，落成 `@tag("json", ...)`，编译期可反射 |
 | JSON 表示 | `serde_json::Value` | `std::collections::object` 的 `Object*` DOM |
 | 递归类型 | 天然可 `Box` | 值语义会无限大，唯一成环的 `SelectionRange` 用指针 |
 | 构造便利 | `Default` 派生 | `blank_<snake>(Allocator)`（map 初始化、必需字段递归填充） |
@@ -454,6 +504,7 @@ switch (catch err = f) { ... }
 | 空对象 `literal` | 2 |
 | `blank_*` 构造函数 | 527 |
 | 编解码函数的文档块（`to_object` + `decode_*`） | 1054 |
+| `@Json` 成员注解（JSON 线名） | 1095 |
 | `@since` 自定义注解 | 588（220 处类型声明 + 368 处编解码函数） |
 | `@require` 契约 | 38（24 个标量字段 + 3 个 `uinteger[]` + 11 个联合变体） |
 | 生成式往返测试 | 439（跳过 88） |

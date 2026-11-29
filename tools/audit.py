@@ -43,6 +43,39 @@ def index_declarations(lines):
     return decls
 
 
+# One struct member: `<type> <name> @Json("<wire key>");`, the key optional so
+# that a member which lost its annotation is reported instead of skipped.
+MEMBER_RE = re.compile(r'^\t(\S.*?)\s+([A-Za-z_0-9]+)(?:\s+@Json\("([^"]*)"\))?;')
+
+
+def read_codec_keys():
+    """struct name -> wire keys written by its `to_object`, in order.
+
+    The codec is the second, independent statement of the same fact: if a member
+    is renamed in one place and not the other, the JSON silently changes shape,
+    which no round-trip test can catch because both sides move together.
+    """
+    path = os.path.join(ROOT, "src", "lsp_codec.c3")
+    lines = open(path, encoding="utf-8").read().split("\n")
+    keys = {}
+    current = None
+    for line in lines:
+        m = re.match(r"fn Object\* ([A-Za-z_0-9]+)\.to_object", line)
+        if m:
+            current = m.group(1)
+            keys.setdefault(current, [])
+            continue
+        if current is None:
+            continue
+        if line == "}":
+            current = None
+            continue
+        for k in re.findall(r'_o\.set\("([^"]*)"', line):
+            if k not in keys[current]:
+                keys[current].append(k)
+    return keys
+
+
 def audit_codec_docs(meta, structures, props_of):
     """Every codec function is documented, and every numeric member is constrained.
 
@@ -277,6 +310,8 @@ def main():
         return [(k, merged[k]) for k in order]
 
     checked = 0
+    keyed = 0
+    codec_keys = read_codec_keys()
     for name in structures:
         c3 = G.pascal(name)
         if c3 not in decls:
@@ -289,20 +324,41 @@ def main():
         checked += 1
         actual = {}
         for line in body:
-            m = re.match(r"^\t(\S.*?)\s+([A-Za-z_0-9]+);", line)
+            m = MEMBER_RE.match(line)
             if m and m.group(2) != "_reserved":
-                actual[m.group(2)] = m.group(1).startswith("Field{")
-        expected = {G.c3_field_name(p): bool(s.get("optional", False)) for p, s in props_of(name)}
+                actual[m.group(2)] = (m.group(1).startswith("Field{"), m.group(3))
+        expected = {
+            G.c3_field_name(fname): (bool(prop.get("optional", False)), prop["name"])
+            for fname, prop in props_of(name)
+        }
         missing, extra = set(expected) - set(actual), set(actual) - set(expected)
         if missing or extra:
             problems.append(f"{c3}: missing={sorted(missing)} extra={sorted(extra)}")
             continue
-        for f, wrapped in expected.items():
-            if actual[f] != wrapped:
+        for f, (wrapped, key) in expected.items():
+            got_wrapped, got_key = actual[f]
+            if got_wrapped != wrapped:
                 problems.append(
                     f"{c3}.{f}: want {'Field{}' if wrapped else 'plain'}, "
-                    f"got {'Field{}' if actual[f] else 'plain'}"
+                    f"got {'Field{}' if got_wrapped else 'plain'}"
                 )
+            # The @Json annotation is the only description of the wire key, so it
+            # has to be present, unique and equal to the metaModel property name.
+            if got_key is None:
+                problems.append(f"{c3}.{f}: no @Json wire key")
+            elif got_key != key:
+                problems.append(f"{c3}.{f}: wire key {got_key!r} != metaModel {key!r}")
+            else:
+                keyed += 1
+        keys = [k for _, k in actual.values() if k]
+        if len(keys) != len(set(keys)):
+            problems.append(f"{c3}: duplicate @Json wire key")
+        # A structure that stands for an untagged union has no object of its own,
+        # so it must not claim wire keys; every other structure is fully keyed.
+        # Cross-check against what the codec actually writes.
+        wrote = codec_keys.get(c3, [])
+        if set(wrote) != set(keys) or wrote != keys:
+            problems.append(f"{c3}: codec keys {wrote} != annotated keys {keys}")
 
     enums = 0
     for e in meta["enumerations"]:
@@ -348,6 +404,7 @@ def main():
     problems += audit_since(meta, structures)
 
     print(f"structures checked: {checked}/{len(structures)}")
+    print(f"@Json wire keys: {keyed} members, {len(codec_keys)} codecs cross-checked")
     print(f"enumerations checked: {enums}")
     print(
         f"methods: {len(requests)} requests + {len(notifications)} notifications "
