@@ -1,6 +1,6 @@
 # c3-lsp-types
 
-Language Server Protocol (LSP) 3.18 的类型定义与 JSON 编解码，为 **C3 0.8.6** 从官方 metaModel 生成。
+[Language Server Protocol](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/)Language Server Protocol (LSP) 3.18 的类型定义与 JSON 编解码，为 **C3 0.8.6** 从官方 metaModel 生成。
 
 对照项目：[`ribru17/gen-lsp-types`](https://github.com/ribru17/gen-lsp-types)（用 LSP 官方 metaModel 生成 Rust `lsp-types` 的项目）。
 本项目做同一件事，目标语言换成 C3：同一份 metaModel，产出 C3 类型声明 + 逐类型编解码函数，没有手写维护的类型。
@@ -41,7 +41,7 @@ c3c build lsp-types               # out/lsp-types.lib + out/headers/
 c3c test                          # 收集所有 @test 并运行：476 passed, 0 failed
 c3c build example && ./out/example.exe
 c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
-python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 40 枚举 / 95 方法 / 文档格式，0 差异
+python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 40 枚举 / 95 方法 / 文档格式 / @since，0 差异
 python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
 ```
 
@@ -53,6 +53,7 @@ Test Result: PASSED: 476 passed, 0 failed, 0 skipped.
 
 codec functions documented: 1054
 unions with integer arms guarded: 10
+@since annotations: 588 (185 codec docs on versioned structs)
 structures checked: 387/387
 enumerations checked: 40
 methods: 69 requests + 26 notifications = 95, table arms 95
@@ -214,8 +215,20 @@ assert(!d.severity.present);
 metaModel 的 `documentation` 会写成 C3 文档注释 `<* ... *>`（结构体、联合、字面量级）。字段不单独挂文档——C3 的
 `@param` 只能在函数/宏上用于契约，写在结构体上会报 `Contracts can only be used with generic declarations and modules`，
 所以字段说明并进结构体文档的正文（`Frame` 就是这样描述的）。
-生成时做了消毒：`<*` / `*>` / `*/` 会被转义，行首的 `@since 3.17.0` 这类 tag 去掉 `@`——否则 C3 会把 `@since`
-当自定义 contract 解析并报 `Expected a string description for the custom contract '@since'`。
+
+生成时做了三件事：
+
+- **正文消毒**：`<*` / `*>` / `*/` 会被转义，避免文档内容提前闭合注释块。
+- **`@since` 变成自定义注解**：metaModel 的版本标记原样保留为 `@since "3.16.0"`（自定义注解必须带字符串参数，
+  不带引号会报 `Expected a string description for the custom contract '@since'`）。它被编译器静默忽略，`c3c docgen`
+  也不收录，纯粹是给读源码的人看的版本线索。
+- **注解排在正文之后**：C3 要求自由文本全部位于注解之前，所以 `@since` 一律从正文里抽出来、按出现顺序去重后放到块尾；
+  版本号后面若跟了说明（如 `3.18.0 ServerInfo type name added.`），版本进注解、说明改写为正文的 `Since 3.18.0: ...`。
+  句中出现的版本（`is deprecated @since 3.16.0.`）不是注解，改写成 `is deprecated (since 3.16.0)`。
+
+字段与枚举成员只有 `//` 注释，版本信息写成 `Since 3.16.0: ...`，不冒充注解。`tools/audit.py` 会核查：每个 metaModel
+声明了 `since` 的类型（含 `constset`、字符串枚举、被展平成 `struct + Kind` 的联合）都有对应注解，两个编解码函数的
+文档块也各带一份，且全文没有未加引号或夹在正文里的 `@since`。
 
 ### 标识符与保留字
 
@@ -270,7 +283,7 @@ if (catch err = p)
 fn Position? decode_position(Allocator a, Object* _o)
 ```
 
-格式按 0.8.6 手册 §5_8_1 和标准库的写法来，四条硬规则（`tools/audit.py` 会逐条核查）：
+格式按 0.8.6 手册 §5_8_1 和标准库的写法来，五条硬规则（`tools/audit.py` 会逐条核查）：
 
 1. **只有一种文档形式**：`<* ... *>`。`//!` 和 `///` 在 C3 里只是普通注释，`c3c docgen` 不会收录。
 2. **`@param` 必须带冒号**：`@param a : "..."`，漏冒号报 `Expected a ':' before the description`。
@@ -278,6 +291,8 @@ fn Position? decode_position(Allocator a, Object* _o)
    绝大多数用 `"..."`。
 4. **`@return` 与 `@return?` 分工**：`@return` 描述返回值，`@return?` 只列 fault。只用 `@return?` 时 `c3c docgen --json` 的
    `docs` 里**不会出现 return 字段**（实测），所以 527 个 `decode_*` 都补了 `@return`。
+5. **注解全部排在正文之后**：`@param` / `@require` / `@return` / `@return?` / `@since` 依次成块，正文再往后写任何文字都会报
+   `Expected a directive starting with '@' here`。
 
 顺手清掉的另外三处：结构体文档里残留的 `<summary>` / `<param name="...">` XML 式标签（那是 Doxygen 语法，C3 不认，
 会原样出现在生成的文档里）、`Field{T}` 的方法族之前完全没有文档、`lsp_rpc.c3` 顶部用 `//!` 写的模块说明。
@@ -416,6 +431,7 @@ switch (catch err = f) { ... }
 | 空对象 `literal` | 2 |
 | `blank_*` 构造函数 | 527 |
 | 编解码函数的文档块（`to_object` + `decode_*`） | 1054 |
+| `@since` 自定义注解 | 588（220 处类型声明 + 368 处编解码函数） |
 | `@require` 契约 | 38（24 个标量字段 + 3 个 `uinteger[]` + 11 个联合变体） |
 | 生成式往返测试 | 439（跳过 88） |
 

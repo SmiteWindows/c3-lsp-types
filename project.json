@@ -1,7 +1,8 @@
 {
   "version": "0.1.0",
+  "langrev": "0.8.6",
   "authors": [
-    "generated from the LSP metaModel 3.18.0"
+    "SmiteWindows <x1627283564@hotmail.com>"
   ],
   "sources": [
     "src/**",

@@ -145,8 +145,27 @@ struct NullValue
 	char _reserved;  // zero-sized structs are not allowed
 }
 
+<*
+ A `DocumentUri` is a URI as defined by RFC 3986, encoded as a string.
+ The LSP specification requires `file` URIs in the `file://` scheme for
+ documents on disk; other schemes are transport dependent.
+
+ @since "3.0.0"
+*>
 alias DocumentUri = String;
+<*
+ Alias of `DocumentUri`, kept for symmetry with the metaModel where both
+ `URI` and `DocumentUri` refer to the same base type.
+
+ @since "3.0.0"
+*>
 alias Uri = String;
+<*
+ A regular expression pattern, as defined by ECMA-262, carried as a string
+ without delimiters or flags.
+
+ @since "3.0.0"
+*>
 alias RegExp = String;
 
 struct ImplementationParams
@@ -343,7 +362,7 @@ struct FoldingRange
 	// collapsed. If not defined or not supported by the client, a default
 	// will be chosen by the client.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{String} collapsed_text;
 }
 
@@ -436,7 +455,7 @@ struct WorkDoneProgressCancelParams
 <*
  The parameter of a `textDocument/prepareCallHierarchy` request.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyPrepareParams
 {
@@ -452,7 +471,7 @@ struct CallHierarchyPrepareParams
  Represents programming constructs like functions or constructors in the context
  of call hierarchy.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyItem
 {
@@ -479,7 +498,7 @@ struct CallHierarchyItem
 <*
  Call hierarchy options used during static or dynamic registration.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyRegistrationOptions
 {
@@ -495,7 +514,7 @@ struct CallHierarchyRegistrationOptions
 <*
  The parameter of a `callHierarchy/incomingCalls` request.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyIncomingCallsParams
 {
@@ -510,7 +529,7 @@ struct CallHierarchyIncomingCallsParams
 <*
  Represents an incoming call, e.g. a caller of a method or constructor.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyIncomingCall
 {
@@ -524,7 +543,7 @@ struct CallHierarchyIncomingCall
 <*
  The parameter of a `callHierarchy/outgoingCalls` request.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyOutgoingCallsParams
 {
@@ -539,7 +558,7 @@ struct CallHierarchyOutgoingCallsParams
 <*
  Represents an outgoing call, e.g. calling a getter from a method or a method from a constructor etc.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyOutgoingCall
 {
@@ -552,7 +571,7 @@ struct CallHierarchyOutgoingCall
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensParams
 {
@@ -566,7 +585,7 @@ struct SemanticTokensParams
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokens
 {
@@ -580,7 +599,7 @@ struct SemanticTokens
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensPartialResult
 {
@@ -588,7 +607,7 @@ struct SemanticTokensPartialResult
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensRegistrationOptions
 {
@@ -609,7 +628,7 @@ struct SemanticTokensRegistrationOptions
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensDeltaParams
 {
@@ -626,7 +645,7 @@ struct SemanticTokensDeltaParams
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensDelta
 {
@@ -636,7 +655,7 @@ struct SemanticTokensDelta
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensDeltaPartialResult
 {
@@ -644,7 +663,7 @@ struct SemanticTokensDeltaPartialResult
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensRangeParams
 {
@@ -662,7 +681,7 @@ struct SemanticTokensRangeParams
 <*
  Params to show a resource in the UI.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct ShowDocumentParams
 {
@@ -687,7 +706,7 @@ struct ShowDocumentParams
 <*
  The result of a showDocument request.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct ShowDocumentResult
 {
@@ -708,7 +727,7 @@ struct LinkedEditingRangeParams
 <*
  The result of a linked editing range request.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct LinkedEditingRanges
 {
@@ -736,7 +755,7 @@ struct LinkedEditingRangeRegistrationOptions
  The parameters sent in notifications/requests for user-initiated creation of
  files.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CreateFilesParams
 {
@@ -778,14 +797,14 @@ struct WorkspaceEdit
 	//
 	// Whether clients honor this property depends on the client capability `workspace.changeAnnotationSupport`.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{map::HashMap{String, ChangeAnnotation}} change_annotations;
 }
 
 <*
  The options to register for file operations.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileOperationRegistrationOptions
 {
@@ -797,7 +816,7 @@ struct FileOperationRegistrationOptions
  The parameters sent in notifications/requests for user-initiated renames of
  files.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct RenameFilesParams
 {
@@ -810,7 +829,7 @@ struct RenameFilesParams
  The parameters sent in notifications/requests for user-initiated deletes of
  files.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct DeleteFilesParams
 {
@@ -834,7 +853,7 @@ struct MonikerParams
 <*
  Moniker definition to match LSIF 0.5 moniker definition.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct Moniker
 {
@@ -860,7 +879,7 @@ struct MonikerRegistrationOptions
 <*
  The parameter of a `textDocument/prepareTypeHierarchy` request.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct TypeHierarchyPrepareParams
 {
@@ -873,7 +892,7 @@ struct TypeHierarchyPrepareParams
 }
 
 <*
- since 3.17.0
+ @since "3.17.0"
 *>
 struct TypeHierarchyItem
 {
@@ -904,7 +923,7 @@ struct TypeHierarchyItem
 <*
  Type hierarchy options used during static or dynamic registration.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct TypeHierarchyRegistrationOptions
 {
@@ -920,7 +939,7 @@ struct TypeHierarchyRegistrationOptions
 <*
  The parameter of a `typeHierarchy/supertypes` request.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct TypeHierarchySupertypesParams
 {
@@ -935,7 +954,7 @@ struct TypeHierarchySupertypesParams
 <*
  The parameter of a `typeHierarchy/subtypes` request.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct TypeHierarchySubtypesParams
 {
@@ -950,7 +969,7 @@ struct TypeHierarchySubtypesParams
 <*
  A parameter literal used in inline value requests.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueParams
 {
@@ -971,7 +990,7 @@ struct InlineValueParams
 <*
  Inline value options used during static or dynamic registration.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueRegistrationOptions
 {
@@ -987,7 +1006,7 @@ struct InlineValueRegistrationOptions
 <*
  A parameter literal used in inlay hint requests.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlayHintParams
 {
@@ -1005,7 +1024,7 @@ struct InlayHintParams
 <*
  Inlay hint information.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlayHint
 {
@@ -1050,7 +1069,7 @@ struct InlayHint
 <*
  Inlay hint options used during static or dynamic registration.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlayHintRegistrationOptions
 {
@@ -1069,7 +1088,7 @@ struct InlayHintRegistrationOptions
 <*
  Parameters of the document diagnostic request.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DocumentDiagnosticParams
 {
@@ -1089,7 +1108,7 @@ struct DocumentDiagnosticParams
 <*
  Cancellation data returned from a diagnostic request.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DiagnosticServerCancellationData
 {
@@ -1099,7 +1118,7 @@ struct DiagnosticServerCancellationData
 <*
  Diagnostic registration options.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DiagnosticRegistrationOptions
 {
@@ -1125,7 +1144,7 @@ struct DiagnosticRegistrationOptions
 <*
  Parameters of the workspace diagnostic request.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct WorkspaceDiagnosticParams
 {
@@ -1144,7 +1163,7 @@ struct WorkspaceDiagnosticParams
 <*
  A workspace diagnostic report.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct WorkspaceDiagnosticReport
 {
@@ -1154,7 +1173,7 @@ struct WorkspaceDiagnosticReport
 <*
  A partial result for a workspace diagnostic report.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct WorkspaceDiagnosticReportPartialResult
 {
@@ -1164,7 +1183,7 @@ struct WorkspaceDiagnosticReportPartialResult
 <*
  The params sent in an open notebook document notification.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DidOpenNotebookDocumentParams
 {
@@ -1178,7 +1197,7 @@ struct DidOpenNotebookDocumentParams
 <*
  Registration options specific to a notebook.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookDocumentSyncRegistrationOptions
 {
@@ -1195,7 +1214,7 @@ struct NotebookDocumentSyncRegistrationOptions
 <*
  The params sent in a change notebook document notification.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DidChangeNotebookDocumentParams
 {
@@ -1223,7 +1242,7 @@ struct DidChangeNotebookDocumentParams
 <*
  The params sent in a save notebook document notification.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DidSaveNotebookDocumentParams
 {
@@ -1234,7 +1253,7 @@ struct DidSaveNotebookDocumentParams
 <*
  The params sent in a close notebook document notification.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DidCloseNotebookDocumentParams
 {
@@ -1248,7 +1267,7 @@ struct DidCloseNotebookDocumentParams
 <*
  A parameter literal used in inline completion requests.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct InlineCompletionParams
 {
@@ -1269,7 +1288,7 @@ struct InlineCompletionParams
 <*
  Represents a collection of {@link InlineCompletionItem inline completion items} to be presented in the editor.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct InlineCompletionList
 {
@@ -1280,7 +1299,7 @@ struct InlineCompletionList
 <*
  An inline completion item represents a text snippet that is proposed inline to complete text that is being typed.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct InlineCompletionItem
 {
@@ -1297,7 +1316,7 @@ struct InlineCompletionItem
 <*
  Inline completion options used during static or dynamic registration.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct InlineCompletionRegistrationOptions
 {
@@ -1313,7 +1332,7 @@ struct InlineCompletionRegistrationOptions
 <*
  Parameters for the `workspace/textDocumentContent` request.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentContentParams
 {
@@ -1324,7 +1343,7 @@ struct TextDocumentContentParams
 <*
  Result of the `workspace/textDocumentContent` request.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentContentResult
 {
@@ -1338,7 +1357,7 @@ struct TextDocumentContentResult
 <*
  Text document content provider registration options.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentContentRegistrationOptions
 {
@@ -1352,7 +1371,7 @@ struct TextDocumentContentRegistrationOptions
 <*
  Parameters for the `workspace/textDocumentContent/refresh` request.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentContentRefreshParams
 {
@@ -1382,7 +1401,7 @@ struct InitializeParams
 	InitializeParamsProcessId process_id;
 	// Information about the client
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{ClientInfo} client_info;
 	// The locale the client is currently showing the user interface
 	// in. This must not necessarily be the locale of the operating
@@ -1391,18 +1410,18 @@ struct InitializeParams
 	// Uses IETF language tags as the value's syntax
 	// (See https://en.wikipedia.org/wiki/IETF_language_tag)
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{String} locale;
 	// The rootPath of the workspace. Is null
 	// if no folder is open.
 	//
-	// @deprecated in favour of rootUri.
+	// deprecated in favour of rootUri.
 	Field{InitializeParamsRootPath} root_path;
 	// The rootUri of the workspace. Is null if no
 	// folder is open. If both `rootPath` and `rootUri` are set
 	// `rootUri` wins.
 	//
-	// @deprecated in favour of workspaceFolders.
+	// deprecated in favour of workspaceFolders.
 	InitializeParamsRootUri root_uri;
 	// The capabilities provided by the client (editor or tool)
 	ClientCapabilities capabilities;
@@ -1416,7 +1435,7 @@ struct InitializeParams
 	// It can be `null` if the client supports workspace folders but none are
 	// configured.
 	//
-	// @since 3.6.0
+	// Since 3.6.0
 	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders;
 }
 
@@ -1429,7 +1448,7 @@ struct InitializeResult
 	ServerCapabilities capabilities;
 	// Information about the server.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{ServerInfo} server_info;
 }
 
@@ -1641,7 +1660,7 @@ struct PublishDiagnosticsParams
 	DocumentUri uri;
 	// Optional the version number of the document the diagnostics are published for.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{long} version;
 	// An array of diagnostic information items.
 	Diagnostic[] diagnostics;
@@ -1682,14 +1701,14 @@ struct CompletionItem
 	String label;
 	// Additional details for the label
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{CompletionItemLabelDetails} label_details;
 	// The kind of this completion item. Based of the kind
 	// an icon is chosen by the editor.
 	Field{CompletionItemKind} kind;
 	// Tags for this completion item.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{CompletionItemTag[]} tags;
 	// A human-readable string with additional information
 	// about this item, like type or symbol information.
@@ -1697,7 +1716,7 @@ struct CompletionItem
 	// A human-readable string that represents a doc-comment.
 	Field{CompletionItemDocumentation} documentation;
 	// Indicates if this item is deprecated.
-	// @deprecated Use `tags` instead.
+	// deprecated Use `tags` instead.
 	Field{bool} deprecated;
 	// Select this item when showing.
 	//
@@ -1736,7 +1755,7 @@ struct CompletionItem
 	// item insertion. If not provided the clients default value depends on
 	// the `textDocument.completion.insertTextMode` client capability.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{InsertTextMode} insert_text_mode;
 	// An {@link TextEdit edit} which is applied to a document when selecting
 	// this completion. When an edit is provided the value of
@@ -1757,7 +1776,7 @@ struct CompletionItem
 	// must be a prefix of the edit's replace range, that means it must be
 	// contained and starting at the same position.
 	//
-	// @since 3.16.0 additional type `InsertReplaceEdit`
+	// Since 3.16.0: additional type `InsertReplaceEdit`
 	Field{CompletionItemTextEdit} text_edit;
 	// The edit text used if the completion item is part of a CompletionList and
 	// CompletionList defines an item default for the text edit range.
@@ -1768,7 +1787,7 @@ struct CompletionItem
 	// If not provided and a list's default range is provided the label
 	// property is used as a text.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{String} text_edit_text;
 	// An optional array of additional {@link TextEdit text edits} that are applied when
 	// selecting this completion. Edits must not overlap (including the same insert position)
@@ -1816,7 +1835,7 @@ struct CompletionList
 	// signals support for this via the `completionList.itemDefaults`
 	// capability.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{CompletionItemDefaults} item_defaults;
 	// Specifies how fields from a completion item should be combined with those
 	// from `completionList.itemDefaults`.
@@ -1834,7 +1853,7 @@ struct CompletionList
 	// signals support for this via the `completionList.applyKindSupport`
 	// capability.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{CompletionItemApplyKinds} apply_kind;
 	// The completion items.
 	CompletionItem[] items;
@@ -1865,7 +1884,7 @@ struct CompletionRegistrationOptions
 	// If a server provides both `allCommitCharacters` and commit characters on an individual
 	// completion item the ones on the completion item win.
 	//
-	// @since 3.2.0
+	// Since 3.2.0
 	Field{String[]} all_commit_characters;
 	// The server provides support to resolve additional
 	// information for a completion item.
@@ -1873,7 +1892,7 @@ struct CompletionRegistrationOptions
 	// The server supports the following `CompletionItem` specific
 	// capabilities.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ServerCompletionItemOptions} completion_item;
 }
 
@@ -1927,7 +1946,7 @@ struct SignatureHelpParams
 	// The signature help context. This is only available if the client specifies
 	// to send this using the client capability `textDocument.signatureHelp.contextSupport === true`
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{SignatureHelpContext} context;
 }
 
@@ -1988,7 +2007,7 @@ struct SignatureHelpRegistrationOptions
 	// These trigger characters are only active when signature help is already showing. All trigger characters
 	// are also counted as re-trigger characters.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{String[]} retrigger_characters;
 }
 
@@ -2113,7 +2132,7 @@ struct SymbolInformation
 	SymbolKind kind;
 	// Tags for this symbol.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{SymbolTag[]} tags;
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
@@ -2122,7 +2141,7 @@ struct SymbolInformation
 	Field{String} container_name;
 	// Indicates if this symbol is deprecated.
 	//
-	// @deprecated Use tags instead
+	// deprecated Use tags instead
 	Field{bool} deprecated;
 	// The location of this symbol. The location's range is used by a tool
 	// to reveal the location in the editor. If the symbol is selected in the
@@ -2153,11 +2172,11 @@ struct DocumentSymbol
 	SymbolKind kind;
 	// Tags for this document symbol.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{SymbolTag[]} tags;
 	// Indicates if this symbol is deprecated.
 	//
-	// @deprecated Use tags instead
+	// deprecated Use tags instead
 	Field{bool} deprecated;
 	// The range enclosing this symbol not including leading/trailing whitespace but everything else
 	// like comments. This information is typically used to determine if the clients cursor is
@@ -2182,7 +2201,7 @@ struct DocumentSymbolRegistrationOptions
 	// A human-readable string that is shown when multiple outlines trees
 	// are shown for the same document.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{String} label;
 }
 
@@ -2216,7 +2235,7 @@ struct Command
 	String title;
 	// An optional tooltip.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{String} tooltip;
 	// The identifier of the actual command handler.
 	String command;
@@ -2247,7 +2266,7 @@ struct CodeAction
 	// A quick fix should be marked preferred if it properly addresses the underlying error.
 	// A refactoring should be marked preferred if it is the most reasonable choice of actions to take.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} is_preferred;
 	// Marks that the code action cannot currently be applied.
 	//
@@ -2263,7 +2282,7 @@ struct CodeAction
 	//     that auto applies a code action and only disabled code actions are returned, the client should show the user an
 	//     error message with `reason` in the editor.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{CodeActionDisabled} disabled;
 	// The workspace edit this code action performs.
 	Field{WorkspaceEdit} edit;
@@ -2274,11 +2293,11 @@ struct CodeAction
 	// A data entry field that is preserved on a code action between
 	// a `textDocument/codeAction` and a `codeAction/resolve` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{Object*} data;
 	// Tags for this code action.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{CodeActionTag[]} tags;
 }
 
@@ -2309,12 +2328,12 @@ struct CodeActionRegistrationOptions
 	//
 	// At most one documentation entry should be shown per provider.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{CodeActionKindDocumentation[]} documentation;
 	// The server provides support to resolve additional
 	// information for a code action.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} resolve_provider;
 }
 
@@ -2344,7 +2363,7 @@ struct WorkspaceSymbolParams
 
  See also SymbolInformation.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct WorkspaceSymbol
 {
@@ -2354,7 +2373,7 @@ struct WorkspaceSymbol
 	SymbolKind kind;
 	// Tags for this symbol.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{SymbolTag[]} tags;
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
@@ -2381,7 +2400,7 @@ struct WorkspaceSymbolRegistrationOptions
 	// The server provides support to resolve additional
 	// information for a workspace symbol.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{bool} resolve_provider;
 }
 
@@ -2460,7 +2479,7 @@ struct DocumentLink
 	// trigger the link, such as `{0} (ctrl + click)`. The specific instructions vary depending on OS,
 	// user settings, and localization.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{String} tooltip;
 	// A data entry field that is preserved on a document link between a
 	// DocumentLinkRequest and a DocumentLinkResolveRequest.
@@ -2530,14 +2549,14 @@ struct DocumentRangeFormattingRegistrationOptions
 	Field{bool} work_done_progress;
 	// Whether the server supports formatting multiple ranges at once.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} ranges_support;
 }
 
 <*
  The parameters of a {@link DocumentRangesFormattingRequest}.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct DocumentRangesFormattingParams
 {
@@ -2613,7 +2632,9 @@ struct RenameRegistrationOptions
 	Field{bool} work_done_progress;
 	// Renames should be checked and tested before being executed.
 	//
-	// @since version 3.12.0
+	// since version 3.12.0
+	//
+	// Since 3.12.0
 	Field{bool} prepare_provider;
 }
 
@@ -2663,14 +2684,16 @@ struct ApplyWorkspaceEditParams
 	WorkspaceEdit edit;
 	// Additional data about the edit.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{WorkspaceEditMetadata} metadata;
 }
 
 <*
  The result returned from the apply workspace edit request.
 
- since 3.17 renamed from ApplyWorkspaceEditResponse
+ Since 3.17: renamed from ApplyWorkspaceEditResponse
+
+ @since "3.17"
 *>
 struct ApplyWorkspaceEditResult
 {
@@ -2943,7 +2966,9 @@ struct DeclarationOptions
  Positions are line end character agnostic. So you can not specify a position
  that denotes `\r|\n` or `\n|` where `|` represents the character offset.
 
- since 3.17.0 - support for negotiated position encoding.
+ Since 3.17.0: support for negotiated position encoding.
+
+ @since "3.17.0"
 *>
 struct Position
 {
@@ -2964,7 +2989,7 @@ struct SelectionRangeOptions
 <*
  Call hierarchy options used during static registration.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyOptions
 {
@@ -2972,7 +2997,7 @@ struct CallHierarchyOptions
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensOptions
 {
@@ -2987,7 +3012,7 @@ struct SemanticTokensOptions
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensEdit
 {
@@ -3007,7 +3032,7 @@ struct LinkedEditingRangeOptions
 <*
  Represents information on a file/folder create.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileCreate
 {
@@ -3027,10 +3052,10 @@ struct TextDocumentEdit
 	OptionalVersionedTextDocumentIdentifier text_document;
 	// The edits to be applied.
 	//
-	// @since 3.16.0 - support for AnnotatedTextEdit. This is guarded using a
+	// Since 3.16.0: support for AnnotatedTextEdit. This is guarded using a
 	// client capability.
 	//
-	// @since 3.18.0 - support for SnippetTextEdit. This is guarded using a
+	// Since 3.18.0: support for SnippetTextEdit. This is guarded using a
 	// client capability.
 	TextDocumentEditEdits[] edits;
 }
@@ -3044,7 +3069,7 @@ struct CreateFile
 	String kind;
 	// An optional annotation identifier describing the operation.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ChangeAnnotationIdentifier} annotation_id;
 	// The resource to create.
 	DocumentUri uri;
@@ -3061,7 +3086,7 @@ struct RenameFile
 	String kind;
 	// An optional annotation identifier describing the operation.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ChangeAnnotationIdentifier} annotation_id;
 	// The old (existing) location.
 	DocumentUri old_uri;
@@ -3080,7 +3105,7 @@ struct DeleteFile
 	String kind;
 	// An optional annotation identifier describing the operation.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ChangeAnnotationIdentifier} annotation_id;
 	// The file to delete.
 	DocumentUri uri;
@@ -3091,7 +3116,7 @@ struct DeleteFile
 <*
  Additional information that describes document changes.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct ChangeAnnotation
 {
@@ -3110,7 +3135,7 @@ struct ChangeAnnotation
  A filter to describe in which file operation requests or notifications
  the server is interested in receiving.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileOperationFilter
 {
@@ -3123,7 +3148,7 @@ struct FileOperationFilter
 <*
  Represents information on a file/folder rename.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileRename
 {
@@ -3136,7 +3161,7 @@ struct FileRename
 <*
  Represents information on a file/folder delete.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileDelete
 {
@@ -3152,7 +3177,7 @@ struct MonikerOptions
 <*
  Type hierarchy options used during static registration.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct TypeHierarchyOptions
 {
@@ -3160,7 +3185,7 @@ struct TypeHierarchyOptions
 }
 
 <*
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueContext
 {
@@ -3174,7 +3199,7 @@ struct InlineValueContext
 <*
  Returns inline value information as the complete text to be shown.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueText
 {
@@ -3193,7 +3218,7 @@ struct InlineValueText
  An optional variable name could be used to lookup instead
  of the extracted name.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueVariableLookup
 {
@@ -3217,7 +3242,7 @@ struct InlineValueVariableLookup
  An optional expression could be evaluated instead of
  the extracted expression.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueEvaluatableExpression
 {
@@ -3233,7 +3258,7 @@ struct InlineValueEvaluatableExpression
 <*
  Inline value options used during static registration.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueOptions
 {
@@ -3244,7 +3269,7 @@ struct InlineValueOptions
  An inlay hint label part allows for interactive and composite labels
  of inlay hints.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlayHintLabelPart
 {
@@ -3308,7 +3333,7 @@ struct MarkupContent
 <*
  Inlay hint options used during static registration.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlayHintOptions
 {
@@ -3321,7 +3346,7 @@ struct InlayHintOptions
 <*
  A full diagnostic report with a set of related documents.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct RelatedFullDocumentDiagnosticReport
 {
@@ -3339,14 +3364,14 @@ struct RelatedFullDocumentDiagnosticReport
 	// such a language is C/C++ where marco definitions in a file
 	// a.cpp and result in errors in a header file b.hpp.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{map::HashMap{String, RelatedFullDocumentDiagnosticReportRelatedDocuments}} related_documents;
 }
 
 <*
  An unchanged diagnostic report with a set of related documents.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct RelatedUnchangedDocumentDiagnosticReport
 {
@@ -3364,14 +3389,14 @@ struct RelatedUnchangedDocumentDiagnosticReport
 	// such a language is C/C++ where marco definitions in a file
 	// a.cpp and result in errors in a header file b.hpp.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{map::HashMap{String, RelatedUnchangedDocumentDiagnosticReportRelatedDocuments}} related_documents;
 }
 
 <*
  A partial result for a document diagnostic report.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DocumentDiagnosticReportPartialResult
 {
@@ -3381,7 +3406,7 @@ struct DocumentDiagnosticReportPartialResult
 <*
  Diagnostic options.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DiagnosticOptions
 {
@@ -3401,7 +3426,7 @@ struct DiagnosticOptions
 <*
  A previous result id in a workspace pull request.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct PreviousResultId
 {
@@ -3415,7 +3440,7 @@ struct PreviousResultId
 <*
  A notebook document.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookDocument
 {
@@ -3465,7 +3490,7 @@ struct TextDocumentItem
  document that contain at least one matching
  cell will be synced.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookDocumentSyncOptions
 {
@@ -3479,7 +3504,7 @@ struct NotebookDocumentSyncOptions
 <*
  A versioned notebook document identifier.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct VersionedNotebookDocumentIdentifier
 {
@@ -3492,7 +3517,7 @@ struct VersionedNotebookDocumentIdentifier
 <*
  A change event for a notebook document.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookDocumentChangeEvent
 {
@@ -3507,7 +3532,7 @@ struct NotebookDocumentChangeEvent
 <*
  A literal to identify a notebook document in the client.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookDocumentIdentifier
 {
@@ -3518,7 +3543,7 @@ struct NotebookDocumentIdentifier
 <*
  Provides information about the context in which an inline completion was requested.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct InlineCompletionContext
 {
@@ -3537,7 +3562,7 @@ struct InlineCompletionContext
  the end of the snippet. Variables are defined with `$name` and
  `${name:default value}`.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct StringValue
 {
@@ -3550,7 +3575,7 @@ struct StringValue
 <*
  Inline completion options used during static registration.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct InlineCompletionOptions
 {
@@ -3560,7 +3585,7 @@ struct InlineCompletionOptions
 <*
  Text document content provider options.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentContentOptions
 {
@@ -3609,7 +3634,7 @@ struct _InitializeParams
 	InitializeParamsProcessId process_id;
 	// Information about the client
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{ClientInfo} client_info;
 	// The locale the client is currently showing the user interface
 	// in. This must not necessarily be the locale of the operating
@@ -3618,18 +3643,18 @@ struct _InitializeParams
 	// Uses IETF language tags as the value's syntax
 	// (See https://en.wikipedia.org/wiki/IETF_language_tag)
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{String} locale;
 	// The rootPath of the workspace. Is null
 	// if no folder is open.
 	//
-	// @deprecated in favour of rootUri.
+	// deprecated in favour of rootUri.
 	Field{InitializeParamsRootPath} root_path;
 	// The rootUri of the workspace. Is null if no
 	// folder is open. If both `rootPath` and `rootUri` are set
 	// `rootUri` wins.
 	//
-	// @deprecated in favour of workspaceFolders.
+	// deprecated in favour of workspaceFolders.
 	InitializeParamsRootUri root_uri;
 	// The capabilities provided by the client (editor or tool)
 	ClientCapabilities capabilities;
@@ -3647,7 +3672,7 @@ struct WorkspaceFoldersInitializeParams
 	// It can be `null` if the client supports workspace folders but none are
 	// configured.
 	//
-	// @since 3.6.0
+	// Since 3.6.0
 	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders;
 }
 
@@ -3665,7 +3690,7 @@ struct ServerCapabilities
 	//
 	// If omitted it defaults to 'utf-16'.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{PositionEncodingKind} position_encoding;
 	// Defines how text documents are synced. Is either a detailed structure
 	// defining each notification or for backwards compatibility the
@@ -3673,7 +3698,7 @@ struct ServerCapabilities
 	Field{ServerCapabilitiesTextDocumentSync} text_document_sync;
 	// Defines how notebook documents are synced.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ServerCapabilitiesNotebookDocumentSync} notebook_document_sync;
 	// The server provides completion support.
 	Field{CompletionOptions} completion_provider;
@@ -3725,39 +3750,39 @@ struct ServerCapabilities
 	Field{ExecuteCommandOptions} execute_command_provider;
 	// The server provides call hierarchy support.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ServerCapabilitiesCallHierarchyProvider} call_hierarchy_provider;
 	// The server provides linked editing range support.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ServerCapabilitiesLinkedEditingRangeProvider} linked_editing_range_provider;
 	// The server provides semantic tokens support.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ServerCapabilitiesSemanticTokensProvider} semantic_tokens_provider;
 	// The server provides moniker support.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ServerCapabilitiesMonikerProvider} moniker_provider;
 	// The server provides type hierarchy support.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ServerCapabilitiesTypeHierarchyProvider} type_hierarchy_provider;
 	// The server provides inline values.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ServerCapabilitiesInlineValueProvider} inline_value_provider;
 	// The server provides inlay hints.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ServerCapabilitiesInlayHintProvider} inlay_hint_provider;
 	// The server has support for pull model diagnostics.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ServerCapabilitiesDiagnosticProvider} diagnostic_provider;
 	// Inline completion options used during static registration.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{ServerCapabilitiesInlineCompletionProvider} inline_completion_provider;
 	// Workspace specific server capabilities.
 	Field{WorkspaceOptions} workspace;
@@ -3768,8 +3793,10 @@ struct ServerCapabilities
 <*
  Information about the server
 
- since 3.15.0
- since 3.18.0 ServerInfo type name added.
+ Since 3.18.0: ServerInfo type name added.
+
+ @since "3.15.0"
+ @since "3.18.0"
 *>
 struct ServerInfo
 {
@@ -3814,7 +3841,7 @@ struct FileSystemWatcher
 {
 	// The glob pattern to watch. See {@link GlobPattern glob pattern} for more detail.
 	//
-	// @since 3.17.0 support for relative patterns.
+	// Since 3.17.0: support for relative patterns.
 	GlobPattern glob_pattern;
 	// The kind of events of interest. If omitted it defaults
 	// to WatchKind.Create | WatchKind.Change | WatchKind.Delete
@@ -3839,7 +3866,7 @@ struct Diagnostic
 	// An optional property to describe the error code.
 	// Requires the code field (above) to be present/not null.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{CodeDescription} code_description;
 	// A human-readable string describing the source of this
 	// diagnostic, e.g. 'typescript' or 'super lint'. It usually
@@ -3847,12 +3874,12 @@ struct Diagnostic
 	Field{String} source;
 	// The diagnostic's message. It usually appears in the user interface.
 	//
-	// @since 3.18.0 - support for MarkupContent. This is guarded by the client
+	// Since 3.18.0: support for MarkupContent. This is guarded by the client
 	// capability `textDocument.diagnostic.markupMessageSupport`.
 	DiagnosticMessage message;
 	// Additional metadata about the diagnostic.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{DiagnosticTag[]} tags;
 	// An array of related diagnostic information, e.g. when symbol-names within
 	// a scope collide all definitions can be marked via this property.
@@ -3860,7 +3887,7 @@ struct Diagnostic
 	// A data entry field that is preserved between a `textDocument/publishDiagnostics`
 	// notification and `textDocument/codeAction` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{Object*} data;
 }
 
@@ -3879,7 +3906,7 @@ struct CompletionContext
 <*
  Additional details for a completion item label.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct CompletionItemLabelDetails
 {
@@ -3894,7 +3921,7 @@ struct CompletionItemLabelDetails
 <*
  A special text edit to provide an insert and a replace operation.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct InsertReplaceEdit
 {
@@ -3921,29 +3948,29 @@ struct InsertReplaceEdit
  signals support for this via the `completionList.itemDefaults`
  capability.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct CompletionItemDefaults
 {
 	// A default commit character set.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{String[]} commit_characters;
 	// A default edit range.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{CompletionItemDefaultsEditRange} edit_range;
 	// A default insert text format.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{InsertTextFormat} insert_text_format;
 	// A default insert text mode.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{InsertTextMode} insert_text_mode;
 	// A default data value.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{Object*} data;
 }
 
@@ -3964,7 +3991,7 @@ struct CompletionItemDefaults
  signals support for this via the `completionList.applyKindSupport`
  capability.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct CompletionItemApplyKinds
 {
@@ -3982,7 +4009,7 @@ struct CompletionItemApplyKinds
 	// union of all values in both `completionList.itemDefaults.commitCharacters`
 	// and the completion's own `commitCharacters`.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{ApplyKind} commit_characters;
 	// Specifies whether the `data` field on a completion will replace or
 	// be merged with data from `completionList.itemDefaults.data`.
@@ -4005,7 +4032,7 @@ struct CompletionItemApplyKinds
 	//   `completionList.itemDefaults.data` but no merging of nested fields
 	//   within that value will occur.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{ApplyKind} data;
 }
 
@@ -4031,7 +4058,7 @@ struct CompletionOptions
 	// If a server provides both `allCommitCharacters` and commit characters on an individual
 	// completion item the ones on the completion item win.
 	//
-	// @since 3.2.0
+	// Since 3.2.0
 	Field{String[]} all_commit_characters;
 	// The server provides support to resolve additional
 	// information for a completion item.
@@ -4039,7 +4066,7 @@ struct CompletionOptions
 	// The server supports the following `CompletionItem` specific
 	// capabilities.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ServerCompletionItemOptions} completion_item;
 }
 
@@ -4054,7 +4081,7 @@ struct HoverOptions
 <*
  Additional information about the context in which a signature help request was triggered.
 
- since 3.15.0
+ @since "3.15.0"
 *>
 struct SignatureHelpContext
 {
@@ -4101,7 +4128,7 @@ struct SignatureInformation
 	// If provided (or `null`), this is used in place of
 	// `SignatureHelp.activeParameter`.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{SignatureInformationActiveParameter} active_parameter;
 }
 
@@ -4118,7 +4145,7 @@ struct SignatureHelpOptions
 	// These trigger characters are only active when signature help is already showing. All trigger characters
 	// are also counted as re-trigger characters.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{String[]} retrigger_characters;
 }
 
@@ -4167,7 +4194,7 @@ struct BaseSymbolInformation
 	SymbolKind kind;
 	// Tags for this symbol.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{SymbolTag[]} tags;
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
@@ -4185,7 +4212,7 @@ struct DocumentSymbolOptions
 	// A human-readable string that is shown when multiple outlines trees
 	// are shown for the same document.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{String} label;
 }
 
@@ -4208,14 +4235,14 @@ struct CodeActionContext
 	Field{CodeActionKind[]} only;
 	// The reason why code actions were requested.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{CodeActionTriggerKind} trigger_kind;
 }
 
 <*
  Captures why the code action is currently disabled.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct CodeActionDisabled
 {
@@ -4249,19 +4276,19 @@ struct CodeActionOptions
 	//
 	// At most one documentation entry should be shown per provider.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{CodeActionKindDocumentation[]} documentation;
 	// The server provides support to resolve additional
 	// information for a code action.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} resolve_provider;
 }
 
 <*
  Location with only uri and does not include range.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct LocationUriOnly
 {
@@ -4277,7 +4304,7 @@ struct WorkspaceSymbolOptions
 	// The server provides support to resolve additional
 	// information for a workspace symbol.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{bool} resolve_provider;
 }
 
@@ -4312,15 +4339,15 @@ struct FormattingOptions
 	bool insert_spaces;
 	// Trim trailing whitespace on a line.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} trim_trailing_whitespace;
 	// Insert a newline character at the end of the file if one does not exist.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} insert_final_newline;
 	// Trim all newlines after the final newline at the end of the file.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} trim_final_newlines;
 }
 
@@ -4340,7 +4367,7 @@ struct DocumentRangeFormattingOptions
 	Field{bool} work_done_progress;
 	// Whether the server supports formatting multiple ranges at once.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} ranges_support;
 }
 
@@ -4363,12 +4390,14 @@ struct RenameOptions
 	Field{bool} work_done_progress;
 	// Renames should be checked and tested before being executed.
 	//
-	// @since version 3.12.0
+	// since version 3.12.0
+	//
+	// Since 3.12.0
 	Field{bool} prepare_provider;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct PrepareRenamePlaceholder
 {
@@ -4377,7 +4406,7 @@ struct PrepareRenamePlaceholder
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct PrepareRenameDefaultBehavior
 {
@@ -4397,7 +4426,7 @@ struct ExecuteCommandOptions
 <*
  Additional data about a workspace edit.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct WorkspaceEditMetadata
 {
@@ -4411,7 +4440,7 @@ struct WorkDoneProgressOptions
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensLegend
 {
@@ -4424,7 +4453,7 @@ struct SemanticTokensLegend
 <*
  Semantic tokens options to support deltas for full documents
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct SemanticTokensFullDelta
 {
@@ -4451,6 +4480,8 @@ struct OptionalVersionedTextDocumentIdentifier
  A special text edit with an additional change annotation.
 
  since 3.16.0.
+
+ @since "3.16.0"
 *>
 struct AnnotatedTextEdit
 {
@@ -4467,7 +4498,7 @@ struct AnnotatedTextEdit
 <*
  An interactive text edit.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct SnippetTextEdit
 {
@@ -4488,7 +4519,7 @@ struct ResourceOperation
 	String kind;
 	// An optional annotation identifier describing the operation.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ChangeAnnotationIdentifier} annotation_id;
 }
 
@@ -4529,7 +4560,7 @@ struct DeleteFileOptions
  A pattern to describe in which file operation requests or notifications
  the server is interested in receiving.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileOperationPattern
 {
@@ -4552,7 +4583,7 @@ struct FileOperationPattern
 <*
  A diagnostic report with a full set of problems.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct FullDocumentDiagnosticReport
 {
@@ -4570,7 +4601,7 @@ struct FullDocumentDiagnosticReport
  A diagnostic report indicating that the last returned
  report is still accurate.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct UnchangedDocumentDiagnosticReport
 {
@@ -4587,7 +4618,7 @@ struct UnchangedDocumentDiagnosticReport
 <*
  A full document diagnostic report for a workspace diagnostic result.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct WorkspaceFullDocumentDiagnosticReport
 {
@@ -4609,7 +4640,7 @@ struct WorkspaceFullDocumentDiagnosticReport
 <*
  An unchanged document diagnostic report for a workspace diagnostic result.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct WorkspaceUnchangedDocumentDiagnosticReport
 {
@@ -4635,7 +4666,7 @@ struct WorkspaceUnchangedDocumentDiagnosticReport
  cells and can therefore be used to uniquely identify a
  notebook cell or the cell's text document.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookCell
 {
@@ -4654,7 +4685,7 @@ struct NotebookCell
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookDocumentFilterWithNotebook
 {
@@ -4667,7 +4698,7 @@ struct NotebookDocumentFilterWithNotebook
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookDocumentFilterWithCells
 {
@@ -4682,7 +4713,7 @@ struct NotebookDocumentFilterWithCells
 <*
  Cell changes to a notebook document.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookDocumentCellChanges
 {
@@ -4699,7 +4730,7 @@ struct NotebookDocumentCellChanges
 <*
  Describes the currently selected completion item.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct SelectedCompletionInfo
 {
@@ -4712,8 +4743,10 @@ struct SelectedCompletionInfo
 <*
  Information about the client
 
- since 3.15.0
- since 3.18.0 ClientInfo type name added.
+ Since 3.18.0: ClientInfo type name added.
+
+ @since "3.15.0"
+ @since "3.18.0"
 *>
 struct ClientInfo
 {
@@ -4734,13 +4767,13 @@ struct ClientCapabilities
 	Field{TextDocumentClientCapabilities} text_document;
 	// Capabilities specific to the notebook document support.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{NotebookDocumentClientCapabilities} notebook_document;
 	// Window specific client capabilities.
 	Field{WindowClientCapabilities} window;
 	// General client capabilities.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{GeneralClientCapabilities} general;
 	// Experimental client capabilities.
 	Field{Object*} experimental;
@@ -4768,26 +4801,26 @@ struct TextDocumentSyncOptions
 <*
  Defines workspace specific capabilities of the server.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct WorkspaceOptions
 {
 	// The server supports workspace folder.
 	//
-	// @since 3.6.0
+	// Since 3.6.0
 	Field{WorkspaceFoldersServerCapabilities} workspace_folders;
 	// The server is interested in notifications/requests for operations on files.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{FileOperationOptions} file_operations;
 	// The server supports the `workspace/textDocumentContent` request.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{WorkspaceOptionsTextDocumentContent} text_document_content;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentContentChangePartial
 {
@@ -4795,14 +4828,14 @@ struct TextDocumentContentChangePartial
 	Range range;
 	// The optional length of the range that got replaced.
 	//
-	// @deprecated use range instead.
+	// deprecated use range instead.
 	Field{uint} range_length;
 	// The new text for the provided range.
 	String text;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentContentChangeWholeDocument
 {
@@ -4813,7 +4846,7 @@ struct TextDocumentContentChangeWholeDocument
 <*
  Structure to capture a description for an error code.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CodeDescription
 {
@@ -4837,7 +4870,7 @@ struct DiagnosticRelatedInformation
 <*
  Edit range variant that includes ranges for insert and replace operations.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct EditRangeWithInsertReplace
 {
@@ -4846,7 +4879,7 @@ struct EditRangeWithInsertReplace
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ServerCompletionItemOptions
 {
@@ -4854,13 +4887,14 @@ struct ServerCompletionItemOptions
 	// details (see also `CompletionItemLabelDetails`) when
 	// receiving a completion item in a resolve call.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{bool} label_details_support;
 }
 
 <*
- since 3.18.0
  deprecated use MarkupContent instead.
+
+ @since "3.18.0"
 *>
 struct MarkedStringWithLanguage
 {
@@ -4895,7 +4929,7 @@ struct ParameterInformation
 <*
  Documentation for a class of code actions.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct CodeActionKindDocumentation
 {
@@ -4914,7 +4948,7 @@ struct CodeActionKindDocumentation
 <*
  Matching options for the file operation pattern.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileOperationPatternOptions
 {
@@ -4934,7 +4968,7 @@ struct ExecutionSummary
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookCellLanguage
 {
@@ -4944,7 +4978,7 @@ struct NotebookCellLanguage
 <*
  Structural changes to cells in a notebook document.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookDocumentCellChangeStructure
 {
@@ -4959,7 +4993,7 @@ struct NotebookDocumentCellChangeStructure
 <*
  Content changes to a cell in a notebook document.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookDocumentCellContentChanges
 {
@@ -4988,21 +5022,25 @@ struct WorkspaceClientCapabilities
 	Field{ExecuteCommandClientCapabilities} execute_command;
 	// The client has support for workspace folders.
 	//
-	// @since 3.6.0
+	// Since 3.6.0
 	Field{bool} workspace_folders;
 	// The client supports `workspace/configuration` requests.
 	//
-	// @since 3.6.0
+	// Since 3.6.0
 	Field{bool} configuration;
 	// Capabilities specific to the semantic token requests scoped to the
 	// workspace.
 	//
-	// @since 3.16.0.
+	// since 3.16.0.
+	//
+	// Since 3.16.0
 	Field{SemanticTokensWorkspaceClientCapabilities} semantic_tokens;
 	// Capabilities specific to the code lens requests scoped to the
 	// workspace.
 	//
-	// @since 3.16.0.
+	// since 3.16.0.
+	//
+	// Since 3.16.0
 	Field{CodeLensWorkspaceClientCapabilities} code_lens;
 	// The client has support for file notifications/requests for user operations on files.
 	//
@@ -5011,25 +5049,31 @@ struct WorkspaceClientCapabilities
 	// Capabilities specific to the inline values requests scoped to the
 	// workspace.
 	//
-	// @since 3.17.0.
+	// since 3.17.0.
+	//
+	// Since 3.17.0
 	Field{InlineValueWorkspaceClientCapabilities} inline_value;
 	// Capabilities specific to the inlay hint requests scoped to the
 	// workspace.
 	//
-	// @since 3.17.0.
+	// since 3.17.0.
+	//
+	// Since 3.17.0
 	Field{InlayHintWorkspaceClientCapabilities} inlay_hint;
 	// Capabilities specific to the diagnostic requests scoped to the
 	// workspace.
 	//
-	// @since 3.17.0.
+	// since 3.17.0.
+	//
+	// Since 3.17.0
 	Field{DiagnosticWorkspaceClientCapabilities} diagnostics;
 	// Capabilities specific to the folding range requests scoped to the workspace.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{FoldingRangeWorkspaceClientCapabilities} folding_range;
 	// Capabilities specific to the `workspace/textDocumentContent` request.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{TextDocumentContentClientCapabilities} text_document_content;
 }
 
@@ -5042,7 +5086,7 @@ struct TextDocumentClientCapabilities
 	Field{TextDocumentSyncClientCapabilities} synchronization;
 	// Defines which filters the client supports.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{TextDocumentFilterClientCapabilities} filters;
 	// Capabilities specific to the `textDocument/completion` request.
 	Field{CompletionClientCapabilities} completion;
@@ -5052,17 +5096,17 @@ struct TextDocumentClientCapabilities
 	Field{SignatureHelpClientCapabilities} signature_help;
 	// Capabilities specific to the `textDocument/declaration` request.
 	//
-	// @since 3.14.0
+	// Since 3.14.0
 	Field{DeclarationClientCapabilities} declaration;
 	// Capabilities specific to the `textDocument/definition` request.
 	Field{DefinitionClientCapabilities} definition;
 	// Capabilities specific to the `textDocument/typeDefinition` request.
 	//
-	// @since 3.6.0
+	// Since 3.6.0
 	Field{TypeDefinitionClientCapabilities} type_definition;
 	// Capabilities specific to the `textDocument/implementation` request.
 	//
-	// @since 3.6.0
+	// Since 3.6.0
 	Field{ImplementationClientCapabilities} implementation;
 	// Capabilities specific to the `textDocument/references` request.
 	Field{ReferenceClientCapabilities} references;
@@ -5079,7 +5123,7 @@ struct TextDocumentClientCapabilities
 	// Capabilities specific to the `textDocument/documentColor` and the
 	// `textDocument/colorPresentation` request.
 	//
-	// @since 3.6.0
+	// Since 3.6.0
 	Field{DocumentColorClientCapabilities} color_provider;
 	// Capabilities specific to the `textDocument/formatting` request.
 	Field{DocumentFormattingClientCapabilities} formatting;
@@ -5091,62 +5135,62 @@ struct TextDocumentClientCapabilities
 	Field{RenameClientCapabilities} rename;
 	// Capabilities specific to the `textDocument/foldingRange` request.
 	//
-	// @since 3.10.0
+	// Since 3.10.0
 	Field{FoldingRangeClientCapabilities} folding_range;
 	// Capabilities specific to the `textDocument/selectionRange` request.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{SelectionRangeClientCapabilities} selection_range;
 	// Capabilities specific to the `textDocument/publishDiagnostics` notification.
 	Field{PublishDiagnosticsClientCapabilities} publish_diagnostics;
 	// Capabilities specific to the various call hierarchy requests.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{CallHierarchyClientCapabilities} call_hierarchy;
 	// Capabilities specific to the various semantic token request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{SemanticTokensClientCapabilities} semantic_tokens;
 	// Capabilities specific to the `textDocument/linkedEditingRange` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{LinkedEditingRangeClientCapabilities} linked_editing_range;
 	// Client capabilities specific to the `textDocument/moniker` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{MonikerClientCapabilities} moniker;
 	// Capabilities specific to the various type hierarchy requests.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{TypeHierarchyClientCapabilities} type_hierarchy;
 	// Capabilities specific to the `textDocument/inlineValue` request.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{InlineValueClientCapabilities} inline_value;
 	// Capabilities specific to the `textDocument/inlayHint` request.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{InlayHintClientCapabilities} inlay_hint;
 	// Capabilities specific to the diagnostic pull model.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{DiagnosticClientCapabilities} diagnostic;
 	// Client capabilities specific to inline completions.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{InlineCompletionClientCapabilities} inline_completion;
 }
 
 <*
  Capabilities specific to the notebook document support.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookDocumentClientCapabilities
 {
 	// Capabilities specific to notebook document synchronization
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	NotebookDocumentSyncClientCapabilities synchronization;
 }
 
@@ -5160,22 +5204,22 @@ struct WindowClientCapabilities
 	// `workDoneProgress` property in the request specific server
 	// capabilities.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} work_done_progress;
 	// Capabilities specific to the showMessage request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ShowMessageRequestClientCapabilities} show_message;
 	// Capabilities specific to the showDocument request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ShowDocumentClientCapabilities} show_document;
 }
 
 <*
  General client capabilities.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct GeneralClientCapabilities
 {
@@ -5184,15 +5228,15 @@ struct GeneralClientCapabilities
 	// for which the client will not process the response
 	// anymore since the information is outdated).
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{StaleRequestSupportOptions} stale_request_support;
 	// Client capabilities specific to regular expressions.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{RegularExpressionsClientCapabilities} regular_expressions;
 	// Client capabilities specific to the client's markdown parser.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{MarkdownClientCapabilities} markdown;
 	// The position encodings supported by the client. Client and server
 	// have to agree on the same position encoding to ensure that offsets
@@ -5211,7 +5255,7 @@ struct GeneralClientCapabilities
 	// is best done where the file is read which is usually on the server
 	// side.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{PositionEncodingKind[]} position_encodings;
 }
 
@@ -5232,7 +5276,7 @@ struct WorkspaceFoldersServerCapabilities
 <*
  Options for notifications/requests for user operations on files.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileOperationOptions
 {
@@ -5254,7 +5298,7 @@ struct FileOperationOptions
  A notebook cell text document filter denotes a cell text
  document by different properties.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookCellTextDocumentFilter
 {
@@ -5275,7 +5319,7 @@ struct NotebookCellTextDocumentFilter
  relatively to a base URI. The common value for a `baseUri` is a workspace
  folder root, but it can be another absolute URI as well.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct RelativePattern
 {
@@ -5289,7 +5333,7 @@ struct RelativePattern
 <*
  A notebook document filter where `notebookType` is required field.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookDocumentFilterNotebookType
 {
@@ -5304,7 +5348,7 @@ struct NotebookDocumentFilterNotebookType
 <*
  A notebook document filter where `scheme` is required field.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookDocumentFilterScheme
 {
@@ -5319,7 +5363,7 @@ struct NotebookDocumentFilterScheme
 <*
  A notebook document filter where `pattern` is required field.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct NotebookDocumentFilterPattern
 {
@@ -5335,7 +5379,7 @@ struct NotebookDocumentFilterPattern
  A change describing how to move a `NotebookCell`
  array from state S to S'.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookCellArrayChange
 {
@@ -5354,12 +5398,12 @@ struct WorkspaceEditClientCapabilities
 	// The resource operations the client supports. Clients should at least
 	// support 'create', 'rename' and 'delete' files and folders.
 	//
-	// @since 3.13.0
+	// Since 3.13.0
 	Field{ResourceOperationKind[]} resource_operations;
 	// The failure handling strategy of a client if applying the workspace edit
 	// fails.
 	//
-	// @since 3.13.0
+	// Since 3.13.0
 	Field{FailureHandlingKind} failure_handling;
 	// Whether the client normalizes line endings to the client specific
 	// setting.
@@ -5367,20 +5411,20 @@ struct WorkspaceEditClientCapabilities
 	// in a workspace edit to the client-specified new line
 	// character.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} normalizes_line_endings;
 	// Whether the client in general supports change annotations on text edits,
 	// create file, rename file and delete file changes.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ChangeAnnotationsSupportOptions} change_annotation_support;
 	// Whether the client supports `WorkspaceEditMetadata` in `WorkspaceEdit`s.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} metadata_support;
 	// Whether the client supports snippets as text edits.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} snippet_edit_support;
 }
 
@@ -5399,7 +5443,7 @@ struct DidChangeWatchedFilesClientCapabilities
 	// Whether the client has support for {@link  RelativePattern relative pattern}
 	// or not.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{bool} relative_pattern_support;
 }
 
@@ -5415,13 +5459,13 @@ struct WorkspaceSymbolClientCapabilities
 	// The client supports tags on `SymbolInformation`.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ClientSymbolTagOptions} tag_support;
 	// The client support partial workspace symbols. The client will send the
 	// request `workspaceSymbol/resolve` to the server to resolve additional
 	// properties.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ClientSymbolResolveOptions} resolve_support;
 }
 
@@ -5435,7 +5479,7 @@ struct ExecuteCommandClientCapabilities
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensWorkspaceClientCapabilities
 {
@@ -5450,7 +5494,7 @@ struct SemanticTokensWorkspaceClientCapabilities
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CodeLensWorkspaceClientCapabilities
 {
@@ -5470,7 +5514,7 @@ struct CodeLensWorkspaceClientCapabilities
  These events do not come from the file system, they come from user operations
  like renaming a file in the UI.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct FileOperationClientCapabilities
 {
@@ -5493,7 +5537,7 @@ struct FileOperationClientCapabilities
 <*
  Client workspace capabilities specific to inline values.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueWorkspaceClientCapabilities
 {
@@ -5510,7 +5554,7 @@ struct InlineValueWorkspaceClientCapabilities
 <*
  Client workspace capabilities specific to inlay hints.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlayHintWorkspaceClientCapabilities
 {
@@ -5527,7 +5571,7 @@ struct InlayHintWorkspaceClientCapabilities
 <*
  Workspace client capabilities specific to diagnostic pull requests.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DiagnosticWorkspaceClientCapabilities
 {
@@ -5544,7 +5588,7 @@ struct DiagnosticWorkspaceClientCapabilities
 <*
  Client workspace capabilities specific to folding ranges
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct FoldingRangeWorkspaceClientCapabilities
 {
@@ -5556,14 +5600,14 @@ struct FoldingRangeWorkspaceClientCapabilities
 	// useful for situation where a server for example detects a project wide
 	// change that requires such a calculation.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} refresh_support;
 }
 
 <*
  Client capabilities for a text document content provider.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentContentClientCapabilities
 {
@@ -5589,7 +5633,7 @@ struct TextDocumentFilterClientCapabilities
 {
 	// The client supports Relative Patterns.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} relative_pattern_support;
 }
 
@@ -5609,7 +5653,7 @@ struct CompletionClientCapabilities
 	// when accepting a completion item that uses multi line
 	// text in either `insertText` or `textEdit`.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{InsertTextMode} insert_text_mode;
 	// The client supports to send additional context information for a
 	// `textDocument/completion` request.
@@ -5617,7 +5661,7 @@ struct CompletionClientCapabilities
 	// The client supports the following `CompletionList` specific
 	// capabilities.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{CompletionListCapabilities} completion_list;
 }
 
@@ -5645,12 +5689,12 @@ struct SignatureHelpClientCapabilities
 	// contextSupport will also support the `retriggerCharacters` on
 	// `SignatureHelpOptions`.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} context_support;
 }
 
 <*
- since 3.14.0
+ @since "3.14.0"
 *>
 struct DeclarationClientCapabilities
 {
@@ -5671,7 +5715,7 @@ struct DefinitionClientCapabilities
 	Field{bool} dynamic_registration;
 	// The client supports additional metadata in the form of definition links.
 	//
-	// @since 3.14.0
+	// Since 3.14.0
 	Field{bool} link_support;
 }
 
@@ -5691,7 +5735,7 @@ struct TypeDefinitionClientCapabilities
 }
 
 <*
- since 3.6.0
+ @since "3.6.0"
 *>
 struct ImplementationClientCapabilities
 {
@@ -5701,7 +5745,7 @@ struct ImplementationClientCapabilities
 	Field{bool} dynamic_registration;
 	// The client supports additional metadata in the form of definition links.
 	//
-	// @since 3.14.0
+	// Since 3.14.0
 	Field{bool} link_support;
 }
 
@@ -5739,12 +5783,12 @@ struct DocumentSymbolClientCapabilities
 	// `DocumentSymbol` if `hierarchicalDocumentSymbolSupport` is set to true.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ClientSymbolTagOptions} tag_support;
 	// The client supports an additional label presented in the UI when
 	// registering a document symbol provider.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} label_support;
 }
 
@@ -5759,26 +5803,26 @@ struct CodeActionClientCapabilities
 	// response of the `textDocument/codeAction` request. If the property is not
 	// set the request can only return `Command` literals.
 	//
-	// @since 3.8.0
+	// Since 3.8.0
 	Field{ClientCodeActionLiteralOptions} code_action_literal_support;
 	// Whether code action supports the `isPreferred` property.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} is_preferred_support;
 	// Whether code action supports the `disabled` property.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} disabled_support;
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/codeAction` and a
 	// `codeAction/resolve` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} data_support;
 	// Whether the client supports resolving additional code action
 	// properties via a separate `codeAction/resolve` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ClientCodeActionResolveOptions} resolve_support;
 	// Whether the client honors the change annotations in
 	// text edits and resource operations returned via the
@@ -5786,17 +5830,17 @@ struct CodeActionClientCapabilities
 	// the workspace edit in the user interface and asking
 	// for confirmation.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} honors_change_annotations;
 	// Whether the client supports documentation for a class of
 	// code actions.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} documentation_support;
 	// Client supports the tag property on a code action. Clients
 	// supporting tags have to handle unknown tags gracefully.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{CodeActionTagOptions} tag_support;
 }
 
@@ -5810,7 +5854,7 @@ struct CodeLensClientCapabilities
 	// Whether the client supports resolving additional code lens
 	// properties via a separate `codeLens/resolve` request.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{ClientCodeLensResolveOptions} resolve_support;
 }
 
@@ -5823,7 +5867,7 @@ struct DocumentLinkClientCapabilities
 	Field{bool} dynamic_registration;
 	// Whether the client supports the `tooltip` property on `DocumentLink`.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} tooltip_support;
 }
 
@@ -5853,7 +5897,7 @@ struct DocumentRangeFormattingClientCapabilities
 	Field{bool} dynamic_registration;
 	// Whether the client supports formatting multiple ranges at once.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} ranges_support;
 }
 
@@ -5873,14 +5917,14 @@ struct RenameClientCapabilities
 	// Client supports testing for validity of rename operations
 	// before execution.
 	//
-	// @since 3.12.0
+	// Since 3.12.0
 	Field{bool} prepare_support;
 	// Client supports the default behavior result.
 	//
 	// The value indicates the default behavior used by the
 	// client.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{PrepareSupportDefaultBehavior} prepare_support_default_behavior;
 	// Whether the client honors the change annotations in
 	// text edits and resource operations returned via the
@@ -5888,7 +5932,7 @@ struct RenameClientCapabilities
 	// the workspace edit in the user interface and asking
 	// for confirmation.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} honors_change_annotations;
 }
 
@@ -5909,11 +5953,11 @@ struct FoldingRangeClientCapabilities
 	Field{bool} line_folding_only;
 	// Specific options for the folding range kind.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ClientFoldingRangeKindOptions} folding_range_kind;
 	// Specific options for the folding range.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{ClientFoldingRangeOptions} folding_range;
 }
 
@@ -5935,27 +5979,27 @@ struct PublishDiagnosticsClientCapabilities
 	// Client supports the tag property to provide meta data about a diagnostic.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{ClientDiagnosticsTagOptions} tag_support;
 	// Client supports a codeDescription property
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} code_description_support;
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} data_support;
 	// Whether the client interprets the version property of the
 	// `textDocument/publishDiagnostics` notification's parameter.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{bool} version_support;
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct CallHierarchyClientCapabilities
 {
@@ -5966,7 +6010,7 @@ struct CallHierarchyClientCapabilities
 }
 
 <*
- since 3.16.0
+ @since "3.16.0"
 *>
 struct SemanticTokensClientCapabilities
 {
@@ -5998,7 +6042,7 @@ struct SemanticTokensClientCapabilities
 	// LSPErrorCodes.ServerCancelled. If a server does the client
 	// needs to retrigger the request.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{bool} server_cancel_support;
 	// Whether the client uses semantic tokens to augment existing
 	// syntax tokens. If set to `true` client side created syntax
@@ -6009,14 +6053,14 @@ struct SemanticTokensClientCapabilities
 	// If the value is `undefined` then the client behavior is not
 	// specified.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{bool} augments_syntax_tokens;
 }
 
 <*
  Client capabilities for the linked editing range request.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct LinkedEditingRangeClientCapabilities
 {
@@ -6029,7 +6073,7 @@ struct LinkedEditingRangeClientCapabilities
 <*
  Client capabilities specific to the moniker request.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct MonikerClientCapabilities
 {
@@ -6040,7 +6084,7 @@ struct MonikerClientCapabilities
 }
 
 <*
- since 3.17.0
+ @since "3.17.0"
 *>
 struct TypeHierarchyClientCapabilities
 {
@@ -6053,7 +6097,7 @@ struct TypeHierarchyClientCapabilities
 <*
  Client capabilities specific to inline values.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlineValueClientCapabilities
 {
@@ -6064,7 +6108,7 @@ struct InlineValueClientCapabilities
 <*
  Inlay hint client capabilities.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct InlayHintClientCapabilities
 {
@@ -6078,7 +6122,7 @@ struct InlayHintClientCapabilities
 <*
  Client capabilities specific to diagnostic pull requests.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct DiagnosticClientCapabilities
 {
@@ -6087,17 +6131,17 @@ struct DiagnosticClientCapabilities
 	// Client supports the tag property to provide meta data about a diagnostic.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{ClientDiagnosticsTagOptions} tag_support;
 	// Client supports a codeDescription property
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} code_description_support;
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} data_support;
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
@@ -6107,14 +6151,14 @@ struct DiagnosticClientCapabilities
 	Field{bool} related_document_support;
 	// Whether the client supports `MarkupContent` in diagnostic messages.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} markup_message_support;
 }
 
 <*
  Client capabilities specific to inline completions.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct InlineCompletionClientCapabilities
 {
@@ -6125,7 +6169,7 @@ struct InlineCompletionClientCapabilities
 <*
  Notebook specific client capabilities.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct NotebookDocumentSyncClientCapabilities
 {
@@ -6150,7 +6194,7 @@ struct ShowMessageRequestClientCapabilities
 <*
  Client capabilities for the showDocument request.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct ShowDocumentClientCapabilities
 {
@@ -6160,7 +6204,7 @@ struct ShowDocumentClientCapabilities
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct StaleRequestSupportOptions
 {
@@ -6175,7 +6219,7 @@ struct StaleRequestSupportOptions
 <*
  Client capabilities specific to regular expressions.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct RegularExpressionsClientCapabilities
 {
@@ -6188,7 +6232,7 @@ struct RegularExpressionsClientCapabilities
 <*
  Client capabilities specific to the used markdown parser.
 
- since 3.16.0
+ @since "3.16.0"
 *>
 struct MarkdownClientCapabilities
 {
@@ -6199,14 +6243,14 @@ struct MarkdownClientCapabilities
 	// A list of HTML tags that the client allows / supports in
 	// Markdown.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{String[]} allowed_tags;
 }
 
 <*
  A document filter where `language` is required field.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentFilterLanguage
 {
@@ -6216,7 +6260,7 @@ struct TextDocumentFilterLanguage
 	Field{String} scheme;
 	// A glob pattern, like **​/*.{ts,js}. See TextDocumentFilter for examples.
 	//
-	// @since 3.18.0 - support for relative patterns. Whether clients support
+	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
 	Field{GlobPattern} pattern;
@@ -6225,7 +6269,7 @@ struct TextDocumentFilterLanguage
 <*
  A document filter where `scheme` is required field.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentFilterScheme
 {
@@ -6235,7 +6279,7 @@ struct TextDocumentFilterScheme
 	String scheme;
 	// A glob pattern, like **​/*.{ts,js}. See TextDocumentFilter for examples.
 	//
-	// @since 3.18.0 - support for relative patterns. Whether clients support
+	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
 	Field{GlobPattern} pattern;
@@ -6244,7 +6288,7 @@ struct TextDocumentFilterScheme
 <*
  A document filter where `pattern` is required field.
 
- since 3.18.0
+ @since "3.18.0"
 *>
 struct TextDocumentFilterPattern
 {
@@ -6254,14 +6298,14 @@ struct TextDocumentFilterPattern
 	Field{String} scheme;
 	// A glob pattern, like **​/*.{ts,js}. See TextDocumentFilter for examples.
 	//
-	// @since 3.18.0 - support for relative patterns. Whether clients support
+	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
 	GlobPattern pattern;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ChangeAnnotationsSupportOptions
 {
@@ -6272,7 +6316,7 @@ struct ChangeAnnotationsSupportOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientSymbolKindOptions
 {
@@ -6288,7 +6332,7 @@ struct ClientSymbolKindOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientSymbolTagOptions
 {
@@ -6297,7 +6341,7 @@ struct ClientSymbolTagOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientSymbolResolveOptions
 {
@@ -6307,7 +6351,7 @@ struct ClientSymbolResolveOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientCompletionItemOptions
 {
@@ -6332,34 +6376,34 @@ struct ClientCompletionItemOptions
 	// preserve unknown tags when sending a completion item back to the server in
 	// a resolve call.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{CompletionItemTagOptions} tag_support;
 	// Client support insert replace edit to control different behavior if a
 	// completion item is inserted in the text or should replace text.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} insert_replace_support;
 	// Indicates which properties a client can resolve lazily on a completion
 	// item. Before version 3.16.0 only the predefined properties `documentation`
 	// and `details` could be resolved lazily.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ClientCompletionItemResolveOptions} resolve_support;
 	// The client supports the `insertTextMode` property on
 	// a completion item to override the whitespace handling mode
 	// as defined by the client (see `insertTextMode`).
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{ClientCompletionItemInsertTextModeOptions} insert_text_mode_support;
 	// The client has support for completion item label
 	// details (see also `CompletionItemLabelDetails`).
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{bool} label_details_support;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientCompletionItemOptionsKind
 {
@@ -6378,7 +6422,7 @@ struct ClientCompletionItemOptionsKind
  The client supports the following `CompletionList` specific
  capabilities.
 
- since 3.17.0
+ @since "3.17.0"
 *>
 struct CompletionListCapabilities
 {
@@ -6389,7 +6433,7 @@ struct CompletionListCapabilities
 	// `CompletionList.itemDefaults` object. If omitted
 	// no properties are supported.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{String[]} item_defaults;
 	// Specifies whether the client supports `CompletionList.applyKind` to
 	// indicate how supported values from `completionList.itemDefaults`
@@ -6401,12 +6445,12 @@ struct CompletionListCapabilities
 	// items the MUST also support merge for them if those fields are
 	// defined in `CompletionList.applyKind`.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} apply_kind_support;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientSignatureInformationOptions
 {
@@ -6418,18 +6462,18 @@ struct ClientSignatureInformationOptions
 	// The client supports the `activeParameter` property on `SignatureInformation`
 	// literal.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} active_parameter_support;
 	// The client supports the `activeParameter` property on
 	// `SignatureHelp`/`SignatureInformation` being set to `null` to
 	// indicate that no parameter should be active.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	Field{bool} no_active_parameter_support;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientCodeActionLiteralOptions
 {
@@ -6439,7 +6483,7 @@ struct ClientCodeActionLiteralOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientCodeActionResolveOptions
 {
@@ -6448,7 +6492,7 @@ struct ClientCodeActionResolveOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct CodeActionTagOptions
 {
@@ -6457,7 +6501,7 @@ struct CodeActionTagOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientCodeLensResolveOptions
 {
@@ -6466,7 +6510,7 @@ struct ClientCodeLensResolveOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientFoldingRangeKindOptions
 {
@@ -6478,14 +6522,14 @@ struct ClientFoldingRangeKindOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientFoldingRangeOptions
 {
 	// If set, the client signals that it supports setting collapsedText on
 	// folding ranges to display custom labels instead of the default text.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	Field{bool} collapsed_text;
 }
 
@@ -6499,22 +6543,22 @@ struct DiagnosticsCapabilities
 	// Client supports the tag property to provide meta data about a diagnostic.
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 	Field{ClientDiagnosticsTagOptions} tag_support;
 	// Client supports a codeDescription property
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} code_description_support;
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 	Field{bool} data_support;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientSemanticTokensRequestOptions
 {
@@ -6527,7 +6571,7 @@ struct ClientSemanticTokensRequestOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientInlayHintResolveOptions
 {
@@ -6536,7 +6580,7 @@ struct ClientInlayHintResolveOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientShowMessageActionItemOptions
 {
@@ -6547,7 +6591,7 @@ struct ClientShowMessageActionItemOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct CompletionItemTagOptions
 {
@@ -6556,7 +6600,7 @@ struct CompletionItemTagOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientCompletionItemResolveOptions
 {
@@ -6565,7 +6609,7 @@ struct ClientCompletionItemResolveOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientCompletionItemInsertTextModeOptions
 {
@@ -6573,19 +6617,19 @@ struct ClientCompletionItemInsertTextModeOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientSignatureParameterInformationOptions
 {
 	// The client supports processing label offsets instead of a
 	// simple label string.
 	//
-	// @since 3.14.0
+	// Since 3.14.0
 	Field{bool} label_offset_support;
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientCodeActionKindOptions
 {
@@ -6597,7 +6641,7 @@ struct ClientCodeActionKindOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientDiagnosticsTagOptions
 {
@@ -6606,7 +6650,7 @@ struct ClientDiagnosticsTagOptions
 }
 
 <*
- since 3.18.0
+ @since "3.18.0"
 *>
 struct ClientSemanticTokensRequestFullDelta
 {
@@ -6620,9 +6664,11 @@ struct ClientSemanticTokensRequestFullDelta
  an clients can specify additional token types via the
  corresponding client capabilities.
 
- since 3.16.0
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+
+ @since "3.16.0"
 *>
-// SemanticTokenTypes: string values (open set - stored as String so unknown values survive)
 alias SemanticTokenTypes = String;
 const String SEMANTIC_TOKEN_TYPES_NAMESPACE = "namespace";
 	// Represents a generic type. Acts as a fallback for types which can't be mapped to
@@ -6648,9 +6694,9 @@ const String SEMANTIC_TOKEN_TYPES_STRING = "string";
 const String SEMANTIC_TOKEN_TYPES_NUMBER = "number";
 const String SEMANTIC_TOKEN_TYPES_REGEXP = "regexp";
 const String SEMANTIC_TOKEN_TYPES_OPERATOR = "operator";
-	// @since 3.17.0
+	// Since 3.17.0
 const String SEMANTIC_TOKEN_TYPES_DECORATOR = "decorator";
-	// @since 3.18.0
+	// Since 3.18.0
 const String SEMANTIC_TOKEN_TYPES_LABEL = "label";
 
 <*
@@ -6658,9 +6704,11 @@ const String SEMANTIC_TOKEN_TYPES_LABEL = "label";
  an clients can specify additional token types via the
  corresponding client capabilities.
 
- since 3.16.0
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+
+ @since "3.16.0"
 *>
-// SemanticTokenModifiers: string values (open set - stored as String so unknown values survive)
 alias SemanticTokenModifiers = String;
 const String SEMANTIC_TOKEN_MODIFIERS_DECLARATION = "declaration";
 const String SEMANTIC_TOKEN_MODIFIERS_DEFINITION = "definition";
@@ -6676,9 +6724,11 @@ const String SEMANTIC_TOKEN_MODIFIERS_DEFAULT_LIBRARY = "defaultLibrary";
 <*
  The document diagnostic report kinds.
 
- since 3.17.0
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+
+ @since "3.17.0"
 *>
-// DocumentDiagnosticReportKind: string values (open set - stored as String so unknown values survive)
 alias DocumentDiagnosticReportKind = String;
 	// A diagnostic report with a full
 	// set of problems.
@@ -6689,6 +6739,8 @@ const String DOCUMENT_DIAGNOSTIC_REPORT_KIND_UNCHANGED = "unchanged";
 
 <*
  Predefined error codes.
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset ErrorCodes
 {
@@ -6703,6 +6755,9 @@ constset ErrorCodes
 	UNKNOWN_ERROR_CODE = -32001
 }
 
+<*
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+*>
 constset LSPErrorCodes
 {
 	// A request failed but it was syntactically correct, e.g the
@@ -6710,13 +6765,13 @@ constset LSPErrorCodes
 	// message should contain human readable information about why
 	// the request failed.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	REQUEST_FAILED = -32803,
 	// The server cancelled the request. This error code should
 	// only be used for requests that explicitly support being
 	// server cancellable.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 	SERVER_CANCELLED = -32802,
 	// The server detected that the content of a document got
 	// modified outside normal conditions. A server should
@@ -6734,8 +6789,9 @@ constset LSPErrorCodes
 
 <*
  A set of predefined range kinds.
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
 *>
-// FoldingRangeKind: string values (open set - stored as String so unknown values survive)
 alias FoldingRangeKind = String;
 	// Folding range for a comment
 const String FOLDING_RANGE_KIND_COMMENT = "comment";
@@ -6746,6 +6802,8 @@ const String FOLDING_RANGE_KIND_REGION = "region";
 
 <*
  A symbol kind.
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset SymbolKind
 {
@@ -6780,7 +6838,10 @@ constset SymbolKind
 <*
  Symbol tags are extra annotations that tweak the rendering of a symbol.
 
- since 3.16
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.16"
 *>
 constset SymbolTag
 {
@@ -6791,9 +6852,11 @@ constset SymbolTag
 <*
  Moniker uniqueness level to define scope of the moniker.
 
- since 3.16.0
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+
+ @since "3.16.0"
 *>
-// UniquenessLevel: string values (open set - stored as String so unknown values survive)
 alias UniquenessLevel = String;
 	// The moniker is only unique inside a document
 const String UNIQUENESS_LEVEL_DOCUMENT = "document";
@@ -6809,9 +6872,11 @@ const String UNIQUENESS_LEVEL_GLOBAL = "global";
 <*
  The moniker kind.
 
- since 3.16.0
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+
+ @since "3.16.0"
 *>
-// MonikerKind: string values (open set - stored as String so unknown values survive)
 alias MonikerKind = String;
 	// The moniker represent a symbol that is imported into a project
 const String MONIKER_KIND_IMPORT = "import";
@@ -6824,7 +6889,10 @@ const String MONIKER_KIND_LOCAL = "local";
 <*
  Inlay hint kinds.
 
- since 3.17.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.17.0"
 *>
 constset InlayHintKind
 {
@@ -6836,6 +6904,8 @@ constset InlayHintKind
 
 <*
  The message type
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset MessageType
 {
@@ -6849,13 +6919,15 @@ constset MessageType
 	LOG = 4,
 	// A debug message.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 	DEBUG = 5
 }
 
 <*
  Defines how the host (editor) should sync
  document changes to the language server.
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset TextDocumentSyncKind
 {
@@ -6872,6 +6944,8 @@ constset TextDocumentSyncKind
 
 <*
  Represents reasons why a text document is saved.
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset TextDocumentSaveReason
 {
@@ -6886,6 +6960,8 @@ constset TextDocumentSaveReason
 
 <*
  The kind of a completion entry.
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset CompletionItemKind
 {
@@ -6920,7 +6996,10 @@ constset CompletionItemKind
  Completion item tags are extra annotations that tweak the rendering of a completion
  item.
 
- since 3.15.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.15.0"
 *>
 constset CompletionItemTag
 {
@@ -6931,6 +7010,8 @@ constset CompletionItemTag
 <*
  Defines whether the insert text in a completion item should be interpreted as
  plain text or a snippet.
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset InsertTextFormat
 {
@@ -6951,7 +7032,10 @@ constset InsertTextFormat
  How whitespace and indentation is handled during completion
  item insertion.
 
- since 3.16.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.16.0"
 *>
 constset InsertTextMode
 {
@@ -6973,6 +7057,8 @@ constset InsertTextMode
 
 <*
  A document highlight kind.
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset DocumentHighlightKind
 {
@@ -6986,8 +7072,9 @@ constset DocumentHighlightKind
 
 <*
  A set of predefined code action kinds
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
 *>
-// CodeActionKind: string values (open set - stored as String so unknown values survive)
 alias CodeActionKind = String;
 	// Empty kind.
 const String CODE_ACTION_KIND_EMPTY = "";
@@ -7023,7 +7110,7 @@ const String CODE_ACTION_KIND_REFACTOR_INLINE = "refactor.inline";
 	// - Move method to base class
 	// - ...
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 const String CODE_ACTION_KIND_REFACTOR_MOVE = "refactor.move";
 	// Base kind for refactoring rewrite actions: 'refactor.rewrite'
 	//
@@ -7047,18 +7134,21 @@ const String CODE_ACTION_KIND_SOURCE_ORGANIZE_IMPORTS = "source.organizeImports"
 	// Fix all actions automatically fix errors that have a clear fix that do not require user input.
 	// They should not suppress errors or perform unsafe fixes such as generating new types or classes.
 	//
-	// @since 3.15.0
+	// Since 3.15.0
 const String CODE_ACTION_KIND_SOURCE_FIX_ALL = "source.fixAll";
 	// Base kind for all code actions applying to the entire notebook's scope. CodeActionKinds using
 	// this should always begin with `notebook.`
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 const String CODE_ACTION_KIND_NOTEBOOK = "notebook";
 
 <*
  Code action tags are extra annotations that tweak the behavior of a code action.
 
- since 3.18.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.18.0"
 *>
 constset CodeActionTag
 {
@@ -7066,7 +7156,9 @@ constset CodeActionTag
 	LLMGENERATED = 1
 }
 
-// TraceValue: string values (open set - stored as String so unknown values survive)
+<*
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+*>
 alias TraceValue = String;
 	// Turn tracing off.
 const String TRACE_VALUE_OFF = "off";
@@ -7081,8 +7173,9 @@ const String TRACE_VALUE_VERBOSE = "verbose";
 
  Please note that `MarkupKinds` must not start with a `$`. This kinds
  are reserved for internal usage.
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
 *>
-// MarkupKind: string values (open set - stored as String so unknown values survive)
 alias MarkupKind = String;
 	// Plain text is supported as a content format
 const String MARKUP_KIND_PLAIN_TEXT = "plaintext";
@@ -7091,9 +7184,11 @@ const String MARKUP_KIND_MARKDOWN = "markdown";
 
 <*
  Predefined Language kinds
- since 3.18.0
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+
+ @since "3.18.0"
 *>
-// LanguageKind: string values (open set - stored as String so unknown values survive)
 alias LanguageKind = String;
 const String LANGUAGE_KIND_ABAP = "abap";
 const String LANGUAGE_KIND_WINDOWS_BAT = "bat";
@@ -7104,9 +7199,9 @@ const String LANGUAGE_KIND_C = "c";
 const String LANGUAGE_KIND_CPP = "cpp";
 const String LANGUAGE_KIND_CSHARP = "csharp";
 const String LANGUAGE_KIND_CSS = "css";
-	// @since 3.18.0
+	// Since 3.18.0
 const String LANGUAGE_KIND_D = "d";
-	// @since 3.18.0
+	// Since 3.18.0
 const String LANGUAGE_KIND_DELPHI = "pascal";
 const String LANGUAGE_KIND_DIFF = "diff";
 const String LANGUAGE_KIND_DART = "dart";
@@ -7133,7 +7228,7 @@ const String LANGUAGE_KIND_MAKEFILE = "makefile";
 const String LANGUAGE_KIND_MARKDOWN = "markdown";
 const String LANGUAGE_KIND_OBJECTIVE_C = "objective-c";
 const String LANGUAGE_KIND_OBJECTIVE_CPP = "objective-cpp";
-	// @since 3.18.0
+	// Since 3.18.0
 const String LANGUAGE_KIND_PASCAL = "pascal";
 const String LANGUAGE_KIND_PERL = "perl";
 const String LANGUAGE_KIND_PERL6 = "perl6";
@@ -7164,7 +7259,10 @@ const String LANGUAGE_KIND_YAML = "yaml";
 <*
  Describes how an {@link InlineCompletionItemProvider inline completion provider} was triggered.
 
- since 3.18.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.18.0"
 *>
 constset InlineCompletionTriggerKind
 {
@@ -7177,9 +7275,11 @@ constset InlineCompletionTriggerKind
 <*
  A set of predefined position encoding kinds.
 
- since 3.17.0
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+
+ @since "3.17.0"
 *>
-// PositionEncodingKind: string values (open set - stored as String so unknown values survive)
 alias PositionEncodingKind = String;
 	// Character offsets count UTF-8 code units (e.g. bytes).
 const String POSITION_ENCODING_KIND_UTF8 = "utf-8";
@@ -7197,6 +7297,8 @@ const String POSITION_ENCODING_KIND_UTF32 = "utf-32";
 
 <*
  The file event type
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset FileChangeType
 {
@@ -7208,6 +7310,9 @@ constset FileChangeType
 	DELETED = 3
 }
 
+<*
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+*>
 constset WatchKind
 {
 	// Interested in create events.
@@ -7220,6 +7325,8 @@ constset WatchKind
 
 <*
  The diagnostic's severity.
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset DiagnosticSeverity
 {
@@ -7236,7 +7343,10 @@ constset DiagnosticSeverity
 <*
  The diagnostic tags.
 
- since 3.15.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.15.0"
 *>
 constset DiagnosticTag
 {
@@ -7253,6 +7363,8 @@ constset DiagnosticTag
 
 <*
  How a completion was triggered
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
 *>
 constset CompletionTriggerKind
 {
@@ -7270,7 +7382,10 @@ constset CompletionTriggerKind
  Defines how values from a set of defaults and an individual item will be
  merged.
 
- since 3.18.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.18.0"
 *>
 constset ApplyKind
 {
@@ -7287,7 +7402,10 @@ constset ApplyKind
 <*
  How a signature help was triggered.
 
- since 3.15.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.15.0"
 *>
 constset SignatureHelpTriggerKind
 {
@@ -7302,7 +7420,10 @@ constset SignatureHelpTriggerKind
 <*
  The reason why code actions were requested.
 
- since 3.17.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.17.0"
 *>
 constset CodeActionTriggerKind
 {
@@ -7319,9 +7440,11 @@ constset CodeActionTriggerKind
  A pattern kind describing if a glob pattern matches a file a folder or
  both.
 
- since 3.16.0
+
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+
+ @since "3.16.0"
 *>
-// FileOperationPatternKind: string values (open set - stored as String so unknown values survive)
 alias FileOperationPatternKind = String;
 	// The pattern matches a file only.
 const String FILE_OPERATION_PATTERN_KIND_FILE = "file";
@@ -7331,7 +7454,10 @@ const String FILE_OPERATION_PATTERN_KIND_FOLDER = "folder";
 <*
  A notebook cell kind.
 
- since 3.17.0
+
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+
+ @since "3.17.0"
 *>
 constset NotebookCellKind
 {
@@ -7341,7 +7467,9 @@ constset NotebookCellKind
 	CODE = 2
 }
 
-// ResourceOperationKind: string values (open set - stored as String so unknown values survive)
+<*
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+*>
 alias ResourceOperationKind = String;
 	// Supports creating new files and folders.
 const String RESOURCE_OPERATION_KIND_CREATE = "create";
@@ -7350,7 +7478,9 @@ const String RESOURCE_OPERATION_KIND_RENAME = "rename";
 	// Supports deleting existing files and folders.
 const String RESOURCE_OPERATION_KIND_DELETE = "delete";
 
-// FailureHandlingKind: string values (open set - stored as String so unknown values survive)
+<*
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+*>
 alias FailureHandlingKind = String;
 	// Applying the workspace change is simply aborted if one of the changes provided
 	// fails. All operations executed before the failing operation stay executed.
@@ -7366,6 +7496,9 @@ const String FAILURE_HANDLING_KIND_TEXT_ONLY_TRANSACTIONAL = "textOnlyTransactio
 	// guarantee that this is succeeding.
 const String FAILURE_HANDLING_KIND_UNDO = "undo";
 
+<*
+ Integer values form a closed set (a constset): decoding rejects any value the metaModel does not declare.
+*>
 constset PrepareSupportDefaultBehavior
 {
 	// The client's default behavior is to select the identifier
@@ -7373,24 +7506,77 @@ constset PrepareSupportDefaultBehavior
 	IDENTIFIER = 1
 }
 
-// TokenFormat: string values (open set - stored as String so unknown values survive)
+<*
+ String values form an open set: a constant is provided for every value the metaModel declares, and unknown values still decode into this alias.
+*>
 alias TokenFormat = String;
 const String TOKEN_FORMAT_RELATIVE = "relative";
 
+<*
+ Information about where a symbol is defined.
+
+ Provides additional metadata over normal {@link Location location} definitions, including the range of
+ the defining symbol
+*>
 alias DefinitionLink = LocationLink;
 
+<*
+ LSP arrays.
+
+ @since "3.17.0"
+*>
 alias LSPArray = Object*;
 
+<*
+ Information about where a symbol is declared.
+
+ Provides additional metadata over normal {@link Location location} declarations, including the range of
+ the declaring symbol.
+
+ Servers should prefer returning `DeclarationLink` over `Declaration` if supported
+ by the client.
+*>
 alias DeclarationLink = LocationLink;
 
+<*
+ An identifier to refer to a change annotation stored with a workspace edit.
+*>
 alias ChangeAnnotationIdentifier = String;
 
+<*
+ A document selector is the combination of one or many document filters.
+
+ sample `let sel:DocumentSelector = [{ language: 'typescript' }, { language: 'json', pattern: '**∕tsconfig.json' }]`;
+
+ The use of a string as a document filter is deprecated (since 3.16.0)
+
+ @since "3.16.0"
+*>
 alias DocumentSelector = DocumentFilter[];
 
+<*
+ LSP object definition.
+
+ @since "3.17.0"
+*>
 alias LSPObject = Object*;
 
+<*
+ The glob pattern to watch relative to the base path. Glob patterns can have the following syntax:
+ - `*` to match zero or more characters in a path segment
+ - `?` to match on one character in a path segment
+ - `**` to match any number of path segments, including none
+ - `{}` to group conditions (e.g. `**​/*.{ts,js}` matches all TypeScript and JavaScript files)
+ - `[]` to declare a range of characters to match in a path segment (e.g., `example.[0-9]` to match on `example.0`, `example.1`, …)
+ - `[!...]` to negate a range of characters to match in a path segment (e.g., `example.[!0-9]` to match on `example.a`, `example.b`, but not `example.0`)
+
+ @since "3.17.0"
+*>
 alias Pattern = String;
 
+<*
+ Alias of `String` from the LSP metaModel.
+*>
 alias RegularExpressionEngineKind = String;
 
 <*
@@ -8736,6 +8922,13 @@ struct ClientSemanticTokensRequestOptionsFull
 }
 
 <*
+ The definition of a symbol represented as one or many {@link Location locations}.
+ For most programming languages there is only one location at which a symbol is
+ defined.
+
+ Servers should prefer returning `DefinitionLink` over `Definition` if supported
+ by the client.
+
  Untagged union from the LSP metaModel: Location | array of Location.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
@@ -8784,6 +8977,8 @@ struct LSPAnyItem
 }
 
 <*
+ The declaration of a symbol representation as one or many {@link Location locations}.
+
  Untagged union from the LSP metaModel: Location | array of Location.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
@@ -8803,9 +8998,18 @@ struct Declaration
 }
 
 <*
+ Inline value information can be provided by different means:
+ - directly as a text value (class InlineValueText).
+ - as a name to use for a variable lookup (class InlineValueVariableLookup)
+ - as an evaluatable expression (class InlineValueEvaluatableExpression)
+ The InlineValue types combines all inline value types into one type.
+
+
  Untagged union from the LSP metaModel: InlineValueText | InlineValueVariableLookup | InlineValueEvaluatableExpression.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
+
+ @since "3.17.0"
 *>
 enum InlineValueKind : char
 {
@@ -8824,9 +9028,18 @@ struct InlineValue
 }
 
 <*
+ The result of a document diagnostic pull request. A report can
+ either be a full report containing all diagnostics for the
+ requested document or an unchanged report indicating that nothing
+ has changed in terms of diagnostics in comparison to the last
+ pull request.
+
+
  Untagged union from the LSP metaModel: RelatedFullDocumentDiagnosticReport | RelatedUnchangedDocumentDiagnosticReport.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
+
+ @since "3.17.0"
 *>
 enum DocumentDiagnosticReportKind2 : char
 {
@@ -8843,9 +9056,26 @@ struct DocumentDiagnosticReport
 }
 
 <*
+ The document diagnostic report used when reporting partial result.
+
+ When using partial results, the first literal sent needs to be a
+ DocumentDiagnosticReport providing the diagnostics on the document
+ followed by n DocumentDiagnosticReportPartialResult literals providing
+ the diagnostics for related documents.
+
+ ```
+ DocumentDiagnosticReport
+ DocumentDiagnosticReportPartialResult
+ DocumentDiagnosticReportPartialResult
+ ...
+ ```
+
+
  Untagged union from the LSP metaModel: DocumentDiagnosticReportPartialResult | DocumentDiagnosticReport.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
+
+ @since "3.18.1"
 *>
 enum DocumentDiagnosticReportProgressKind : char
 {
@@ -8902,9 +9132,14 @@ struct ProgressToken
 }
 
 <*
+ A workspace diagnostic document report.
+
+
  Untagged union from the LSP metaModel: WorkspaceFullDocumentDiagnosticReport | WorkspaceUnchangedDocumentDiagnosticReport.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
+
+ @since "3.17.0"
 *>
 enum WorkspaceDocumentDiagnosticReportKind : char
 {
@@ -8921,6 +9156,9 @@ struct WorkspaceDocumentDiagnosticReport
 }
 
 <*
+ An event describing a change to a text document. If only a text is provided
+ it is considered to be the full content of the document.
+
  Untagged union from the LSP metaModel: TextDocumentContentChangePartial | TextDocumentContentChangeWholeDocument.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
@@ -8940,6 +9178,19 @@ struct TextDocumentContentChangeEvent
 }
 
 <*
+ MarkedString can be used to render human readable text. It is either a markdown string
+ or a code-block that provides a language and a code snippet. The language identifier
+ is semantically equal to the optional language identifier in fenced code blocks in GitHub
+ issues. See https://help.github.com/articles/creating-and-highlighting-code-blocks/#syntax-highlighting
+
+ The pair of a language and a value is an equivalent to markdown:
+ ```${language}
+ ${value}
+ ```
+
+ Note that markdown strings will be sanitized - that means html will be escaped.
+ deprecated use MarkupContent instead.
+
  Untagged union from the LSP metaModel: MarkedStringWithLanguage | string.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
@@ -8959,9 +9210,16 @@ struct MarkedString
 }
 
 <*
+ A document filter describes a top level text document or
+ a notebook cell document.
+
+ Since 3.17.0: support for NotebookCellTextDocumentFilter.
+
  Untagged union from the LSP metaModel: NotebookCellTextDocumentFilter | TextDocumentFilter.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
+
+ @since "3.17.0"
 *>
 enum DocumentFilterKind : char
 {
@@ -8978,9 +9236,14 @@ struct DocumentFilter
 }
 
 <*
+ The glob pattern. Either a string pattern or a relative pattern.
+
+
  Untagged union from the LSP metaModel: RelativePattern | Pattern.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
+
+ @since "3.17.0"
 *>
 enum GlobPatternKind : char
 {
@@ -8997,9 +9260,16 @@ struct GlobPattern
 }
 
 <*
+ A notebook document filter denotes a notebook document by
+ different properties. The properties will be match
+ against the notebook's URI (same as with documents)
+
+
  Untagged union from the LSP metaModel: NotebookDocumentFilterNotebookType | NotebookDocumentFilterScheme | NotebookDocumentFilterPattern.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
+
+ @since "3.17.0"
 *>
 enum NotebookDocumentFilterKind : char
 {
@@ -9018,9 +9288,27 @@ struct NotebookDocumentFilter
 }
 
 <*
+ A document filter denotes a document by different properties like
+ the {@link TextDocument.languageId language}, the {@link Uri.scheme scheme} of
+ its resource, or a glob-pattern that is applied to the {@link TextDocument.fileName path}.
+
+ Glob patterns can have the following syntax:
+ - `*` to match zero or more characters in a path segment
+ - `?` to match on one character in a path segment
+ - `**` to match any number of path segments, including none
+ - `{}` to group sub patterns into an OR expression. (e.g. `**​/*.{ts,js}` matches all TypeScript and JavaScript files)
+ - `[]` to declare a range of characters to match in a path segment (e.g., `example.[0-9]` to match on `example.0`, `example.1`, …)
+ - `[!...]` to negate a range of characters to match in a path segment (e.g., `example.[!0-9]` to match on `example.a`, `example.b`, but not `example.0`)
+
+ sample A language filter that applies to typescript files on disk: `{ language: 'typescript', scheme: 'file' }`
+ sample A language filter that applies to all package.json paths: `{ language: 'json', pattern: '**package.json' }`
+
+
  Untagged union from the LSP metaModel: TextDocumentFilterLanguage | TextDocumentFilterScheme | TextDocumentFilterPattern.
 
  The active variant is recorded in kind; decoding picks the first variant whose shape matches.
+
+ @since "3.17.0"
 *>
 enum TextDocumentFilterKind : char
 {
@@ -10024,7 +10312,7 @@ const String METHOD_TEXT_DOCUMENT_COLOR_PRESENTATION = "textDocument/colorPresen
 const String METHOD_TEXT_DOCUMENT_FOLDING_RANGE = "textDocument/foldingRange";
 	// A request to refresh the folding ranges in a document.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 const String METHOD_WORKSPACE_FOLDING_RANGE_REFRESH = "workspace/foldingRange/refresh";
 	// A request to resolve the type definition locations of a symbol at a given text
 	// document position. The request's parameter is of type {@link TextDocumentPositionParams}
@@ -10042,34 +10330,34 @@ const String METHOD_WINDOW_WORK_DONE_PROGRESS_CREATE = "window/workDoneProgress/
 	// A request to result a `CallHierarchyItem` in a document at a given position.
 	// Can be used as an input to an incoming or outgoing call hierarchy.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_TEXT_DOCUMENT_PREPARE_CALL_HIERARCHY = "textDocument/prepareCallHierarchy";
 	// A request to resolve the incoming calls for a given `CallHierarchyItem`.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_CALL_HIERARCHY_INCOMING_CALLS = "callHierarchy/incomingCalls";
 	// A request to resolve the outgoing calls for a given `CallHierarchyItem`.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_CALL_HIERARCHY_OUTGOING_CALLS = "callHierarchy/outgoingCalls";
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_TEXT_DOCUMENT_SEMANTIC_TOKENS_FULL = "textDocument/semanticTokens/full";
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_TEXT_DOCUMENT_SEMANTIC_TOKENS_FULL_DELTA = "textDocument/semanticTokens/full/delta";
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_TEXT_DOCUMENT_SEMANTIC_TOKENS_RANGE = "textDocument/semanticTokens/range";
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WORKSPACE_SEMANTIC_TOKENS_REFRESH = "workspace/semanticTokens/refresh";
 	// A request to show a document. This request might open an
 	// external program depending on the value of the URI to open.
 	// For example a request to open `https://code.visualstudio.com/`
 	// will very likely open the URI in a WEB browser.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WINDOW_SHOW_DOCUMENT = "window/showDocument";
 	// A request to provide ranges that can be edited together.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_TEXT_DOCUMENT_LINKED_EDITING_RANGE = "textDocument/linkedEditingRange";
 	// The will create files request is sent from the client to the server before files are actually
 	// created as long as the creation is triggered from within the client.
@@ -10078,17 +10366,17 @@ const String METHOD_TEXT_DOCUMENT_LINKED_EDITING_RANGE = "textDocument/linkedEdi
 	// files are created. Hence the `WorkspaceEdit` can not manipulate the content of the file
 	// to be created.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WORKSPACE_WILL_CREATE_FILES = "workspace/willCreateFiles";
 	// The will rename files request is sent from the client to the server before files are actually
 	// renamed as long as the rename is triggered from within the client.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WORKSPACE_WILL_RENAME_FILES = "workspace/willRenameFiles";
 	// The did delete files notification is sent from the client to the server when
 	// files were deleted from within the client.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WORKSPACE_WILL_DELETE_FILES = "workspace/willDeleteFiles";
 	// A request to get the moniker of a symbol at a given text document position.
 	// The request parameter is of type {@link TextDocumentPositionParams}.
@@ -10097,66 +10385,66 @@ const String METHOD_TEXT_DOCUMENT_MONIKER = "textDocument/moniker";
 	// A request to result a `TypeHierarchyItem` in a document at a given position.
 	// Can be used as an input to a subtypes or supertypes type hierarchy.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_TEXT_DOCUMENT_PREPARE_TYPE_HIERARCHY = "textDocument/prepareTypeHierarchy";
 	// A request to resolve the supertypes for a given `TypeHierarchyItem`.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_TYPE_HIERARCHY_SUPERTYPES = "typeHierarchy/supertypes";
 	// A request to resolve the subtypes for a given `TypeHierarchyItem`.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_TYPE_HIERARCHY_SUBTYPES = "typeHierarchy/subtypes";
 	// A request to provide inline values in a document. The request's parameter is of
 	// type {@link InlineValueParams}, the response is of type
 	// {@link InlineValue InlineValue[]} or a Thenable that resolves to such.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_TEXT_DOCUMENT_INLINE_VALUE = "textDocument/inlineValue";
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_WORKSPACE_INLINE_VALUE_REFRESH = "workspace/inlineValue/refresh";
 	// A request to provide inlay hints in a document. The request's parameter is of
 	// type {@link InlayHintsParams}, the response is of type
 	// {@link InlayHint InlayHint[]} or a Thenable that resolves to such.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_TEXT_DOCUMENT_INLAY_HINT = "textDocument/inlayHint";
 	// A request to resolve additional properties for an inlay hint.
 	// The request's parameter is of type {@link InlayHint}, the response is
 	// of type {@link InlayHint} or a Thenable that resolves to such.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_INLAY_HINT_RESOLVE = "inlayHint/resolve";
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_WORKSPACE_INLAY_HINT_REFRESH = "workspace/inlayHint/refresh";
 	// The document diagnostic request definition.
 	//
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_TEXT_DOCUMENT_DIAGNOSTIC = "textDocument/diagnostic";
 	// The workspace diagnostic request definition.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_WORKSPACE_DIAGNOSTIC = "workspace/diagnostic";
 	// The diagnostic refresh request definition.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_WORKSPACE_DIAGNOSTIC_REFRESH = "workspace/diagnostic/refresh";
 	// A request to provide inline completions in a document. The request's parameter is of
 	// type {@link InlineCompletionParams}, the response is of type
 	// {@link InlineCompletion InlineCompletion[]} or a Thenable that resolves to such.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 const String METHOD_TEXT_DOCUMENT_INLINE_COMPLETION = "textDocument/inlineCompletion";
 	// The `workspace/textDocumentContent` request is sent from the client to the
 	// server to request the content of a text document.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 const String METHOD_WORKSPACE_TEXT_DOCUMENT_CONTENT = "workspace/textDocumentContent";
 	// The `workspace/textDocumentContent` request is sent from the server to the client to refresh
 	// the content of a specific text document.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 const String METHOD_WORKSPACE_TEXT_DOCUMENT_CONTENT_REFRESH = "workspace/textDocumentContent/refresh";
 	// The `client/registerCapability` request is sent from the server to the client to register a new capability
 	// handler on the client side.
@@ -10235,7 +10523,7 @@ const String METHOD_CODE_ACTION_RESOLVE = "codeAction/resolve";
 	// of type {@link SymbolInformation SymbolInformation[]} or a Thenable that
 	// resolves to such.
 	//
-	// @since 3.17.0 - support for WorkspaceSymbol in the returned data. Clients
+	// Since 3.17.0: support for WorkspaceSymbol in the returned data. Clients
 	//  need to advertise support for WorkspaceSymbols via the client capability
 	//  `workspace.symbol.resolveSupport`.
 	//
@@ -10243,7 +10531,7 @@ const String METHOD_WORKSPACE_SYMBOL = "workspace/symbol";
 	// A request to resolve the range inside the workspace
 	// symbol's location.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_WORKSPACE_SYMBOL_RESOLVE = "workspaceSymbol/resolve";
 	// A request to provide code lens for the given text document.
 const String METHOD_TEXT_DOCUMENT_CODE_LENS = "textDocument/codeLens";
@@ -10251,7 +10539,7 @@ const String METHOD_TEXT_DOCUMENT_CODE_LENS = "textDocument/codeLens";
 const String METHOD_CODE_LENS_RESOLVE = "codeLens/resolve";
 	// A request to refresh all code actions
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WORKSPACE_CODE_LENS_REFRESH = "workspace/codeLens/refresh";
 	// A request to provide document links
 const String METHOD_TEXT_DOCUMENT_DOCUMENT_LINK = "textDocument/documentLink";
@@ -10265,7 +10553,7 @@ const String METHOD_TEXT_DOCUMENT_FORMATTING = "textDocument/formatting";
 const String METHOD_TEXT_DOCUMENT_RANGE_FORMATTING = "textDocument/rangeFormatting";
 	// A request to format ranges in a document.
 	//
-	// @since 3.18.0
+	// Since 3.18.0
 const String METHOD_TEXT_DOCUMENT_RANGES_FORMATTING = "textDocument/rangesFormatting";
 	// A request to format a document on type.
 const String METHOD_TEXT_DOCUMENT_ON_TYPE_FORMATTING = "textDocument/onTypeFormatting";
@@ -10273,7 +10561,7 @@ const String METHOD_TEXT_DOCUMENT_ON_TYPE_FORMATTING = "textDocument/onTypeForma
 const String METHOD_TEXT_DOCUMENT_RENAME = "textDocument/rename";
 	// A request to test and perform the setup necessary for a rename.
 	//
-	// @since 3.16 - support for default behavior
+	// Since 3.16: support for default behavior
 const String METHOD_TEXT_DOCUMENT_PREPARE_RENAME = "textDocument/prepareRename";
 	// A request send from the client to the server to execute a command. The request might return
 	// a workspace edit which the client will apply to the workspace.
@@ -10289,30 +10577,30 @@ const String METHOD_WINDOW_WORK_DONE_PROGRESS_CANCEL = "window/workDoneProgress/
 	// The did create files notification is sent from the client to the server when
 	// files were created from within the client.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WORKSPACE_DID_CREATE_FILES = "workspace/didCreateFiles";
 	// The did rename files notification is sent from the client to the server when
 	// files were renamed from within the client.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WORKSPACE_DID_RENAME_FILES = "workspace/didRenameFiles";
 	// The will delete files request is sent from the client to the server before files are actually
 	// deleted as long as the deletion is triggered from within the client.
 	//
-	// @since 3.16.0
+	// Since 3.16.0
 const String METHOD_WORKSPACE_DID_DELETE_FILES = "workspace/didDeleteFiles";
 	// A notification sent when a notebook opens.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_NOTEBOOK_DOCUMENT_DID_OPEN = "notebookDocument/didOpen";
 const String METHOD_NOTEBOOK_DOCUMENT_DID_CHANGE = "notebookDocument/didChange";
 	// A notification sent when a notebook document is saved.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_NOTEBOOK_DOCUMENT_DID_SAVE = "notebookDocument/didSave";
 	// A notification sent when a notebook closes.
 	//
-	// @since 3.17.0
+	// Since 3.17.0
 const String METHOD_NOTEBOOK_DOCUMENT_DID_CLOSE = "notebookDocument/didClose";
 	// The initialized notification is sent from the client to the
 	// server after the client is fully initialized and the server

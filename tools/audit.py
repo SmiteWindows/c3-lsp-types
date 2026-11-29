@@ -142,6 +142,113 @@ def audit_codec_docs(meta, structures, props_of):
 
 
 
+def doc_above(lines, idx):
+    """The `<* ... *>` block immediately above line `idx`, or None."""
+    if idx == 0 or lines[idx - 1].strip() != "*>":
+        return None
+    j = idx - 1
+    while j >= 0 and lines[j].strip() != "<*":
+        j -= 1
+    return lines[j : idx + 1] if j >= 0 else None
+
+
+def since_versions(value):
+    """Version part of a metaModel `since` value ("3.17.0 - note" -> "3.17.0")."""
+    if not value:
+        return None
+    head = value.split(None, 1)[0].rstrip(",")
+    return head if G.SINCE_VERSION.match(head) else None
+
+
+def audit_since(meta, structures):
+    """`@since` must be present, quoted, and last in its doc block.
+
+    Three failure modes worth catching without a compiler run:
+      * a type that lost the `@since` annotation its metaModel entry declares;
+      * a version that leaked metaModel prose into the annotation
+        (`@since "3.18.0 ServerInfo type name added."`), which is not a version;
+      * free text placed after an annotation, which C3 rejects outright
+        ("Expected a directive starting with '@' here").
+    """
+    problems = []
+    annotations = 0
+    by_c3 = {}
+    for s in meta["structures"]:
+        by_c3[G.pascal(s["name"])] = s
+    for e in meta["enumerations"]:
+        by_c3[G.pascal(e["name"])] = e
+    for a in meta["typeAliases"]:
+        by_c3[G.pascal(a["name"])] = a
+    files = ["src/lsp_types.c3", "src/lsp_codec.c3", "src/lsp_rpc.c3"]
+    for fname in files:
+        lines = open(os.path.join(ROOT, fname), encoding="utf-8").read().split("\n")
+        for n, line in enumerate(lines):
+            s = line.strip()
+            if "@since" in s and not s.startswith("@since"):
+                problems.append(f"{fname}:{n + 1}: '@since' inside prose: {s[:60]!r}")
+            if s.startswith("@since"):
+                annotations += 1
+                if not re.fullmatch(r'@since "[0-9]+\.[0-9]+(?:\.[0-9]+)?"', s):
+                    problems.append(f"{fname}:{n + 1}: {s!r} is not '@since \"<version>\"'")
+        # declarations whose metaModel entry pins a version
+        for n, line in enumerate(lines):
+            m = re.match(r"^(struct|enum|constset|alias) ([A-Za-z_0-9]+)\b", line)
+            if not m:
+                continue
+            c3name = m.group(2)
+            want = since_versions((by_c3.get(c3name) or {}).get("since"))
+            if not want:
+                continue
+            doc = doc_above(lines, n)
+            if doc is None and m.group(1) == "struct":
+                # untagged unions are emitted as `enum XKind[2]` + `struct X`; the
+                # documentation block sits above the discriminant enum
+                tag = re.compile(rf"^enum {re.escape(c3name)}Kind\d* : char")
+                back = next(
+                    (k for k in range(n - 1, max(n - 60, 0), -1) if tag.match(lines[k])), None
+                )
+                if back is not None:
+                    doc = doc_above(lines, back)
+            if doc is None:
+                problems.append(f"{fname}:{n + 1}: {c3name} has since {want} but no doc block")
+            elif not any(l.strip() == f'@since "{want}"' for l in doc):
+                problems.append(f"{fname}:{n + 1}: {c3name}: missing '@since \"{want}\"'")
+        # free text after the first annotation inside a doc block
+        i = 0
+        while i < len(lines):
+            if lines[i].strip() != "<*":
+                i += 1
+                continue
+            j = i + 1
+            seen_annotation = False
+            while j < len(lines) and lines[j].strip() != "*>":
+                s = lines[j].strip()
+                if s.startswith("@"):
+                    seen_annotation = True
+                elif s and seen_annotation:
+                    problems.append(f"{fname}:{j + 1}: free text after an annotation: {s[:50]!r}")
+                j += 1
+            i = j + 1
+    # both codec functions of a versioned struct must carry the same annotation
+    codec = open(os.path.join(ROOT, "src", "lsp_codec.c3"), encoding="utf-8").read().split("\n")
+    codec_docs = 0
+    for n, line in enumerate(codec):
+        m = re.match(r"fn Object\* ([A-Za-z_0-9]+)\.to_object|fn (\w+)\? decode_(\w+)\(", line)
+        if not m:
+            continue
+        c3name = m.group(1) or G.pascal(m.group(3))
+        entry = structures.get(next((k for k in structures if G.pascal(k) == c3name), None), {})
+        want = since_versions(entry.get("since"))
+        if not want:
+            continue
+        codec_docs += 1
+        doc = doc_above(codec, n) or []
+        if not any(l.strip() == f'@since "{want}"' for l in doc):
+            problems.append(f"src/lsp_codec.c3:{n + 1}: {c3name} codec missing '@since \"{want}\"'")
+    print(f"@since annotations: {annotations} ({codec_docs} codec docs on versioned structs)")
+    return problems
+
+
 def main():
     global DECLS
     meta = json.load(open(MM, encoding="utf-8"))
@@ -238,6 +345,7 @@ def main():
     problems += [f"method table extra {m}" for m in sorted(table - (requests | notifications))]
 
     problems += audit_codec_docs(meta, structures, props_of)
+    problems += audit_since(meta, structures)
 
     print(f"structures checked: {checked}/{len(structures)}")
     print(f"enumerations checked: {enums}")

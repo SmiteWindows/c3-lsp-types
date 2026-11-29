@@ -144,44 +144,144 @@ def self_test():
     return 0
 
 
-def doc_lines(doc, indent="\t"):
-    if not doc:
+def doc_lines(doc, indent="\t", since=None):
+    """Field-level comment block: plain comments, no annotations.
+
+    A member cannot carry `@param`/`@since` annotations of its own (the
+    compiler rejects contracts on non-generic declarations), so the LSP
+    version tags of a property become prose: `Since 3.16.0: ...`.
+    """
+    if not doc and not since:
         return []
     out = []
-    for line in doc.split("\n"):
+    mentioned = set()
+    for line in (doc or "").split("\n"):
+        if not line and not out:
+            continue
+        m = SINCE_TAG.match(line)
+        if m and SINCE_VERSION.match(m.group(2)):
+            version, rest = m.group(2), m.group(3).strip().lstrip("-— ").strip()
+            mentioned.add(version)
+            line = f"Since {version}: {rest}" if rest else f"Since {version}"
+        elif line.strip():
+            m = DOC_TAG.match(line)
+            if m:
+                line = f"{m.group(1)}{m.group(2)}"
+            line = tidy_prose(line)
         out.append(f"{indent}//{(' ' + line) if line else ''}".rstrip())
+    version, note = split_since(since)
+    if version and version not in mentioned:
+        out.append(f"{indent}//")
+        out.append(f"{indent}// Since {version}: {note}" if note else f"{indent}// Since {version}")
     return out
 
 
 DOC_TAG = re.compile(r"^(\s*)@(.*)$")
+SINCE_TAG = re.compile(r"^(\s*)@since\s+(\S+)\s*(.*)$")
+SINCE_VERSION = re.compile(r"^(\d+\.\d+(?:\.\d+)?)$")
+INLINE_SINCE = re.compile(r"\s+@since\s+(\d+\.\d+(?:\.\d+)?)\.?")
 
 
-def doc_block(doc, indent=""):
+def tidy_prose(line):
+    """Make a metaModel documentation line safe to paste as C3 doc prose.
+
+    A tag mid-sentence (e.g. "is deprecated @since 3.16.0.") cannot become an
+    annotation — only a line-leading '@' does — so it is rewritten as prose.
+    """
+    return INLINE_SINCE.sub(r" (since \1)", line)
+
+
+def split_since(value):
+    """Split a metaModel `since` value into (version, note).
+
+    A few entries carry prose after the version, e.g. ServerInfo's
+    "3.18.0 ServerInfo type name added." or Position's "3.17.0 - support for
+    negotiated position encoding.". The annotation only takes the version; the
+    note stays in the prose so the information is not lost.
+    """
+    if not value:
+        return None, ""
+    value = " ".join(value.split())
+    if not value[0].isdigit():
+        head, _, tail = value.partition(" ")
+        if head.lower() in ("version", "since", "v") and tail and tail[0].isdigit():
+            value = tail
+    parts = value.split(None, 1)
+    version = parts[0].strip(",.;")
+    note = parts[1].strip() if len(parts) > 1 else ""
+    note = note.lstrip("-— ").strip()
+    if not SINCE_VERSION.match(version):
+        return None, " ".join(x for x in (version, note) if x)
+    return version, note
+
+
+def wrap_text(text, width=72):
+    """Wrap a one-paragraph note so doc comments stay readable."""
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}" if cur else w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def doc_block(doc, indent="", since=None):
     """Render metaModel documentation as a C3 doc comment block.
 
-    C3 treats a leading `@word` inside a doc comment as a documentation tag and
-    rejects unknown ones, so tags coming from the metaModel (@since, @deprecated, ...)
-    are flattened into plain text.
+    C3 has exactly one doc form (`<* ... *>`) and turns a leading `@word` inside
+    it into a documentation annotation. Two consequences drive this function:
+
+    * free text must all come before the first annotation, so every `@since` of
+      the metaModel is pulled out of the prose and re-emitted at the end;
+    * a custom annotation needs a string argument, so the version is quoted:
+      `@since "3.16.0"`. Anything after the version on the same line is prose.
+
+    Tags C3 has no place for (`@deprecated`, `@proposed`, ...) are flattened into
+    plain text rather than becoming annotations.
     """
-    if not doc:
-        return []
-    text = doc.replace("<*", "< *").replace("*>", "* >").replace("*/", "* /")
-    lines = []
+    text = (doc or "").replace("<*", "< *").replace("*>", "* >").replace("*/", "* /")
+    prose, versions, noted = [], [], set()
     for line in text.split("\n"):
         line = line.rstrip()
+        m = SINCE_TAG.match(line)
+        if m and SINCE_VERSION.match(m.group(2)):
+            version = m.group(2)
+            if version not in versions:
+                versions.append(version)
+            rest = m.group(3).strip().lstrip("-— ").strip()
+            if rest:
+                prose.append(f"Since {version}: {rest}")
+                noted.add(version)
+            continue
         m = DOC_TAG.match(line)
         if m:
             line = m.group(1) + m.group(2)
-        lines.append(line)
-    while lines and not lines[0].strip():
-        lines.pop(0)
-    while lines and not lines[-1].strip():
-        lines.pop()
-    if not lines:
+        prose.append(tidy_prose(line))
+    while prose and not prose[0].strip():
+        prose.pop(0)
+    while prose and not prose[-1].strip():
+        prose.pop()
+    version, note = split_since(since)
+    if version and version not in versions:
+        versions.insert(0, version)
+    if note and version not in noted and note[:24] not in " ".join(p.strip() for p in prose):
+        if prose:
+            prose.append("")
+        prose.extend(wrap_text(f"Since {version}: {note}"))
+    if not prose and not versions:
         return []
     out = [f"{indent}<*"]
-    for line in lines:
+    for line in prose:
         out.append(f"{indent} {line}".rstrip())
+    if versions:
+        if prose:
+            out.append("")
+        for ver in versions:
+            out.append(f'{indent} @since "{ver}"')
     out.append(f"{indent}*>")
     return out
 
@@ -191,6 +291,7 @@ class Gen:
         self.meta = meta
         self.structs = OrderedDict((s["name"], s) for s in meta["structures"])
         self.aliases = OrderedDict((a["name"], a["type"]) for a in meta["typeAliases"])
+        self.alias_decls = OrderedDict((a["name"], a) for a in meta["typeAliases"])
         self.enums = OrderedDict((e["name"], e) for e in meta["enumerations"])
         self.requests = meta["requests"]
         self.notifications = meta["notifications"]
@@ -632,14 +733,14 @@ class Emit:
     # ----------------------------------------------------------- declarations
     def emit_struct(self, name, st):
         out = []
-        out.extend(doc_block(st.get("documentation")))
+        out.extend(doc_block(st.get("documentation"), since=st.get("since")))
         props = self.g.flat_props(name)
         out.append(f"struct {name}")
         out.append("{")
         if not props:
             out.append("\tchar _reserved;  // zero-sized structs are not allowed")
         for p in props:
-            pd = doc_lines(p.get("documentation"))
+            pd = doc_lines(p.get("documentation"), since=p.get("since"))
             out.extend(pd)
             fname = self.field_name(p["name"])
             c3 = self.g.c3_type(p["type"])
@@ -661,22 +762,30 @@ class Emit:
 
     def emit_enum(self, name, e):
         out = []
-        out.extend(doc_block(e.get("documentation")))
         t = e["type"]
         base = t.get("name")
         if base == "string":
-            out.append(f"// {name}: string values (open set - stored as String so unknown values survive)")
+            doc = (e.get("documentation") or "").strip()
+            note = ("String values form an open set: a constant is provided for every value the "
+                    "metaModel declares, and unknown values still decode into this alias.")
+            doc = f"{doc}\n\n{note}" if doc else note
+            out.extend(doc_block(doc, since=e.get("since")))
             out.append(f"alias {name} = String;")
             for v in e["values"]:
-                if v.get("documentation"):
-                    out.extend(doc_lines(v["documentation"]))
+                if v.get("documentation") or v.get("since"):
+                    out.extend(doc_lines(v.get("documentation"), since=v.get("since")))
                 out.append(f"const String {const_name(name)}_{const_name(v['name'])} = \"{self.escape_string(v['value'])}\";")
         else:
+            doc = (e.get("documentation") or "").strip()
+            note = ("Integer values form a closed set (a constset): decoding rejects any value "
+                    "the metaModel does not declare.")
+            doc = f"{doc}\n\n{note}" if doc else note
+            out.extend(doc_block(doc, since=e.get("since")))
             out.append(f"constset {name}")
             out.append("{")
             for i, v in enumerate(e["values"]):
-                if v.get("documentation"):
-                    out.extend(doc_lines(v["documentation"], "\t"))
+                if v.get("documentation") or v.get("since"):
+                    out.extend(doc_lines(v.get("documentation"), "\t", since=v.get("since")))
                 comma = "," if i < len(e["values"]) - 1 else ""
                 out.append(f"\t{const_name(v['name'])} = {v['value']}{comma}")
             out.append("}")
@@ -684,15 +793,17 @@ class Emit:
         self.decls.extend(out)
 
     def emit_alias(self, name, t):
+        meta = self.g.alias_decls.get(name, {})
         out = []
         if t["kind"] == "or":
-            return  # emitted as or-type struct
+            return  # emitted as or-type struct, which picks up the alias docs itself
+        doc = meta.get("documentation") or (
+            f"Alias of `{self.g.c3_type(t)}` from the LSP metaModel.")
+        out.extend(doc_block(doc, since=meta.get("since")))
         if name in OPAQUE_ALIASES:
             out.append(f"alias {name} = Object*;")
-            out.append("")
-            self.decls.extend(out)
-            return
-        out.append(f"alias {name} = {self.g.c3_type(t)};")
+        else:
+            out.append(f"alias {name} = {self.g.c3_type(t)};")
         out.append("")
         self.decls.extend(out)
 
@@ -725,11 +836,15 @@ class Emit:
             used_fields[fname] = True
             decls.append((v, kind_name, fname, self.g.field_is_ptr(name, v)))
         out = []
-        out.extend(doc_block(
-            "Untagged union from the LSP metaModel: "
-            + " | ".join(self.variant_text(v) for v in variants)
-            + ".\n\nThe active variant is recorded in kind; "
-              "decoding picks the first variant whose shape matches."))
+        meta = self.g.alias_decls.get(name) or {}
+        summary = ("Untagged union from the LSP metaModel: "
+                   + " | ".join(self.variant_text(v) for v in variants)
+                   + ".\n\nThe active variant is recorded in kind; "
+                     "decoding picks the first variant whose shape matches.")
+        prose = (meta.get("documentation") or "").strip()
+        if prose:
+            summary = prose + "\n\n" + summary
+        out.extend(doc_block(summary, since=meta.get("since")))
         out.append(f"enum {tag} : char")
         out.append("{")
         for i, k in enumerate(kinds):
@@ -805,13 +920,15 @@ class Emit:
     UINTEGER_REQ = "LSP uinteger is 0 .. 2^31-1"
     INTEGER_REQ = "LSP integer is a signed 32-bit value"
 
-    def fn_doc(self, summary, params=(), returns=None, returns_opt=None, requires=()):
+    def fn_doc(self, summary, params=(), returns=None, returns_opt=None, requires=(),
+               since=None):
         """Render a doc block in the layout the standard library uses.
 
         Free text first, a blank line, then one annotation per line:
         `@param name : "desc"` (colon required, description quoted — backticks
         would turn prose into inline code in the generated docs), `@require`
-        contracts, `@return`, and finally `@return?` for fault lists.
+        contracts, `@return`, `@return?` for fault lists, and finally the
+        `@since "x"` custom annotation for the LSP version that introduced it.
         """
         out = ["<*", f" {summary}", ""]
         for pname, desc in params:
@@ -823,6 +940,10 @@ class Emit:
         if returns_opt:
             names, desc = returns_opt
             out.append(f' @return? {names} : "{desc}"')
+        if since:
+            version, _ = split_since(since)
+            if version:
+                out.append(f' @since "{version}"')
         out.append("*>")
         return out
 
@@ -874,6 +995,7 @@ class Emit:
             params=[("a", "allocator that owns the returned DOM")],
             returns="a new object; JSON keys for absent optional members are omitted",
             requires=self.encode_requires(props),
+            since=st.get("since"),
         )
         lines += [f"fn Object* {name}.to_object(&self, Allocator a)", "{"]
         lines.append("\tObject* _o = object::new_obj(a);")
@@ -916,6 +1038,7 @@ class Emit:
                 "DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH",
                 "the decoded value, or a fault describing the first violation found",
             ),
+            since=st.get("since"),
         )
         lines += [f"fn {c3type}? decode_{snake(name)}(Allocator a, Object* _o)", "{"]
         lines.append(f"\t{c3type} self;")
@@ -1569,8 +1692,27 @@ class Emit:
             "\tchar _reserved;  // zero-sized structs are not allowed",
             "}",
             "",
+            "<*",
+            " A `DocumentUri` is a URI as defined by RFC 3986, encoded as a string.",
+            " The LSP specification requires `file` URIs in the `file://` scheme for",
+            " documents on disk; other schemes are transport dependent.",
+            "",
+            " @since \"3.0.0\"",
+            "*>",
             "alias DocumentUri = String;",
+            "<*",
+            " Alias of `DocumentUri`, kept for symmetry with the metaModel where both",
+            " `URI` and `DocumentUri` refer to the same base type.",
+            "",
+            " @since \"3.0.0\"",
+            "*>",
             "alias Uri = String;",
+            "<*",
+            " A regular expression pattern, as defined by ECMA-262, carried as a string",
+            " without delimiters or flags.",
+            "",
+            " @since \"3.0.0\"",
+            "*>",
             "alias RegExp = String;",
             "",
         ]

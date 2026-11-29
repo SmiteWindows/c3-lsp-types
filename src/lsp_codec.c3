@@ -1833,6 +1833,7 @@ fn WorkDoneProgressCancelParams? decode_work_done_progress_cancel_params(Allocat
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyPrepareParams.to_object(&self, Allocator a)
 {
@@ -1863,6 +1864,7 @@ fn Object* CallHierarchyPrepareParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyPrepareParams? decode_call_hierarchy_prepare_params(Allocator a, Object* _o)
 {
@@ -1899,6 +1901,7 @@ fn CallHierarchyPrepareParams? decode_call_hierarchy_prepare_params(Allocator a,
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyItem.to_object(&self, Allocator a)
 {
@@ -1965,6 +1968,7 @@ fn Object* CallHierarchyItem.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyItem? decode_call_hierarchy_item(Allocator a, Object* _o)
 {
@@ -2052,6 +2056,7 @@ fn CallHierarchyItem? decode_call_hierarchy_item(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -2092,6 +2097,7 @@ fn Object* CallHierarchyRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyRegistrationOptions? decode_call_hierarchy_registration_options(Allocator a, Object* _o)
 {
@@ -2135,6 +2141,7 @@ fn CallHierarchyRegistrationOptions? decode_call_hierarchy_registration_options(
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyIncomingCallsParams.to_object(&self, Allocator a)
 {
@@ -2175,6 +2182,7 @@ fn Object* CallHierarchyIncomingCallsParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyIncomingCallsParams? decode_call_hierarchy_incoming_calls_params(Allocator a, Object* _o)
 {
@@ -2219,6 +2227,7 @@ fn CallHierarchyIncomingCallsParams? decode_call_hierarchy_incoming_calls_params
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyIncomingCall.to_object(&self, Allocator a)
 {
@@ -2242,6 +2251,7 @@ fn Object* CallHierarchyIncomingCall.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyIncomingCall? decode_call_hierarchy_incoming_call(Allocator a, Object* _o)
 {
@@ -2273,6 +2283,7 @@ fn CallHierarchyIncomingCall? decode_call_hierarchy_incoming_call(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyOutgoingCallsParams.to_object(&self, Allocator a)
 {
@@ -2313,6 +2324,7 @@ fn Object* CallHierarchyOutgoingCallsParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyOutgoingCallsParams? decode_call_hierarchy_outgoing_calls_params(Allocator a, Object* _o)
 {
@@ -2357,6 +2369,7 @@ fn CallHierarchyOutgoingCallsParams? decode_call_hierarchy_outgoing_calls_params
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyOutgoingCall.to_object(&self, Allocator a)
 {
@@ -2380,6 +2393,7 @@ fn Object* CallHierarchyOutgoingCall.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyOutgoingCall? decode_call_hierarchy_outgoing_call(Allocator a, Object* _o)
 {
@@ -2411,6 +2425,7 @@ fn CallHierarchyOutgoingCall? decode_call_hierarchy_outgoing_call(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensParams.to_object(&self, Allocator a)
 {
@@ -2451,6 +2466,7 @@ fn Object* SemanticTokensParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensParams? decode_semantic_tokens_params(Allocator a, Object* _o)
 {
@@ -2496,6 +2512,7 @@ fn SemanticTokensParams? decode_semantic_tokens_params(Allocator a, Object* _o)
  @param a : "allocator that owns the returned DOM"
  @require all_uintegers(self.data) : "LSP uinteger is 0 .. 2^31-1"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokens.to_object(&self, Allocator a)
 {
@@ -2529,6 +2546,7 @@ fn Object* SemanticTokens.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokens? decode_semantic_tokens(Allocator a, Object* _o)
 {
@@ -2571,6 +2589,7 @@ fn SemanticTokens? decode_semantic_tokens(Allocator a, Object* _o)
  @param a : "allocator that owns the returned DOM"
  @require all_uintegers(self.data) : "LSP uinteger is 0 .. 2^31-1"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensPartialResult.to_object(&self, Allocator a)
 {
@@ -2592,6 +2611,7 @@ fn Object* SemanticTokensPartialResult.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensPartialResult? decode_semantic_tokens_partial_result(Allocator a, Object* _o)
 {
@@ -2620,6 +2640,7 @@ fn SemanticTokensPartialResult? decode_semantic_tokens_partial_result(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -2686,6 +2707,7 @@ fn Object* SemanticTokensRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensRegistrationOptions? decode_semantic_tokens_registration_options(Allocator a, Object* _o)
 {
@@ -2760,6 +2782,7 @@ fn SemanticTokensRegistrationOptions? decode_semantic_tokens_registration_option
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensDeltaParams.to_object(&self, Allocator a)
 {
@@ -2802,6 +2825,7 @@ fn Object* SemanticTokensDeltaParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensDeltaParams? decode_semantic_tokens_delta_params(Allocator a, Object* _o)
 {
@@ -2851,6 +2875,7 @@ fn SemanticTokensDeltaParams? decode_semantic_tokens_delta_params(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensDelta.to_object(&self, Allocator a)
 {
@@ -2884,6 +2909,7 @@ fn Object* SemanticTokensDelta.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensDelta? decode_semantic_tokens_delta(Allocator a, Object* _o)
 {
@@ -2923,6 +2949,7 @@ fn SemanticTokensDelta? decode_semantic_tokens_delta(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensDeltaPartialResult.to_object(&self, Allocator a)
 {
@@ -2944,6 +2971,7 @@ fn Object* SemanticTokensDeltaPartialResult.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensDeltaPartialResult? decode_semantic_tokens_delta_partial_result(Allocator a, Object* _o)
 {
@@ -2970,6 +2998,7 @@ fn SemanticTokensDeltaPartialResult? decode_semantic_tokens_delta_partial_result
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensRangeParams.to_object(&self, Allocator a)
 {
@@ -3012,6 +3041,7 @@ fn Object* SemanticTokensRangeParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensRangeParams? decode_semantic_tokens_range_params(Allocator a, Object* _o)
 {
@@ -3061,6 +3091,7 @@ fn SemanticTokensRangeParams? decode_semantic_tokens_range_params(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* ShowDocumentParams.to_object(&self, Allocator a)
 {
@@ -3113,6 +3144,7 @@ fn Object* ShowDocumentParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn ShowDocumentParams? decode_show_document_params(Allocator a, Object* _o)
 {
@@ -3170,6 +3202,7 @@ fn ShowDocumentParams? decode_show_document_params(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* ShowDocumentResult.to_object(&self, Allocator a)
 {
@@ -3186,6 +3219,7 @@ fn Object* ShowDocumentResult.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn ShowDocumentResult? decode_show_document_result(Allocator a, Object* _o)
 {
@@ -3270,6 +3304,7 @@ fn LinkedEditingRangeParams? decode_linked_editing_range_params(Allocator a, Obj
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* LinkedEditingRanges.to_object(&self, Allocator a)
 {
@@ -3303,6 +3338,7 @@ fn Object* LinkedEditingRanges.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn LinkedEditingRanges? decode_linked_editing_ranges(Allocator a, Object* _o)
 {
@@ -3425,6 +3461,7 @@ fn LinkedEditingRangeRegistrationOptions? decode_linked_editing_range_registrati
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CreateFilesParams.to_object(&self, Allocator a)
 {
@@ -3446,6 +3483,7 @@ fn Object* CreateFilesParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CreateFilesParams? decode_create_files_params(Allocator a, Object* _o)
 {
@@ -3628,6 +3666,7 @@ fn WorkspaceEdit? decode_workspace_edit(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileOperationRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -3649,6 +3688,7 @@ fn Object* FileOperationRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileOperationRegistrationOptions? decode_file_operation_registration_options(Allocator a, Object* _o)
 {
@@ -3675,6 +3715,7 @@ fn FileOperationRegistrationOptions? decode_file_operation_registration_options(
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* RenameFilesParams.to_object(&self, Allocator a)
 {
@@ -3696,6 +3737,7 @@ fn Object* RenameFilesParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn RenameFilesParams? decode_rename_files_params(Allocator a, Object* _o)
 {
@@ -3722,6 +3764,7 @@ fn RenameFilesParams? decode_rename_files_params(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* DeleteFilesParams.to_object(&self, Allocator a)
 {
@@ -3743,6 +3786,7 @@ fn Object* DeleteFilesParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn DeleteFilesParams? decode_delete_files_params(Allocator a, Object* _o)
 {
@@ -3860,6 +3904,7 @@ fn MonikerParams? decode_moniker_params(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* Moniker.to_object(&self, Allocator a)
 {
@@ -3892,6 +3937,7 @@ fn Object* Moniker.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn Moniker? decode_moniker(Allocator a, Object* _o)
 {
@@ -3991,6 +4037,7 @@ fn MonikerRegistrationOptions? decode_moniker_registration_options(Allocator a, 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* TypeHierarchyPrepareParams.to_object(&self, Allocator a)
 {
@@ -4021,6 +4068,7 @@ fn Object* TypeHierarchyPrepareParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn TypeHierarchyPrepareParams? decode_type_hierarchy_prepare_params(Allocator a, Object* _o)
 {
@@ -4057,6 +4105,7 @@ fn TypeHierarchyPrepareParams? decode_type_hierarchy_prepare_params(Allocator a,
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* TypeHierarchyItem.to_object(&self, Allocator a)
 {
@@ -4123,6 +4172,7 @@ fn Object* TypeHierarchyItem.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn TypeHierarchyItem? decode_type_hierarchy_item(Allocator a, Object* _o)
 {
@@ -4210,6 +4260,7 @@ fn TypeHierarchyItem? decode_type_hierarchy_item(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* TypeHierarchyRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -4250,6 +4301,7 @@ fn Object* TypeHierarchyRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn TypeHierarchyRegistrationOptions? decode_type_hierarchy_registration_options(Allocator a, Object* _o)
 {
@@ -4293,6 +4345,7 @@ fn TypeHierarchyRegistrationOptions? decode_type_hierarchy_registration_options(
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* TypeHierarchySupertypesParams.to_object(&self, Allocator a)
 {
@@ -4333,6 +4386,7 @@ fn Object* TypeHierarchySupertypesParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn TypeHierarchySupertypesParams? decode_type_hierarchy_supertypes_params(Allocator a, Object* _o)
 {
@@ -4377,6 +4431,7 @@ fn TypeHierarchySupertypesParams? decode_type_hierarchy_supertypes_params(Alloca
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* TypeHierarchySubtypesParams.to_object(&self, Allocator a)
 {
@@ -4417,6 +4472,7 @@ fn Object* TypeHierarchySubtypesParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn TypeHierarchySubtypesParams? decode_type_hierarchy_subtypes_params(Allocator a, Object* _o)
 {
@@ -4461,6 +4517,7 @@ fn TypeHierarchySubtypesParams? decode_type_hierarchy_subtypes_params(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueParams.to_object(&self, Allocator a)
 {
@@ -4505,6 +4562,7 @@ fn Object* InlineValueParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueParams? decode_inline_value_params(Allocator a, Object* _o)
 {
@@ -4559,6 +4617,7 @@ fn InlineValueParams? decode_inline_value_params(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -4599,6 +4658,7 @@ fn Object* InlineValueRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueRegistrationOptions? decode_inline_value_registration_options(Allocator a, Object* _o)
 {
@@ -4642,6 +4702,7 @@ fn InlineValueRegistrationOptions? decode_inline_value_registration_options(Allo
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlayHintParams.to_object(&self, Allocator a)
 {
@@ -4684,6 +4745,7 @@ fn Object* InlayHintParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlayHintParams? decode_inlay_hint_params(Allocator a, Object* _o)
 {
@@ -4733,6 +4795,7 @@ fn InlayHintParams? decode_inlay_hint_params(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlayHint.to_object(&self, Allocator a)
 {
@@ -4829,6 +4892,7 @@ fn Object* InlayHint.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlayHint? decode_inlay_hint(Allocator a, Object* _o)
 {
@@ -4939,6 +5003,7 @@ fn InlayHint? decode_inlay_hint(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlayHintRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -4991,6 +5056,7 @@ fn Object* InlayHintRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlayHintRegistrationOptions? decode_inlay_hint_registration_options(Allocator a, Object* _o)
 {
@@ -5047,6 +5113,7 @@ fn InlayHintRegistrationOptions? decode_inlay_hint_registration_options(Allocato
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DocumentDiagnosticParams.to_object(&self, Allocator a)
 {
@@ -5111,6 +5178,7 @@ fn Object* DocumentDiagnosticParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DocumentDiagnosticParams? decode_document_diagnostic_params(Allocator a, Object* _o)
 {
@@ -5181,6 +5249,7 @@ fn DocumentDiagnosticParams? decode_document_diagnostic_params(Allocator a, Obje
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DiagnosticServerCancellationData.to_object(&self, Allocator a)
 {
@@ -5197,6 +5266,7 @@ fn Object* DiagnosticServerCancellationData.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DiagnosticServerCancellationData? decode_diagnostic_server_cancellation_data(Allocator a, Object* _o)
 {
@@ -5215,6 +5285,7 @@ fn DiagnosticServerCancellationData? decode_diagnostic_server_cancellation_data(
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DiagnosticRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -5271,6 +5342,7 @@ fn Object* DiagnosticRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DiagnosticRegistrationOptions? decode_diagnostic_registration_options(Allocator a, Object* _o)
 {
@@ -5337,6 +5409,7 @@ fn DiagnosticRegistrationOptions? decode_diagnostic_registration_options(Allocat
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* WorkspaceDiagnosticParams.to_object(&self, Allocator a)
 {
@@ -5394,6 +5467,7 @@ fn Object* WorkspaceDiagnosticParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn WorkspaceDiagnosticParams? decode_workspace_diagnostic_params(Allocator a, Object* _o)
 {
@@ -5459,6 +5533,7 @@ fn WorkspaceDiagnosticParams? decode_workspace_diagnostic_params(Allocator a, Ob
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* WorkspaceDiagnosticReport.to_object(&self, Allocator a)
 {
@@ -5480,6 +5555,7 @@ fn Object* WorkspaceDiagnosticReport.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn WorkspaceDiagnosticReport? decode_workspace_diagnostic_report(Allocator a, Object* _o)
 {
@@ -5506,6 +5582,7 @@ fn WorkspaceDiagnosticReport? decode_workspace_diagnostic_report(Allocator a, Ob
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* WorkspaceDiagnosticReportPartialResult.to_object(&self, Allocator a)
 {
@@ -5527,6 +5604,7 @@ fn Object* WorkspaceDiagnosticReportPartialResult.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn WorkspaceDiagnosticReportPartialResult? decode_workspace_diagnostic_report_partial_result(Allocator a, Object* _o)
 {
@@ -5553,6 +5631,7 @@ fn WorkspaceDiagnosticReportPartialResult? decode_workspace_diagnostic_report_pa
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DidOpenNotebookDocumentParams.to_object(&self, Allocator a)
 {
@@ -5576,6 +5655,7 @@ fn Object* DidOpenNotebookDocumentParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DidOpenNotebookDocumentParams? decode_did_open_notebook_document_params(Allocator a, Object* _o)
 {
@@ -5607,6 +5687,7 @@ fn DidOpenNotebookDocumentParams? decode_did_open_notebook_document_params(Alloc
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookDocumentSyncRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -5652,6 +5733,7 @@ fn Object* NotebookDocumentSyncRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookDocumentSyncRegistrationOptions? decode_notebook_document_sync_registration_options(Allocator a, Object* _o)
 {
@@ -5704,6 +5786,7 @@ fn NotebookDocumentSyncRegistrationOptions? decode_notebook_document_sync_regist
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DidChangeNotebookDocumentParams.to_object(&self, Allocator a)
 {
@@ -5722,6 +5805,7 @@ fn Object* DidChangeNotebookDocumentParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DidChangeNotebookDocumentParams? decode_did_change_notebook_document_params(Allocator a, Object* _o)
 {
@@ -5745,6 +5829,7 @@ fn DidChangeNotebookDocumentParams? decode_did_change_notebook_document_params(A
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DidSaveNotebookDocumentParams.to_object(&self, Allocator a)
 {
@@ -5761,6 +5846,7 @@ fn Object* DidSaveNotebookDocumentParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DidSaveNotebookDocumentParams? decode_did_save_notebook_document_params(Allocator a, Object* _o)
 {
@@ -5779,6 +5865,7 @@ fn DidSaveNotebookDocumentParams? decode_did_save_notebook_document_params(Alloc
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DidCloseNotebookDocumentParams.to_object(&self, Allocator a)
 {
@@ -5802,6 +5889,7 @@ fn Object* DidCloseNotebookDocumentParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DidCloseNotebookDocumentParams? decode_did_close_notebook_document_params(Allocator a, Object* _o)
 {
@@ -5833,6 +5921,7 @@ fn DidCloseNotebookDocumentParams? decode_did_close_notebook_document_params(All
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* InlineCompletionParams.to_object(&self, Allocator a)
 {
@@ -5877,6 +5966,7 @@ fn Object* InlineCompletionParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn InlineCompletionParams? decode_inline_completion_params(Allocator a, Object* _o)
 {
@@ -5931,6 +6021,7 @@ fn InlineCompletionParams? decode_inline_completion_params(Allocator a, Object* 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* InlineCompletionList.to_object(&self, Allocator a)
 {
@@ -5952,6 +6043,7 @@ fn Object* InlineCompletionList.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn InlineCompletionList? decode_inline_completion_list(Allocator a, Object* _o)
 {
@@ -5978,6 +6070,7 @@ fn InlineCompletionList? decode_inline_completion_list(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* InlineCompletionItem.to_object(&self, Allocator a)
 {
@@ -6030,6 +6123,7 @@ fn Object* InlineCompletionItem.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn InlineCompletionItem? decode_inline_completion_item(Allocator a, Object* _o)
 {
@@ -6087,6 +6181,7 @@ fn InlineCompletionItem? decode_inline_completion_item(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* InlineCompletionRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -6127,6 +6222,7 @@ fn Object* InlineCompletionRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn InlineCompletionRegistrationOptions? decode_inline_completion_registration_options(Allocator a, Object* _o)
 {
@@ -6170,6 +6266,7 @@ fn InlineCompletionRegistrationOptions? decode_inline_completion_registration_op
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentContentParams.to_object(&self, Allocator a)
 {
@@ -6186,6 +6283,7 @@ fn Object* TextDocumentContentParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentContentParams? decode_text_document_content_params(Allocator a, Object* _o)
 {
@@ -6204,6 +6302,7 @@ fn TextDocumentContentParams? decode_text_document_content_params(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentContentResult.to_object(&self, Allocator a)
 {
@@ -6220,6 +6319,7 @@ fn Object* TextDocumentContentResult.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentContentResult? decode_text_document_content_result(Allocator a, Object* _o)
 {
@@ -6238,6 +6338,7 @@ fn TextDocumentContentResult? decode_text_document_content_result(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentContentRegistrationOptions.to_object(&self, Allocator a)
 {
@@ -6271,6 +6372,7 @@ fn Object* TextDocumentContentRegistrationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentContentRegistrationOptions? decode_text_document_content_registration_options(Allocator a, Object* _o)
 {
@@ -6310,6 +6412,7 @@ fn TextDocumentContentRegistrationOptions? decode_text_document_content_registra
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentContentRefreshParams.to_object(&self, Allocator a)
 {
@@ -6326,6 +6429,7 @@ fn Object* TextDocumentContentRefreshParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentContentRefreshParams? decode_text_document_content_refresh_params(Allocator a, Object* _o)
 {
@@ -10786,6 +10890,7 @@ fn WorkspaceSymbolParams? decode_workspace_symbol_params(Allocator a, Object* _o
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* WorkspaceSymbol.to_object(&self, Allocator a)
 {
@@ -10848,6 +10953,7 @@ fn Object* WorkspaceSymbol.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn WorkspaceSymbol? decode_workspace_symbol(Allocator a, Object* _o)
 {
@@ -11811,6 +11917,7 @@ fn DocumentRangeFormattingRegistrationOptions? decode_document_range_formatting_
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* DocumentRangesFormattingParams.to_object(&self, Allocator a)
 {
@@ -11848,6 +11955,7 @@ fn Object* DocumentRangesFormattingParams.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn DocumentRangesFormattingParams? decode_document_ranges_formatting_params(Allocator a, Object* _o)
 {
@@ -12507,6 +12615,7 @@ fn ApplyWorkspaceEditParams? decode_apply_workspace_edit_params(Allocator a, Obj
  @param a : "allocator that owns the returned DOM"
  @require !self.failed_change.present || self.failed_change.value <= 2147483647 : "LSP uinteger is 0 .. 2^31-1"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17"
 *>
 fn Object* ApplyWorkspaceEditResult.to_object(&self, Allocator a)
 {
@@ -12547,6 +12656,7 @@ fn Object* ApplyWorkspaceEditResult.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17"
 *>
 fn ApplyWorkspaceEditResult? decode_apply_workspace_edit_result(Allocator a, Object* _o)
 {
@@ -13865,6 +13975,7 @@ fn DeclarationOptions? decode_declaration_options(Allocator a, Object* _o)
  @require self.line <= 2147483647 : "LSP uinteger is 0 .. 2^31-1"
  @require self.character <= 2147483647 : "LSP uinteger is 0 .. 2^31-1"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* Position.to_object(&self, Allocator a)
 {
@@ -13883,6 +13994,7 @@ fn Object* Position.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn Position? decode_position(Allocator a, Object* _o)
 {
@@ -13962,6 +14074,7 @@ fn SelectionRangeOptions? decode_selection_range_options(Allocator a, Object* _o
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyOptions.to_object(&self, Allocator a)
 {
@@ -13988,6 +14101,7 @@ fn Object* CallHierarchyOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyOptions? decode_call_hierarchy_options(Allocator a, Object* _o)
 {
@@ -14014,6 +14128,7 @@ fn CallHierarchyOptions? decode_call_hierarchy_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensOptions.to_object(&self, Allocator a)
 {
@@ -14066,6 +14181,7 @@ fn Object* SemanticTokensOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensOptions? decode_semantic_tokens_options(Allocator a, Object* _o)
 {
@@ -14126,6 +14242,7 @@ fn SemanticTokensOptions? decode_semantic_tokens_options(Allocator a, Object* _o
  @require self.delete_count <= 2147483647 : "LSP uinteger is 0 .. 2^31-1"
  @require !self.data.present || all_uintegers(self.data.value) : "LSP uinteger is 0 .. 2^31-1"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensEdit.to_object(&self, Allocator a)
 {
@@ -14161,6 +14278,7 @@ fn Object* SemanticTokensEdit.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensEdit? decode_semantic_tokens_edit(Allocator a, Object* _o)
 {
@@ -14263,6 +14381,7 @@ fn LinkedEditingRangeOptions? decode_linked_editing_range_options(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileCreate.to_object(&self, Allocator a)
 {
@@ -14279,6 +14398,7 @@ fn Object* FileCreate.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileCreate? decode_file_create(Allocator a, Object* _o)
 {
@@ -14631,6 +14751,7 @@ fn DeleteFile? decode_delete_file(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* ChangeAnnotation.to_object(&self, Allocator a)
 {
@@ -14671,6 +14792,7 @@ fn Object* ChangeAnnotation.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn ChangeAnnotation? decode_change_annotation(Allocator a, Object* _o)
 {
@@ -14715,6 +14837,7 @@ fn ChangeAnnotation? decode_change_annotation(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileOperationFilter.to_object(&self, Allocator a)
 {
@@ -14743,6 +14866,7 @@ fn Object* FileOperationFilter.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileOperationFilter? decode_file_operation_filter(Allocator a, Object* _o)
 {
@@ -14774,6 +14898,7 @@ fn FileOperationFilter? decode_file_operation_filter(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileRename.to_object(&self, Allocator a)
 {
@@ -14792,6 +14917,7 @@ fn Object* FileRename.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileRename? decode_file_rename(Allocator a, Object* _o)
 {
@@ -14815,6 +14941,7 @@ fn FileRename? decode_file_rename(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileDelete.to_object(&self, Allocator a)
 {
@@ -14831,6 +14958,7 @@ fn Object* FileDelete.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileDelete? decode_file_delete(Allocator a, Object* _o)
 {
@@ -14901,6 +15029,7 @@ fn MonikerOptions? decode_moniker_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* TypeHierarchyOptions.to_object(&self, Allocator a)
 {
@@ -14927,6 +15056,7 @@ fn Object* TypeHierarchyOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn TypeHierarchyOptions? decode_type_hierarchy_options(Allocator a, Object* _o)
 {
@@ -14954,6 +15084,7 @@ fn TypeHierarchyOptions? decode_type_hierarchy_options(Allocator a, Object* _o)
  @param a : "allocator that owns the returned DOM"
  @require (self.frame_id >= -2147483648 && self.frame_id <= 2147483647) : "LSP integer is a signed 32-bit value"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueContext.to_object(&self, Allocator a)
 {
@@ -14972,6 +15103,7 @@ fn Object* InlineValueContext.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueContext? decode_inline_value_context(Allocator a, Object* _o)
 {
@@ -14997,6 +15129,7 @@ fn InlineValueContext? decode_inline_value_context(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueText.to_object(&self, Allocator a)
 {
@@ -15015,6 +15148,7 @@ fn Object* InlineValueText.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueText? decode_inline_value_text(Allocator a, Object* _o)
 {
@@ -15038,6 +15172,7 @@ fn InlineValueText? decode_inline_value_text(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueVariableLookup.to_object(&self, Allocator a)
 {
@@ -15068,6 +15203,7 @@ fn Object* InlineValueVariableLookup.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueVariableLookup? decode_inline_value_variable_lookup(Allocator a, Object* _o)
 {
@@ -15104,6 +15240,7 @@ fn InlineValueVariableLookup? decode_inline_value_variable_lookup(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueEvaluatableExpression.to_object(&self, Allocator a)
 {
@@ -15132,6 +15269,7 @@ fn Object* InlineValueEvaluatableExpression.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueEvaluatableExpression? decode_inline_value_evaluatable_expression(Allocator a, Object* _o)
 {
@@ -15163,6 +15301,7 @@ fn InlineValueEvaluatableExpression? decode_inline_value_evaluatable_expression(
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueOptions.to_object(&self, Allocator a)
 {
@@ -15189,6 +15328,7 @@ fn Object* InlineValueOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueOptions? decode_inline_value_options(Allocator a, Object* _o)
 {
@@ -15215,6 +15355,7 @@ fn InlineValueOptions? decode_inline_value_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlayHintLabelPart.to_object(&self, Allocator a)
 {
@@ -15267,6 +15408,7 @@ fn Object* InlayHintLabelPart.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlayHintLabelPart? decode_inlay_hint_label_part(Allocator a, Object* _o)
 {
@@ -15365,6 +15507,7 @@ fn MarkupContent? decode_markup_content(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlayHintOptions.to_object(&self, Allocator a)
 {
@@ -15403,6 +15546,7 @@ fn Object* InlayHintOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlayHintOptions? decode_inlay_hint_options(Allocator a, Object* _o)
 {
@@ -15442,6 +15586,7 @@ fn InlayHintOptions? decode_inlay_hint_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* RelatedFullDocumentDiagnosticReport.to_object(&self, Allocator a)
 {
@@ -15494,6 +15639,7 @@ fn Object* RelatedFullDocumentDiagnosticReport.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn RelatedFullDocumentDiagnosticReport? decode_related_full_document_diagnostic_report(Allocator a, Object* _o)
 {
@@ -15560,6 +15706,7 @@ fn RelatedFullDocumentDiagnosticReport? decode_related_full_document_diagnostic_
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* RelatedUnchangedDocumentDiagnosticReport.to_object(&self, Allocator a)
 {
@@ -15595,6 +15742,7 @@ fn Object* RelatedUnchangedDocumentDiagnosticReport.to_object(&self, Allocator a
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn RelatedUnchangedDocumentDiagnosticReport? decode_related_unchanged_document_diagnostic_report(Allocator a, Object* _o)
 {
@@ -15640,6 +15788,7 @@ fn RelatedUnchangedDocumentDiagnosticReport? decode_related_unchanged_document_d
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DocumentDiagnosticReportPartialResult.to_object(&self, Allocator a)
 {
@@ -15661,6 +15810,7 @@ fn Object* DocumentDiagnosticReportPartialResult.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DocumentDiagnosticReportPartialResult? decode_document_diagnostic_report_partial_result(Allocator a, Object* _o)
 {
@@ -15688,6 +15838,7 @@ fn DocumentDiagnosticReportPartialResult? decode_document_diagnostic_report_part
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DiagnosticOptions.to_object(&self, Allocator a)
 {
@@ -15730,6 +15881,7 @@ fn Object* DiagnosticOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DiagnosticOptions? decode_diagnostic_options(Allocator a, Object* _o)
 {
@@ -15779,6 +15931,7 @@ fn DiagnosticOptions? decode_diagnostic_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* PreviousResultId.to_object(&self, Allocator a)
 {
@@ -15797,6 +15950,7 @@ fn Object* PreviousResultId.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn PreviousResultId? decode_previous_result_id(Allocator a, Object* _o)
 {
@@ -15821,6 +15975,7 @@ fn PreviousResultId? decode_previous_result_id(Allocator a, Object* _o)
  @param a : "allocator that owns the returned DOM"
  @require (self.version >= -2147483648 && self.version <= 2147483647) : "LSP integer is a signed 32-bit value"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookDocument.to_object(&self, Allocator a)
 {
@@ -15861,6 +16016,7 @@ fn Object* NotebookDocument.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookDocument? decode_notebook_document(Allocator a, Object* _o)
 {
@@ -15975,6 +16131,7 @@ fn TextDocumentItem? decode_text_document_item(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookDocumentSyncOptions.to_object(&self, Allocator a)
 {
@@ -16008,6 +16165,7 @@ fn Object* NotebookDocumentSyncOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookDocumentSyncOptions? decode_notebook_document_sync_options(Allocator a, Object* _o)
 {
@@ -16048,6 +16206,7 @@ fn NotebookDocumentSyncOptions? decode_notebook_document_sync_options(Allocator 
  @param a : "allocator that owns the returned DOM"
  @require (self.version >= -2147483648 && self.version <= 2147483647) : "LSP integer is a signed 32-bit value"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* VersionedNotebookDocumentIdentifier.to_object(&self, Allocator a)
 {
@@ -16066,6 +16225,7 @@ fn Object* VersionedNotebookDocumentIdentifier.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn VersionedNotebookDocumentIdentifier? decode_versioned_notebook_document_identifier(Allocator a, Object* _o)
 {
@@ -16091,6 +16251,7 @@ fn VersionedNotebookDocumentIdentifier? decode_versioned_notebook_document_ident
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookDocumentChangeEvent.to_object(&self, Allocator a)
 {
@@ -16130,6 +16291,7 @@ fn Object* NotebookDocumentChangeEvent.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookDocumentChangeEvent? decode_notebook_document_change_event(Allocator a, Object* _o)
 {
@@ -16169,6 +16331,7 @@ fn NotebookDocumentChangeEvent? decode_notebook_document_change_event(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookDocumentIdentifier.to_object(&self, Allocator a)
 {
@@ -16185,6 +16348,7 @@ fn Object* NotebookDocumentIdentifier.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookDocumentIdentifier? decode_notebook_document_identifier(Allocator a, Object* _o)
 {
@@ -16203,6 +16367,7 @@ fn NotebookDocumentIdentifier? decode_notebook_document_identifier(Allocator a, 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* InlineCompletionContext.to_object(&self, Allocator a)
 {
@@ -16231,6 +16396,7 @@ fn Object* InlineCompletionContext.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn InlineCompletionContext? decode_inline_completion_context(Allocator a, Object* _o)
 {
@@ -16263,6 +16429,7 @@ fn InlineCompletionContext? decode_inline_completion_context(Allocator a, Object
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* StringValue.to_object(&self, Allocator a)
 {
@@ -16281,6 +16448,7 @@ fn Object* StringValue.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn StringValue? decode_string_value(Allocator a, Object* _o)
 {
@@ -16304,6 +16472,7 @@ fn StringValue? decode_string_value(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* InlineCompletionOptions.to_object(&self, Allocator a)
 {
@@ -16330,6 +16499,7 @@ fn Object* InlineCompletionOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn InlineCompletionOptions? decode_inline_completion_options(Allocator a, Object* _o)
 {
@@ -16356,6 +16526,7 @@ fn InlineCompletionOptions? decode_inline_completion_options(Allocator a, Object
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentContentOptions.to_object(&self, Allocator a)
 {
@@ -16377,6 +16548,7 @@ fn Object* TextDocumentContentOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentContentOptions? decode_text_document_content_options(Allocator a, Object* _o)
 {
@@ -17688,6 +17860,7 @@ fn ServerCapabilities? decode_server_capabilities(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ServerInfo.to_object(&self, Allocator a)
 {
@@ -17716,6 +17889,7 @@ fn Object* ServerInfo.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ServerInfo? decode_server_info(Allocator a, Object* _o)
 {
@@ -18250,6 +18424,7 @@ fn CompletionContext? decode_completion_context(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* CompletionItemLabelDetails.to_object(&self, Allocator a)
 {
@@ -18288,6 +18463,7 @@ fn Object* CompletionItemLabelDetails.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn CompletionItemLabelDetails? decode_completion_item_label_details(Allocator a, Object* _o)
 {
@@ -18327,6 +18503,7 @@ fn CompletionItemLabelDetails? decode_completion_item_label_details(Allocator a,
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* InsertReplaceEdit.to_object(&self, Allocator a)
 {
@@ -18347,6 +18524,7 @@ fn Object* InsertReplaceEdit.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn InsertReplaceEdit? decode_insert_replace_edit(Allocator a, Object* _o)
 {
@@ -18375,6 +18553,7 @@ fn InsertReplaceEdit? decode_insert_replace_edit(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* CompletionItemDefaults.to_object(&self, Allocator a)
 {
@@ -18455,6 +18634,7 @@ fn Object* CompletionItemDefaults.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn CompletionItemDefaults? decode_completion_item_defaults(Allocator a, Object* _o)
 {
@@ -18543,6 +18723,7 @@ fn CompletionItemDefaults? decode_completion_item_defaults(Allocator a, Object* 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* CompletionItemApplyKinds.to_object(&self, Allocator a)
 {
@@ -18581,6 +18762,7 @@ fn Object* CompletionItemApplyKinds.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn CompletionItemApplyKinds? decode_completion_item_apply_kinds(Allocator a, Object* _o)
 {
@@ -18852,6 +19034,7 @@ fn HoverOptions? decode_hover_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.15.0"
 *>
 fn Object* SignatureHelpContext.to_object(&self, Allocator a)
 {
@@ -18894,6 +19077,7 @@ fn Object* SignatureHelpContext.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.15.0"
 *>
 fn SignatureHelpContext? decode_signature_help_context(Allocator a, Object* _o)
 {
@@ -19678,6 +19862,7 @@ fn CodeActionContext? decode_code_action_context(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* CodeActionDisabled.to_object(&self, Allocator a)
 {
@@ -19694,6 +19879,7 @@ fn Object* CodeActionDisabled.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn CodeActionDisabled? decode_code_action_disabled(Allocator a, Object* _o)
 {
@@ -19865,6 +20051,7 @@ fn CodeActionOptions? decode_code_action_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* LocationUriOnly.to_object(&self, Allocator a)
 {
@@ -19881,6 +20068,7 @@ fn Object* LocationUriOnly.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn LocationUriOnly? decode_location_uri_only(Allocator a, Object* _o)
 {
@@ -20527,6 +20715,7 @@ fn RenameOptions? decode_rename_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* PrepareRenamePlaceholder.to_object(&self, Allocator a)
 {
@@ -20545,6 +20734,7 @@ fn Object* PrepareRenamePlaceholder.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn PrepareRenamePlaceholder? decode_prepare_rename_placeholder(Allocator a, Object* _o)
 {
@@ -20568,6 +20758,7 @@ fn PrepareRenamePlaceholder? decode_prepare_rename_placeholder(Allocator a, Obje
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* PrepareRenameDefaultBehavior.to_object(&self, Allocator a)
 {
@@ -20584,6 +20775,7 @@ fn Object* PrepareRenameDefaultBehavior.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn PrepareRenameDefaultBehavior? decode_prepare_rename_default_behavior(Allocator a, Object* _o)
 {
@@ -20674,6 +20866,7 @@ fn ExecuteCommandOptions? decode_execute_command_options(Allocator a, Object* _o
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* WorkspaceEditMetadata.to_object(&self, Allocator a)
 {
@@ -20700,6 +20893,7 @@ fn Object* WorkspaceEditMetadata.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn WorkspaceEditMetadata? decode_workspace_edit_metadata(Allocator a, Object* _o)
 {
@@ -20778,6 +20972,7 @@ fn WorkDoneProgressOptions? decode_work_done_progress_options(Allocator a, Objec
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensLegend.to_object(&self, Allocator a)
 {
@@ -20806,6 +21001,7 @@ fn Object* SemanticTokensLegend.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensLegend? decode_semantic_tokens_legend(Allocator a, Object* _o)
 {
@@ -20845,6 +21041,7 @@ fn SemanticTokensLegend? decode_semantic_tokens_legend(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* SemanticTokensFullDelta.to_object(&self, Allocator a)
 {
@@ -20871,6 +21068,7 @@ fn Object* SemanticTokensFullDelta.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn SemanticTokensFullDelta? decode_semantic_tokens_full_delta(Allocator a, Object* _o)
 {
@@ -20937,6 +21135,7 @@ fn OptionalVersionedTextDocumentIdentifier? decode_optional_versioned_text_docum
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* AnnotatedTextEdit.to_object(&self, Allocator a)
 {
@@ -20957,6 +21156,7 @@ fn Object* AnnotatedTextEdit.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn AnnotatedTextEdit? decode_annotated_text_edit(Allocator a, Object* _o)
 {
@@ -20985,6 +21185,7 @@ fn AnnotatedTextEdit? decode_annotated_text_edit(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* SnippetTextEdit.to_object(&self, Allocator a)
 {
@@ -21015,6 +21216,7 @@ fn Object* SnippetTextEdit.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn SnippetTextEdit? decode_snippet_text_edit(Allocator a, Object* _o)
 {
@@ -21341,6 +21543,7 @@ fn DeleteFileOptions? decode_delete_file_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileOperationPattern.to_object(&self, Allocator a)
 {
@@ -21381,6 +21584,7 @@ fn Object* FileOperationPattern.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileOperationPattern? decode_file_operation_pattern(Allocator a, Object* _o)
 {
@@ -21425,6 +21629,7 @@ fn FileOperationPattern? decode_file_operation_pattern(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* FullDocumentDiagnosticReport.to_object(&self, Allocator a)
 {
@@ -21460,6 +21665,7 @@ fn Object* FullDocumentDiagnosticReport.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn FullDocumentDiagnosticReport? decode_full_document_diagnostic_report(Allocator a, Object* _o)
 {
@@ -21504,6 +21710,7 @@ fn FullDocumentDiagnosticReport? decode_full_document_diagnostic_report(Allocato
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* UnchangedDocumentDiagnosticReport.to_object(&self, Allocator a)
 {
@@ -21522,6 +21729,7 @@ fn Object* UnchangedDocumentDiagnosticReport.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn UnchangedDocumentDiagnosticReport? decode_unchanged_document_diagnostic_report(Allocator a, Object* _o)
 {
@@ -21545,6 +21753,7 @@ fn UnchangedDocumentDiagnosticReport? decode_unchanged_document_diagnostic_repor
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* WorkspaceFullDocumentDiagnosticReport.to_object(&self, Allocator a)
 {
@@ -21584,6 +21793,7 @@ fn Object* WorkspaceFullDocumentDiagnosticReport.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn WorkspaceFullDocumentDiagnosticReport? decode_workspace_full_document_diagnostic_report(Allocator a, Object* _o)
 {
@@ -21637,6 +21847,7 @@ fn WorkspaceFullDocumentDiagnosticReport? decode_workspace_full_document_diagnos
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* WorkspaceUnchangedDocumentDiagnosticReport.to_object(&self, Allocator a)
 {
@@ -21659,6 +21870,7 @@ fn Object* WorkspaceUnchangedDocumentDiagnosticReport.to_object(&self, Allocator
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn WorkspaceUnchangedDocumentDiagnosticReport? decode_workspace_unchanged_document_diagnostic_report(Allocator a, Object* _o)
 {
@@ -21691,6 +21903,7 @@ fn WorkspaceUnchangedDocumentDiagnosticReport? decode_workspace_unchanged_docume
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookCell.to_object(&self, Allocator a)
 {
@@ -21734,6 +21947,7 @@ fn Object* NotebookCell.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookCell? decode_notebook_cell(Allocator a, Object* _o)
 {
@@ -21784,6 +21998,7 @@ fn NotebookCell? decode_notebook_cell(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookDocumentFilterWithNotebook.to_object(&self, Allocator a)
 {
@@ -21817,6 +22032,7 @@ fn Object* NotebookDocumentFilterWithNotebook.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookDocumentFilterWithNotebook? decode_notebook_document_filter_with_notebook(Allocator a, Object* _o)
 {
@@ -21856,6 +22072,7 @@ fn NotebookDocumentFilterWithNotebook? decode_notebook_document_filter_with_note
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookDocumentFilterWithCells.to_object(&self, Allocator a)
 {
@@ -21889,6 +22106,7 @@ fn Object* NotebookDocumentFilterWithCells.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookDocumentFilterWithCells? decode_notebook_document_filter_with_cells(Allocator a, Object* _o)
 {
@@ -21928,6 +22146,7 @@ fn NotebookDocumentFilterWithCells? decode_notebook_document_filter_with_cells(A
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookDocumentCellChanges.to_object(&self, Allocator a)
 {
@@ -21988,6 +22207,7 @@ fn Object* NotebookDocumentCellChanges.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookDocumentCellChanges? decode_notebook_document_cell_changes(Allocator a, Object* _o)
 {
@@ -22056,6 +22276,7 @@ fn NotebookDocumentCellChanges? decode_notebook_document_cell_changes(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* SelectedCompletionInfo.to_object(&self, Allocator a)
 {
@@ -22074,6 +22295,7 @@ fn Object* SelectedCompletionInfo.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn SelectedCompletionInfo? decode_selected_completion_info(Allocator a, Object* _o)
 {
@@ -22097,6 +22319,7 @@ fn SelectedCompletionInfo? decode_selected_completion_info(Allocator a, Object* 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientInfo.to_object(&self, Allocator a)
 {
@@ -22125,6 +22348,7 @@ fn Object* ClientInfo.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientInfo? decode_client_info(Allocator a, Object* _o)
 {
@@ -22487,6 +22711,7 @@ fn TextDocumentSyncOptions? decode_text_document_sync_options(Allocator a, Objec
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* WorkspaceOptions.to_object(&self, Allocator a)
 {
@@ -22537,6 +22762,7 @@ fn Object* WorkspaceOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn WorkspaceOptions? decode_workspace_options(Allocator a, Object* _o)
 {
@@ -22590,6 +22816,7 @@ fn WorkspaceOptions? decode_workspace_options(Allocator a, Object* _o)
  @param a : "allocator that owns the returned DOM"
  @require !self.range_length.present || self.range_length.value <= 2147483647 : "LSP uinteger is 0 .. 2^31-1"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentContentChangePartial.to_object(&self, Allocator a)
 {
@@ -22620,6 +22847,7 @@ fn Object* TextDocumentContentChangePartial.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentContentChangePartial? decode_text_document_content_change_partial(Allocator a, Object* _o)
 {
@@ -22658,6 +22886,7 @@ fn TextDocumentContentChangePartial? decode_text_document_content_change_partial
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentContentChangeWholeDocument.to_object(&self, Allocator a)
 {
@@ -22674,6 +22903,7 @@ fn Object* TextDocumentContentChangeWholeDocument.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentContentChangeWholeDocument? decode_text_document_content_change_whole_document(Allocator a, Object* _o)
 {
@@ -22692,6 +22922,7 @@ fn TextDocumentContentChangeWholeDocument? decode_text_document_content_change_w
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CodeDescription.to_object(&self, Allocator a)
 {
@@ -22708,6 +22939,7 @@ fn Object* CodeDescription.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CodeDescription? decode_code_description(Allocator a, Object* _o)
 {
@@ -22767,6 +22999,7 @@ fn DiagnosticRelatedInformation? decode_diagnostic_related_information(Allocator
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* EditRangeWithInsertReplace.to_object(&self, Allocator a)
 {
@@ -22785,6 +23018,7 @@ fn Object* EditRangeWithInsertReplace.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn EditRangeWithInsertReplace? decode_edit_range_with_insert_replace(Allocator a, Object* _o)
 {
@@ -22808,6 +23042,7 @@ fn EditRangeWithInsertReplace? decode_edit_range_with_insert_replace(Allocator a
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ServerCompletionItemOptions.to_object(&self, Allocator a)
 {
@@ -22834,6 +23069,7 @@ fn Object* ServerCompletionItemOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ServerCompletionItemOptions? decode_server_completion_item_options(Allocator a, Object* _o)
 {
@@ -22860,6 +23096,7 @@ fn ServerCompletionItemOptions? decode_server_completion_item_options(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* MarkedStringWithLanguage.to_object(&self, Allocator a)
 {
@@ -22878,6 +23115,7 @@ fn Object* MarkedStringWithLanguage.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn MarkedStringWithLanguage? decode_marked_string_with_language(Allocator a, Object* _o)
 {
@@ -22960,6 +23198,7 @@ fn ParameterInformation? decode_parameter_information(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* CodeActionKindDocumentation.to_object(&self, Allocator a)
 {
@@ -22978,6 +23217,7 @@ fn Object* CodeActionKindDocumentation.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn CodeActionKindDocumentation? decode_code_action_kind_documentation(Allocator a, Object* _o)
 {
@@ -23001,6 +23241,7 @@ fn CodeActionKindDocumentation? decode_code_action_kind_documentation(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileOperationPatternOptions.to_object(&self, Allocator a)
 {
@@ -23027,6 +23268,7 @@ fn Object* FileOperationPatternOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileOperationPatternOptions? decode_file_operation_pattern_options(Allocator a, Object* _o)
 {
@@ -23115,6 +23357,7 @@ fn ExecutionSummary? decode_execution_summary(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookCellLanguage.to_object(&self, Allocator a)
 {
@@ -23131,6 +23374,7 @@ fn Object* NotebookCellLanguage.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookCellLanguage? decode_notebook_cell_language(Allocator a, Object* _o)
 {
@@ -23149,6 +23393,7 @@ fn NotebookCellLanguage? decode_notebook_cell_language(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookDocumentCellChangeStructure.to_object(&self, Allocator a)
 {
@@ -23199,6 +23444,7 @@ fn Object* NotebookDocumentCellChangeStructure.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookDocumentCellChangeStructure? decode_notebook_document_cell_change_structure(Allocator a, Object* _o)
 {
@@ -23259,6 +23505,7 @@ fn NotebookDocumentCellChangeStructure? decode_notebook_document_cell_change_str
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookDocumentCellContentChanges.to_object(&self, Allocator a)
 {
@@ -23282,6 +23529,7 @@ fn Object* NotebookDocumentCellContentChanges.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookDocumentCellContentChanges? decode_notebook_document_cell_content_changes(Allocator a, Object* _o)
 {
@@ -24567,6 +24815,7 @@ fn TextDocumentClientCapabilities? decode_text_document_client_capabilities(Allo
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookDocumentClientCapabilities.to_object(&self, Allocator a)
 {
@@ -24583,6 +24832,7 @@ fn Object* NotebookDocumentClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookDocumentClientCapabilities? decode_notebook_document_client_capabilities(Allocator a, Object* _o)
 {
@@ -24703,6 +24953,7 @@ fn WindowClientCapabilities? decode_window_client_capabilities(Allocator a, Obje
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* GeneralClientCapabilities.to_object(&self, Allocator a)
 {
@@ -24770,6 +25021,7 @@ fn Object* GeneralClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn GeneralClientCapabilities? decode_general_client_capabilities(Allocator a, Object* _o)
 {
@@ -24920,6 +25172,7 @@ fn WorkspaceFoldersServerCapabilities? decode_workspace_folders_server_capabilit
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileOperationOptions.to_object(&self, Allocator a)
 {
@@ -25006,6 +25259,7 @@ fn Object* FileOperationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileOperationOptions? decode_file_operation_options(Allocator a, Object* _o)
 {
@@ -25097,6 +25351,7 @@ fn FileOperationOptions? decode_file_operation_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookCellTextDocumentFilter.to_object(&self, Allocator a)
 {
@@ -25125,6 +25380,7 @@ fn Object* NotebookCellTextDocumentFilter.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookCellTextDocumentFilter? decode_notebook_cell_text_document_filter(Allocator a, Object* _o)
 {
@@ -25156,6 +25412,7 @@ fn NotebookCellTextDocumentFilter? decode_notebook_cell_text_document_filter(All
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* RelativePattern.to_object(&self, Allocator a)
 {
@@ -25174,6 +25431,7 @@ fn Object* RelativePattern.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn RelativePattern? decode_relative_pattern(Allocator a, Object* _o)
 {
@@ -25197,6 +25455,7 @@ fn RelativePattern? decode_relative_pattern(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookDocumentFilterNotebookType.to_object(&self, Allocator a)
 {
@@ -25237,6 +25496,7 @@ fn Object* NotebookDocumentFilterNotebookType.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookDocumentFilterNotebookType? decode_notebook_document_filter_notebook_type(Allocator a, Object* _o)
 {
@@ -25281,6 +25541,7 @@ fn NotebookDocumentFilterNotebookType? decode_notebook_document_filter_notebook_
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookDocumentFilterScheme.to_object(&self, Allocator a)
 {
@@ -25321,6 +25582,7 @@ fn Object* NotebookDocumentFilterScheme.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookDocumentFilterScheme? decode_notebook_document_filter_scheme(Allocator a, Object* _o)
 {
@@ -25365,6 +25627,7 @@ fn NotebookDocumentFilterScheme? decode_notebook_document_filter_scheme(Allocato
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* NotebookDocumentFilterPattern.to_object(&self, Allocator a)
 {
@@ -25405,6 +25668,7 @@ fn Object* NotebookDocumentFilterPattern.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn NotebookDocumentFilterPattern? decode_notebook_document_filter_pattern(Allocator a, Object* _o)
 {
@@ -25451,6 +25715,7 @@ fn NotebookDocumentFilterPattern? decode_notebook_document_filter_pattern(Alloca
  @require self.start <= 2147483647 : "LSP uinteger is 0 .. 2^31-1"
  @require self.delete_count <= 2147483647 : "LSP uinteger is 0 .. 2^31-1"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookCellArrayChange.to_object(&self, Allocator a)
 {
@@ -25486,6 +25751,7 @@ fn Object* NotebookCellArrayChange.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookCellArrayChange? decode_notebook_cell_array_change(Allocator a, Object* _o)
 {
@@ -26057,6 +26323,7 @@ fn ExecuteCommandClientCapabilities? decode_execute_command_client_capabilities(
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensWorkspaceClientCapabilities.to_object(&self, Allocator a)
 {
@@ -26083,6 +26350,7 @@ fn Object* SemanticTokensWorkspaceClientCapabilities.to_object(&self, Allocator 
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensWorkspaceClientCapabilities? decode_semantic_tokens_workspace_client_capabilities(Allocator a, Object* _o)
 {
@@ -26109,6 +26377,7 @@ fn SemanticTokensWorkspaceClientCapabilities? decode_semantic_tokens_workspace_c
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CodeLensWorkspaceClientCapabilities.to_object(&self, Allocator a)
 {
@@ -26135,6 +26404,7 @@ fn Object* CodeLensWorkspaceClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CodeLensWorkspaceClientCapabilities? decode_code_lens_workspace_client_capabilities(Allocator a, Object* _o)
 {
@@ -26161,6 +26431,7 @@ fn CodeLensWorkspaceClientCapabilities? decode_code_lens_workspace_client_capabi
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* FileOperationClientCapabilities.to_object(&self, Allocator a)
 {
@@ -26259,6 +26530,7 @@ fn Object* FileOperationClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn FileOperationClientCapabilities? decode_file_operation_client_capabilities(Allocator a, Object* _o)
 {
@@ -26363,6 +26635,7 @@ fn FileOperationClientCapabilities? decode_file_operation_client_capabilities(Al
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueWorkspaceClientCapabilities.to_object(&self, Allocator a)
 {
@@ -26389,6 +26662,7 @@ fn Object* InlineValueWorkspaceClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueWorkspaceClientCapabilities? decode_inline_value_workspace_client_capabilities(Allocator a, Object* _o)
 {
@@ -26415,6 +26689,7 @@ fn InlineValueWorkspaceClientCapabilities? decode_inline_value_workspace_client_
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlayHintWorkspaceClientCapabilities.to_object(&self, Allocator a)
 {
@@ -26441,6 +26716,7 @@ fn Object* InlayHintWorkspaceClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlayHintWorkspaceClientCapabilities? decode_inlay_hint_workspace_client_capabilities(Allocator a, Object* _o)
 {
@@ -26467,6 +26743,7 @@ fn InlayHintWorkspaceClientCapabilities? decode_inlay_hint_workspace_client_capa
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DiagnosticWorkspaceClientCapabilities.to_object(&self, Allocator a)
 {
@@ -26493,6 +26770,7 @@ fn Object* DiagnosticWorkspaceClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DiagnosticWorkspaceClientCapabilities? decode_diagnostic_workspace_client_capabilities(Allocator a, Object* _o)
 {
@@ -26519,6 +26797,7 @@ fn DiagnosticWorkspaceClientCapabilities? decode_diagnostic_workspace_client_cap
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* FoldingRangeWorkspaceClientCapabilities.to_object(&self, Allocator a)
 {
@@ -26545,6 +26824,7 @@ fn Object* FoldingRangeWorkspaceClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn FoldingRangeWorkspaceClientCapabilities? decode_folding_range_workspace_client_capabilities(Allocator a, Object* _o)
 {
@@ -26571,6 +26851,7 @@ fn FoldingRangeWorkspaceClientCapabilities? decode_folding_range_workspace_clien
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentContentClientCapabilities.to_object(&self, Allocator a)
 {
@@ -26597,6 +26878,7 @@ fn Object* TextDocumentContentClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentContentClientCapabilities? decode_text_document_content_client_capabilities(Allocator a, Object* _o)
 {
@@ -27172,6 +27454,7 @@ fn SignatureHelpClientCapabilities? decode_signature_help_client_capabilities(Al
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.14.0"
 *>
 fn Object* DeclarationClientCapabilities.to_object(&self, Allocator a)
 {
@@ -27210,6 +27493,7 @@ fn Object* DeclarationClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.14.0"
 *>
 fn DeclarationClientCapabilities? decode_declaration_client_capabilities(Allocator a, Object* _o)
 {
@@ -27403,6 +27687,7 @@ fn TypeDefinitionClientCapabilities? decode_type_definition_client_capabilities(
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.6.0"
 *>
 fn Object* ImplementationClientCapabilities.to_object(&self, Allocator a)
 {
@@ -27441,6 +27726,7 @@ fn Object* ImplementationClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.6.0"
 *>
 fn ImplementationClientCapabilities? decode_implementation_client_capabilities(Allocator a, Object* _o)
 {
@@ -28862,6 +29148,7 @@ fn PublishDiagnosticsClientCapabilities? decode_publish_diagnostics_client_capab
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* CallHierarchyClientCapabilities.to_object(&self, Allocator a)
 {
@@ -28888,6 +29175,7 @@ fn Object* CallHierarchyClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn CallHierarchyClientCapabilities? decode_call_hierarchy_client_capabilities(Allocator a, Object* _o)
 {
@@ -28914,6 +29202,7 @@ fn CallHierarchyClientCapabilities? decode_call_hierarchy_client_capabilities(Al
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* SemanticTokensClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29011,6 +29300,7 @@ fn Object* SemanticTokensClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn SemanticTokensClientCapabilities? decode_semantic_tokens_client_capabilities(Allocator a, Object* _o)
 {
@@ -29133,6 +29423,7 @@ fn SemanticTokensClientCapabilities? decode_semantic_tokens_client_capabilities(
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* LinkedEditingRangeClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29159,6 +29450,7 @@ fn Object* LinkedEditingRangeClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn LinkedEditingRangeClientCapabilities? decode_linked_editing_range_client_capabilities(Allocator a, Object* _o)
 {
@@ -29185,6 +29477,7 @@ fn LinkedEditingRangeClientCapabilities? decode_linked_editing_range_client_capa
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* MonikerClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29211,6 +29504,7 @@ fn Object* MonikerClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn MonikerClientCapabilities? decode_moniker_client_capabilities(Allocator a, Object* _o)
 {
@@ -29237,6 +29531,7 @@ fn MonikerClientCapabilities? decode_moniker_client_capabilities(Allocator a, Ob
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* TypeHierarchyClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29263,6 +29558,7 @@ fn Object* TypeHierarchyClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn TypeHierarchyClientCapabilities? decode_type_hierarchy_client_capabilities(Allocator a, Object* _o)
 {
@@ -29289,6 +29585,7 @@ fn TypeHierarchyClientCapabilities? decode_type_hierarchy_client_capabilities(Al
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlineValueClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29315,6 +29612,7 @@ fn Object* InlineValueClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlineValueClientCapabilities? decode_inline_value_client_capabilities(Allocator a, Object* _o)
 {
@@ -29341,6 +29639,7 @@ fn InlineValueClientCapabilities? decode_inline_value_client_capabilities(Alloca
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* InlayHintClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29379,6 +29678,7 @@ fn Object* InlayHintClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn InlayHintClientCapabilities? decode_inlay_hint_client_capabilities(Allocator a, Object* _o)
 {
@@ -29418,6 +29718,7 @@ fn InlayHintClientCapabilities? decode_inlay_hint_client_capabilities(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* DiagnosticClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29516,6 +29817,7 @@ fn Object* DiagnosticClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn DiagnosticClientCapabilities? decode_diagnostic_client_capabilities(Allocator a, Object* _o)
 {
@@ -29620,6 +29922,7 @@ fn DiagnosticClientCapabilities? decode_diagnostic_client_capabilities(Allocator
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* InlineCompletionClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29646,6 +29949,7 @@ fn Object* InlineCompletionClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn InlineCompletionClientCapabilities? decode_inline_completion_client_capabilities(Allocator a, Object* _o)
 {
@@ -29672,6 +29976,7 @@ fn InlineCompletionClientCapabilities? decode_inline_completion_client_capabilit
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* NotebookDocumentSyncClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29710,6 +30015,7 @@ fn Object* NotebookDocumentSyncClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn NotebookDocumentSyncClientCapabilities? decode_notebook_document_sync_client_capabilities(Allocator a, Object* _o)
 {
@@ -29801,6 +30107,7 @@ fn ShowMessageRequestClientCapabilities? decode_show_message_request_client_capa
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* ShowDocumentClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29817,6 +30124,7 @@ fn Object* ShowDocumentClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn ShowDocumentClientCapabilities? decode_show_document_client_capabilities(Allocator a, Object* _o)
 {
@@ -29835,6 +30143,7 @@ fn ShowDocumentClientCapabilities? decode_show_document_client_capabilities(Allo
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* StaleRequestSupportOptions.to_object(&self, Allocator a)
 {
@@ -29858,6 +30167,7 @@ fn Object* StaleRequestSupportOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn StaleRequestSupportOptions? decode_stale_request_support_options(Allocator a, Object* _o)
 {
@@ -29889,6 +30199,7 @@ fn StaleRequestSupportOptions? decode_stale_request_support_options(Allocator a,
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* RegularExpressionsClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29917,6 +30228,7 @@ fn Object* RegularExpressionsClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn RegularExpressionsClientCapabilities? decode_regular_expressions_client_capabilities(Allocator a, Object* _o)
 {
@@ -29948,6 +30260,7 @@ fn RegularExpressionsClientCapabilities? decode_regular_expressions_client_capab
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.16.0"
 *>
 fn Object* MarkdownClientCapabilities.to_object(&self, Allocator a)
 {
@@ -29993,6 +30306,7 @@ fn Object* MarkdownClientCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.16.0"
 *>
 fn MarkdownClientCapabilities? decode_markdown_client_capabilities(Allocator a, Object* _o)
 {
@@ -30045,6 +30359,7 @@ fn MarkdownClientCapabilities? decode_markdown_client_capabilities(Allocator a, 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentFilterLanguage.to_object(&self, Allocator a)
 {
@@ -30085,6 +30400,7 @@ fn Object* TextDocumentFilterLanguage.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentFilterLanguage? decode_text_document_filter_language(Allocator a, Object* _o)
 {
@@ -30129,6 +30445,7 @@ fn TextDocumentFilterLanguage? decode_text_document_filter_language(Allocator a,
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentFilterScheme.to_object(&self, Allocator a)
 {
@@ -30169,6 +30486,7 @@ fn Object* TextDocumentFilterScheme.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentFilterScheme? decode_text_document_filter_scheme(Allocator a, Object* _o)
 {
@@ -30213,6 +30531,7 @@ fn TextDocumentFilterScheme? decode_text_document_filter_scheme(Allocator a, Obj
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* TextDocumentFilterPattern.to_object(&self, Allocator a)
 {
@@ -30253,6 +30572,7 @@ fn Object* TextDocumentFilterPattern.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn TextDocumentFilterPattern? decode_text_document_filter_pattern(Allocator a, Object* _o)
 {
@@ -30297,6 +30617,7 @@ fn TextDocumentFilterPattern? decode_text_document_filter_pattern(Allocator a, O
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ChangeAnnotationsSupportOptions.to_object(&self, Allocator a)
 {
@@ -30323,6 +30644,7 @@ fn Object* ChangeAnnotationsSupportOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ChangeAnnotationsSupportOptions? decode_change_annotations_support_options(Allocator a, Object* _o)
 {
@@ -30349,6 +30671,7 @@ fn ChangeAnnotationsSupportOptions? decode_change_annotations_support_options(Al
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientSymbolKindOptions.to_object(&self, Allocator a)
 {
@@ -30380,6 +30703,7 @@ fn Object* ClientSymbolKindOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientSymbolKindOptions? decode_client_symbol_kind_options(Allocator a, Object* _o)
 {
@@ -30415,6 +30739,7 @@ fn ClientSymbolKindOptions? decode_client_symbol_kind_options(Allocator a, Objec
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientSymbolTagOptions.to_object(&self, Allocator a)
 {
@@ -30436,6 +30761,7 @@ fn Object* ClientSymbolTagOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientSymbolTagOptions? decode_client_symbol_tag_options(Allocator a, Object* _o)
 {
@@ -30463,6 +30789,7 @@ fn ClientSymbolTagOptions? decode_client_symbol_tag_options(Allocator a, Object*
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientSymbolResolveOptions.to_object(&self, Allocator a)
 {
@@ -30484,6 +30811,7 @@ fn Object* ClientSymbolResolveOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientSymbolResolveOptions? decode_client_symbol_resolve_options(Allocator a, Object* _o)
 {
@@ -30510,6 +30838,7 @@ fn ClientSymbolResolveOptions? decode_client_symbol_resolve_options(Allocator a,
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientCompletionItemOptions.to_object(&self, Allocator a)
 {
@@ -30649,6 +30978,7 @@ fn Object* ClientCompletionItemOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientCompletionItemOptions? decode_client_completion_item_options(Allocator a, Object* _o)
 {
@@ -30800,6 +31130,7 @@ fn ClientCompletionItemOptions? decode_client_completion_item_options(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientCompletionItemOptionsKind.to_object(&self, Allocator a)
 {
@@ -30831,6 +31162,7 @@ fn Object* ClientCompletionItemOptionsKind.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientCompletionItemOptionsKind? decode_client_completion_item_options_kind(Allocator a, Object* _o)
 {
@@ -30866,6 +31198,7 @@ fn ClientCompletionItemOptionsKind? decode_client_completion_item_options_kind(A
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.17.0"
 *>
 fn Object* CompletionListCapabilities.to_object(&self, Allocator a)
 {
@@ -30909,6 +31242,7 @@ fn Object* CompletionListCapabilities.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.17.0"
 *>
 fn CompletionListCapabilities? decode_completion_list_capabilities(Allocator a, Object* _o)
 {
@@ -30956,6 +31290,7 @@ fn CompletionListCapabilities? decode_completion_list_capabilities(Allocator a, 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientSignatureInformationOptions.to_object(&self, Allocator a)
 {
@@ -31023,6 +31358,7 @@ fn Object* ClientSignatureInformationOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientSignatureInformationOptions? decode_client_signature_information_options(Allocator a, Object* _o)
 {
@@ -31096,6 +31432,7 @@ fn ClientSignatureInformationOptions? decode_client_signature_information_option
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientCodeActionLiteralOptions.to_object(&self, Allocator a)
 {
@@ -31112,6 +31449,7 @@ fn Object* ClientCodeActionLiteralOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientCodeActionLiteralOptions? decode_client_code_action_literal_options(Allocator a, Object* _o)
 {
@@ -31130,6 +31468,7 @@ fn ClientCodeActionLiteralOptions? decode_client_code_action_literal_options(All
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientCodeActionResolveOptions.to_object(&self, Allocator a)
 {
@@ -31151,6 +31490,7 @@ fn Object* ClientCodeActionResolveOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientCodeActionResolveOptions? decode_client_code_action_resolve_options(Allocator a, Object* _o)
 {
@@ -31177,6 +31517,7 @@ fn ClientCodeActionResolveOptions? decode_client_code_action_resolve_options(All
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* CodeActionTagOptions.to_object(&self, Allocator a)
 {
@@ -31198,6 +31539,7 @@ fn Object* CodeActionTagOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn CodeActionTagOptions? decode_code_action_tag_options(Allocator a, Object* _o)
 {
@@ -31225,6 +31567,7 @@ fn CodeActionTagOptions? decode_code_action_tag_options(Allocator a, Object* _o)
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientCodeLensResolveOptions.to_object(&self, Allocator a)
 {
@@ -31246,6 +31589,7 @@ fn Object* ClientCodeLensResolveOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientCodeLensResolveOptions? decode_client_code_lens_resolve_options(Allocator a, Object* _o)
 {
@@ -31272,6 +31616,7 @@ fn ClientCodeLensResolveOptions? decode_client_code_lens_resolve_options(Allocat
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientFoldingRangeKindOptions.to_object(&self, Allocator a)
 {
@@ -31303,6 +31648,7 @@ fn Object* ClientFoldingRangeKindOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientFoldingRangeKindOptions? decode_client_folding_range_kind_options(Allocator a, Object* _o)
 {
@@ -31337,6 +31683,7 @@ fn ClientFoldingRangeKindOptions? decode_client_folding_range_kind_options(Alloc
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientFoldingRangeOptions.to_object(&self, Allocator a)
 {
@@ -31363,6 +31710,7 @@ fn Object* ClientFoldingRangeOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientFoldingRangeOptions? decode_client_folding_range_options(Allocator a, Object* _o)
 {
@@ -31516,6 +31864,7 @@ fn DiagnosticsCapabilities? decode_diagnostics_capabilities(Allocator a, Object*
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientSemanticTokensRequestOptions.to_object(&self, Allocator a)
 {
@@ -31554,6 +31903,7 @@ fn Object* ClientSemanticTokensRequestOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientSemanticTokensRequestOptions? decode_client_semantic_tokens_request_options(Allocator a, Object* _o)
 {
@@ -31593,6 +31943,7 @@ fn ClientSemanticTokensRequestOptions? decode_client_semantic_tokens_request_opt
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientInlayHintResolveOptions.to_object(&self, Allocator a)
 {
@@ -31614,6 +31965,7 @@ fn Object* ClientInlayHintResolveOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientInlayHintResolveOptions? decode_client_inlay_hint_resolve_options(Allocator a, Object* _o)
 {
@@ -31640,6 +31992,7 @@ fn ClientInlayHintResolveOptions? decode_client_inlay_hint_resolve_options(Alloc
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientShowMessageActionItemOptions.to_object(&self, Allocator a)
 {
@@ -31666,6 +32019,7 @@ fn Object* ClientShowMessageActionItemOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientShowMessageActionItemOptions? decode_client_show_message_action_item_options(Allocator a, Object* _o)
 {
@@ -31692,6 +32046,7 @@ fn ClientShowMessageActionItemOptions? decode_client_show_message_action_item_op
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* CompletionItemTagOptions.to_object(&self, Allocator a)
 {
@@ -31713,6 +32068,7 @@ fn Object* CompletionItemTagOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn CompletionItemTagOptions? decode_completion_item_tag_options(Allocator a, Object* _o)
 {
@@ -31740,6 +32096,7 @@ fn CompletionItemTagOptions? decode_completion_item_tag_options(Allocator a, Obj
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientCompletionItemResolveOptions.to_object(&self, Allocator a)
 {
@@ -31761,6 +32118,7 @@ fn Object* ClientCompletionItemResolveOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientCompletionItemResolveOptions? decode_client_completion_item_resolve_options(Allocator a, Object* _o)
 {
@@ -31787,6 +32145,7 @@ fn ClientCompletionItemResolveOptions? decode_client_completion_item_resolve_opt
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientCompletionItemInsertTextModeOptions.to_object(&self, Allocator a)
 {
@@ -31808,6 +32167,7 @@ fn Object* ClientCompletionItemInsertTextModeOptions.to_object(&self, Allocator 
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientCompletionItemInsertTextModeOptions? decode_client_completion_item_insert_text_mode_options(Allocator a, Object* _o)
 {
@@ -31835,6 +32195,7 @@ fn ClientCompletionItemInsertTextModeOptions? decode_client_completion_item_inse
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientSignatureParameterInformationOptions.to_object(&self, Allocator a)
 {
@@ -31861,6 +32222,7 @@ fn Object* ClientSignatureParameterInformationOptions.to_object(&self, Allocator
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientSignatureParameterInformationOptions? decode_client_signature_parameter_information_options(Allocator a, Object* _o)
 {
@@ -31887,6 +32249,7 @@ fn ClientSignatureParameterInformationOptions? decode_client_signature_parameter
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientCodeActionKindOptions.to_object(&self, Allocator a)
 {
@@ -31908,6 +32271,7 @@ fn Object* ClientCodeActionKindOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientCodeActionKindOptions? decode_client_code_action_kind_options(Allocator a, Object* _o)
 {
@@ -31934,6 +32298,7 @@ fn ClientCodeActionKindOptions? decode_client_code_action_kind_options(Allocator
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientDiagnosticsTagOptions.to_object(&self, Allocator a)
 {
@@ -31955,6 +32320,7 @@ fn Object* ClientDiagnosticsTagOptions.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientDiagnosticsTagOptions? decode_client_diagnostics_tag_options(Allocator a, Object* _o)
 {
@@ -31982,6 +32348,7 @@ fn ClientDiagnosticsTagOptions? decode_client_diagnostics_tag_options(Allocator 
 
  @param a : "allocator that owns the returned DOM"
  @return "a new object; JSON keys for absent optional members are omitted"
+ @since "3.18.0"
 *>
 fn Object* ClientSemanticTokensRequestFullDelta.to_object(&self, Allocator a)
 {
@@ -32008,6 +32375,7 @@ fn Object* ClientSemanticTokensRequestFullDelta.to_object(&self, Allocator a)
  @param _o : "the JSON value; it must be an object"
  @return "the decoded value"
  @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the decoded value, or a fault describing the first violation found"
+ @since "3.18.0"
 *>
 fn ClientSemanticTokensRequestFullDelta? decode_client_semantic_tokens_request_full_delta(Allocator a, Object* _o)
 {
