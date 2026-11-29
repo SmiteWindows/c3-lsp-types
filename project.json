@@ -1,0 +1,25 @@
+{
+  "version": "0.1.0",
+  "authors": [
+    "generated from the LSP metaModel 3.18.0"
+  ],
+  "sources": [
+    "src/**",
+    "test/**"
+  ],
+  "targets": {
+    "lsp-types": {
+      "type": "static-lib",
+      "sources": [
+        "src/**"
+      ]
+    },
+    "example": {
+      "type": "executable",
+      "sources": [
+        "src/**",
+        "examples/**"
+      ]
+    }
+  }
+}

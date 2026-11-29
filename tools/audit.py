@@ -1,0 +1,255 @@
+"""Structural audit: does the generated C3 match metaModel.json exactly?
+
+This is the check that does not depend on running C3 code, and it covers the
+cases the round-trip tests cannot reach (types that `blank_*` cannot build):
+
+  * every structure has exactly its flattened property set (own + `extends` +
+    `mixins`, own definition winning on a name clash) with the right
+    optionality (`Field{T}` vs plain `T`);
+  * every integer enumeration is a `constset` carrying each declared value;
+  * every string enumeration has one constant per declared value;
+  * the method table covers every request and notification and nothing else.
+
+Usage:
+    python tools/audit.py [metaModel.json]
+
+Exit code is 0 when clean, 1 when anything differs.
+"""
+
+import json
+import os
+import re
+import sys
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+sys.path.insert(0, TOOLS)
+import generate as G  # noqa: E402  (reuse the name mapping, do not duplicate it)
+
+MM = sys.argv[1] if len(sys.argv) > 1 else os.path.join(TOOLS, "metaModel.json")
+
+
+def index_declarations(lines):
+    """name -> (kind, body lines). Bodies run to the first line that is just '}'."""
+    decls = {}
+    for i, line in enumerate(lines):
+        m = re.match(r"^(struct|enum|constset) ([A-Za-z_0-9]+)\s*$", line)
+        if not m:
+            continue
+        j = i + 1
+        while j < len(lines) and lines[j] != "}":
+            j += 1
+        decls[m.group(2)] = (m.group(1), lines[i : j + 1])
+    return decls
+
+
+def audit_codec_docs(meta, structures, props_of):
+    """Every codec function is documented, and every numeric member is constrained.
+
+    Two kinds of failure this catches that a round-trip test cannot:
+      * a generated function that lost its `<* ... *>` block (docs are part of the API);
+      * a numeric member whose `@require` is missing, so release builds would emit an
+        out-of-spec value silently.
+    """
+    problems = []
+    codec = open(os.path.join(ROOT, "src", "lsp_codec.c3"), encoding="utf-8").read().split("\n")
+
+    def doc_of(idx):
+        """The `<**>` block immediately above line `idx`, or None."""
+        if idx == 0 or codec[idx - 1].strip() != "*>":
+            return None
+        j = idx - 1
+        while j >= 0 and codec[j].strip() != "<*":
+            j -= 1
+        return codec[j:idx] if j >= 0 else None
+
+    doc_count = 0
+    for i, line in enumerate(codec):
+        if not (line.startswith("fn ") and (".to_object(&self" in line or "? decode_" in line)):
+            continue
+        doc = doc_of(i)
+        if doc is None:
+            problems.append(f"undocumented codec function: {line.strip()}")
+            continue
+        doc_count += 1
+        if not any(l.strip().startswith('@return "') for l in doc):
+            problems.append(f"{line.strip()}: doc block has no @return")
+        if ".to_object(&self" not in line:
+            continue
+        # encode side: the struct's numeric members must all be pinned by a contract
+        m = re.match(r"fn Object\* ([A-Za-z_0-9]+)\.to_object", line)
+        if not m:
+            continue
+        c3name = m.group(1)
+        json_name = next((n for n in structures if G.pascal(n) == c3name), None)
+        if json_name is None:
+            continue
+        reqs = [l for l in doc if l.strip().startswith("@require")]
+        for pname, p in props_of(json_name):
+            t = p["type"]
+            field = G.c3_field_name(pname)
+            if t.get("kind") == "base" and t.get("name") in ("integer", "uinteger"):
+                if not any(field in r for r in reqs):
+                    problems.append(f"{c3name}.{field}: numeric member has no @require")
+            elif t.get("kind") == "array":
+                el = t.get("element", {})
+                if el.get("kind") == "base" and el.get("name") in ("integer", "uinteger"):
+                    helper = "all_uintegers" if el["name"] == "uinteger" else "all_integers"
+                    if not any(helper in r for r in reqs):
+                        problems.append(f"{c3name}.{field}: {helper} contract missing")
+
+    # unions that carry an integer arm must guard it with `self.kind != ...`
+    or_codec = 0
+    union_ok = []
+    for i, line in enumerate(codec):
+        m = re.match(r"fn Object\* ([A-Za-z_0-9]+)\.to_object", line)
+        if not m:
+            continue
+        name = m.group(1)
+        # or types are not named in metaModel; inspect the generated struct instead
+        decl = DECLS.get(name)
+        if not decl or decl[0] != "struct":
+            continue
+        body = "\n".join(decl[1])
+        if "Kind kind;" not in body:
+            continue
+        if not re.search(r"^\t(u?long|uint|long)\s", body, re.M):
+            continue
+        or_codec += 1
+        doc = doc_of(i) or []
+        if not any("self.kind !=" in l for l in doc):
+            problems.append(f"{name}: integer union arm has no @require")
+        else:
+            union_ok.append(name)
+
+    # doc-comment format: C3 has one doc form (`<* ... *>`), one annotation form
+    # (`@tag name : "description"`), and the standard library quotes descriptions
+    # rather than turning them into inline code with backticks.
+    for fname in ("src/lsp_types.c3", "src/lsp_codec.c3", "src/lsp_rpc.c3"):
+        path = os.path.join(ROOT, fname)
+        for n, line in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
+            s = line.strip()
+            if s.startswith("//!"):
+                problems.append(f"{fname}:{n}: '//!' is a plain comment, not a doc comment")
+            if "<summary>" in s or "</summary>" in s or "<param name=" in s or s.startswith("<return>"):
+                problems.append(f"{fname}:{n}: XML-style tag inside a C3 doc comment")
+            if s.startswith("@") and ": `" in s:
+                problems.append(f"{fname}:{n}: annotation description uses backticks, expected \"...\"")
+
+    print(f"codec functions documented: {doc_count}")
+    print(f"unions with integer arms guarded: {or_codec} ({', '.join(sorted(union_ok))})")
+    return problems
+
+
+
+def main():
+    global DECLS
+    meta = json.load(open(MM, encoding="utf-8"))
+    src = open(os.path.join(ROOT, "src", "lsp_types.c3"), encoding="utf-8").read().split("\n")
+    decls = index_declarations(src)
+    DECLS = decls
+    structures = {s["name"]: s for s in meta["structures"]}
+    problems = []
+
+    def props_of(name):
+        s = structures[name]
+        merged, order = {}, []
+        for ext in list(s.get("extends", [])) + list(s.get("mixins", [])):
+            ref = ext.get("name")
+            if ext.get("kind") != "reference" or ref not in structures:
+                problems.append(f"{name}: unsupported base entry {ext}")
+                continue
+            for k, v in props_of(ref):
+                if k not in merged:
+                    order.append(k)
+                merged[k] = v
+        for p in s.get("properties", []):
+            if p["name"] not in merged:
+                order.append(p["name"])
+            merged[p["name"]] = p
+        return [(k, merged[k]) for k in order]
+
+    checked = 0
+    for name in structures:
+        c3 = G.pascal(name)
+        if c3 not in decls:
+            problems.append(f"missing declaration for {name} -> {c3}")
+            continue
+        kind, body = decls[c3]
+        if kind != "struct":
+            problems.append(f"{c3}: is {kind}, expected struct")
+            continue
+        checked += 1
+        actual = {}
+        for line in body:
+            m = re.match(r"^\t(\S.*?)\s+([A-Za-z_0-9]+);", line)
+            if m and m.group(2) != "_reserved":
+                actual[m.group(2)] = m.group(1).startswith("Field{")
+        expected = {G.c3_field_name(p): bool(s.get("optional", False)) for p, s in props_of(name)}
+        missing, extra = set(expected) - set(actual), set(actual) - set(expected)
+        if missing or extra:
+            problems.append(f"{c3}: missing={sorted(missing)} extra={sorted(extra)}")
+            continue
+        for f, wrapped in expected.items():
+            if actual[f] != wrapped:
+                problems.append(
+                    f"{c3}.{f}: want {'Field{}' if wrapped else 'plain'}, "
+                    f"got {'Field{}' if actual[f] else 'plain'}"
+                )
+
+    enums = 0
+    for e in meta["enumerations"]:
+        name, enums = e["name"], enums + 1
+        if e["type"].get("name") == "string":
+            start = next(
+                (i for i, l in enumerate(src) if l.startswith(f"alias {G.pascal(name)} = String;")), None
+            )
+            if start is None:
+                problems.append(f"missing string enum {name}")
+                continue
+            region = []
+            for line in src[start + 1 :]:
+                if line.startswith(("<*", "struct ", "alias ", "enum ", "constset ")):
+                    break
+                region.append(line)
+            got = re.findall(r'^const String [A-Z_0-9]+ = "(.*)";$', "\n".join(region), re.M)
+            want = [v["value"] for v in e["values"]]
+            if sorted(got) != sorted(want):
+                problems.append(f"{name}: constants {sorted(got)} != values {sorted(want)}")
+            continue
+        entry = decls.get(G.pascal(name))
+        if entry is None:
+            problems.append(f"missing enumeration {name}")
+            continue
+        kind, body = entry
+        joined = "\n".join(body)
+        if kind != "constset":
+            problems.append(f"{name}: expected constset, got {kind}")
+            continue
+        for v in e["values"]:
+            mem = G.const_name(v["name"])
+            if not re.search(rf"^\t{re.escape(mem)} = {v['value']}\b", joined, re.M):
+                problems.append(f"{name}: member {mem} = {v['value']} missing")
+
+    requests = {r["method"] for r in meta["requests"]}
+    notifications = {n["method"] for n in meta["notifications"]}
+    table = set(re.findall(r'case "([^"]+)"', "\n".join(src)))
+    problems += [f"method table missing {m}" for m in sorted((requests | notifications) - table)]
+    problems += [f"method table extra {m}" for m in sorted(table - (requests | notifications))]
+
+    problems += audit_codec_docs(meta, structures, props_of)
+
+    print(f"structures checked: {checked}/{len(structures)}")
+    print(f"enumerations checked: {enums}")
+    print(
+        f"methods: {len(requests)} requests + {len(notifications)} notifications "
+        f"= {len(requests) + len(notifications)}, table arms {len(table)}"
+    )
+    print(f"problems: {len(problems)}")
+    for p in problems[:40]:
+        print("  -", p)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

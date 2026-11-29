@@ -1,0 +1,7 @@
+out/
+build/
+obj/
+docs.html
+*.exe
+*.lib
+*.pdb

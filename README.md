@@ -1,0 +1,472 @@
+# c3-lsp-types
+
+Language Server Protocol (LSP) 3.18 的类型定义与 JSON 编解码，为 **C3 0.8.6** 从官方 metaModel 生成。
+
+对照项目：[`ribru17/gen-lsp-types`](https://github.com/ribru17/gen-lsp-types)（用 LSP 官方 metaModel 生成 Rust `lsp-types` 的项目）。
+本项目做同一件事，目标语言换成 C3：同一份 metaModel，产出 C3 类型声明 + 逐类型编解码函数，没有手写维护的类型。
+
+`src/lsp_types.c3`、`src/lsp_codec.c3`、`test/generated_roundtrip_test.c3` 全部由 `tools/generate.py` 生成，
+手改会在下次生成时被覆盖。`src/lsp_rpc.c3`、`test/spec_test.c3`、`test/rpc_test.c3`、`examples/` 是手写代码。
+
+## 目录
+
+```
+c3-lsp-types/
+├─ project.json                    # targets: lsp-types (static-lib) / example (executable)
+├─ src/
+│  ├─ lsp_types.c3                 # 类型、常量、枚举、文档注释、blank_*、method 表
+│  ├─ lsp_codec.c3                 # to_object / decode_* 编解码，带文档注释与 @require 契约
+│  └─ lsp_rpc.c3                   # 手写的 base protocol 帧（Content-Length）编解码
+├─ test/
+│  ├─ generated_roundtrip_test.c3   # 439 个生成式往返测试
+│  ├─ spec_test.c3                  # 14 个手写行为测试（三态、or 判别、递归、方法表……）
+│  ├─ edge_case_test.c3             # 13 个对抗性测试（整数写进 decimal、越界 integer、UTF-8 帧、真实诊断负载……）
+│  ├─ rpc_test.c3                   # 8 个帧协议测试
+│  └─ keyword_escape_test.c3         # 生成器产出：保留字转义的真编译检查
+├─ examples/
+│  └─ initialize_demo.c3            # 可运行 demo：帧 → 解码 → 构造 → 编码
+└─ tools/
+   ├─ generate.py                   # 生成器（纯 python 标准库，无第三方依赖）
+   ├─ audit.py                      # 结构审计：生成结果 vs metaModel 逐字段比对
+   ├─ verify_contracts.py           # 契约证明：合法值通过、越界值 abort
+   └─ metaModel.json                # LSP 3.18.0 metaModel（435 KB）
+```
+
+## 构建与测试
+
+需要 c3c 0.8.6（本项目在 0.8.6 + LLVM 23.1.2 上验证）。
+
+```bash
+c3c build lsp-types               # out/lsp-types.lib + out/headers/
+c3c test                          # 收集所有 @test 并运行：476 passed, 0 failed
+c3c build example && ./out/example.exe
+c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
+python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 40 枚举 / 95 方法 / 文档格式，0 差异
+python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
+```
+
+当前状态（可复现）：
+
+```
+476 tests run.
+Test Result: PASSED: 476 passed, 0 failed, 0 skipped.
+
+codec functions documented: 1054
+unions with integer arms guarded: 10
+structures checked: 387/387
+enumerations checked: 40
+methods: 69 requests + 26 notifications = 95, table arms 95
+problems: 0
+
+contracts verified: 2^31-1 encodes, 3e9 aborts on the @require
+```
+
+六条命令都是 0 error、0 warning。
+
+`out/example.exe` 的真实输出：
+
+```
+framed 117 bytes of payload
+initialize is a request: params InitializeParams -> result InitializeResult
+client pid = 4242
+root uri = file:///work
+result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.1.0"}}
+```
+
+## 用法
+
+```c3
+import lsp_types;
+import lsp_rpc;
+import std::collections::maybe;
+import std::collections::object;
+import std::encoding::json;
+
+// 1) base protocol：文本 -> 帧
+lsp_rpc::Frame frame = lsp_rpc::first_frame(wire)!!;
+
+// 2) 帧体 -> DOM -> 强类型（解码是自由函数：fn T? decode_<snake>(Allocator, Object*)）
+Object* message = json::parse(tmem, frame.body)!!;
+Object* params_json = message.get("params")!!;
+InitializeParams params = lsp_types::decode_initialize_params(tmem, params_json)!!;
+
+if (params.process_id.kind == InitializeParamsProcessIdKind.INTEGER)
+{
+    io::printfn("client pid = %d", params.process_id.integer);
+}
+String root = params.root_uri.kind == InitializeParamsRootUriKind.DOCUMENT_URI
+    ? params.root_uri.document_uri
+    : "(none)";
+
+// 3) 可选字段：非抛错的 get() 返回 Maybe，不关心 Optional 时用 has_value()
+maybe::Maybe{String} locale = params.locale.get();
+if (locale.has_value) io::printfn("locale = %s", locale.value);
+
+// 4) 强类型 -> DOM -> 文本（编码是方法：fn Object* T.to_object(&self, Allocator)）
+InitializeResult result = lsp_types::blank_initialize_result(tmem);   // 必需字段全部填好的最小实例
+result.capabilities.position_encoding.set(lsp_types::POSITION_ENCODING_KIND_UTF8);
+String response = json::marshal_try(tmem, result.to_object(tmem))!!;
+```
+
+`examples/initialize_demo.c3` 就是这段的完整可运行版本，`c3c build example` 会编译它。
+
+### 方法表：字符串 -> 类型化调度
+
+metaModel 的方法条目生成成常量表，运行期用字符串 switch 查（不是线性扫 map）：
+
+```c3
+MethodKind kind = lsp_types::method_kind("textDocument/hover");   // 未知方法 -> MethodKind.UNKNOWN
+MethodInfo info = lsp_types::method_info(kind);                   // 指定初始化器，结构体字面量
+// info.name        -> "textDocument/hover"
+// info.is_request  -> true
+// info.params_type -> "HoverParams"
+// info.result_type -> "HoverResult"
+```
+
+`method_info` 是 `switch` + 指定初始化器 `{ .kind = ..., .name = ... }` 直接返回，没有中间表分配。
+
+### 可选字段：`undefined` / `null` / 有值
+
+LSP 的 JSON Schema 里这三者语义不同（gen-lsp-types 用 `Option<Option<T>>`）。C3 这边是泛型结构体 + 方法族：
+
+```c3
+struct Field <Type>
+{
+    bool present;  // JSON 里出现过这个键
+    bool is_null;  // 出现且值为 null
+    Type value;
+}
+
+fn bool Field.has_value(&self)                 // present && !is_null
+fn void Field.set(&self, Type value)           // 置值
+fn void Field.set_null(&self)                  // 显式 null
+fn void Field.clear(&self)                     // 回到 undefined
+fn Type Field.or(&self, Type fallback)         // 有值取之，否则 fallback
+fn maybe::Maybe{Type} Field.get(&self)         // 无值不抛错，返回空 Maybe
+```
+
+编码时 `present == false` 不写键；`present && is_null` 写 `null`；否则写值。`Field` 的方法是泛型结构体方法，
+`Type` 在方法体内直接可用，不需要额外参数化。
+
+**例外**：metaModel 里本身就允许 `null` 的**必填**字段（如 `processId: integer | null`、`rootUri: DocumentUri | null`）
+不是 `Field`，而是 or 类型，用 `kind == ...Kind.NONE` 表示 `null`，编码时输出 `null`。
+
+### 联合类型（metaModel 的 `or`）
+
+匿名 `or` 无 tag，生成成"结构体 + tag 枚举 + 每个变体一个字段"，字段行内注释标出对应的 tag：
+
+```c3
+enum TextDocumentContentChangeEventKind : char
+{
+    NONE,
+    TEXT_DOCUMENT_CONTENT_CHANGE_PARTIAL,
+    TEXT_DOCUMENT_CONTENT_CHANGE_WHOLE_DOCUMENT,
+}
+
+struct TextDocumentContentChangeEvent
+{
+    TextDocumentContentChangeEventKind kind;
+    TextDocumentContentChangePartial text_document_content_change_partial;  // TEXT_DOCUMENT_CONTENT_CHANGE_PARTIAL
+    TextDocumentContentChangeWholeDocument text_document_content_change_whole_document;  // TEXT_DOCUMENT_CONTENT_CHANGE_WHOLE_DOCUMENT
+}
+```
+
+解码时按"必需键数量降序"试探变体：先把要求最严（必填键最多）的变体试一遍，避免 `TextDocumentContentChangeEvent`
+这类"窄变体先命中、宽变体永远不可达"的错判。排序是稳定的，同分变体保持 metaModel 里的原始顺序。
+`NONE` 表示 `null`（仅当该 or 类型本来允许 `null`）。
+
+### 枚举
+
+- **整数枚举** → C3 `constset`：`DiagnosticSeverity { ERROR = 1, WARNING = 2, ... }`，编码成 JSON 整数。
+  赋值给 `Object` 时不能直接把 `constset` 写进去，要先落到整型临时变量
+  （`long tmp = (long)sev; target = tmp;`），生成器已处理。
+- **字符串枚举** → `alias X = String` + 逐值常量（`SEMANTIC_TOKEN_TYPES_NAMESPACE = "namespace"`）。
+  LSP 里字符串枚举是开放集合，用 `String` 不丢信息，常量只是方便书写。
+
+### 空白构造函数
+
+每个类型都有一个自由函数 `blank_<snake>(Allocator)`，返回"必需字段全部填好、可选字段全部 undefined"的最小合法实例：
+
+```c3
+Diagnostic d = lsp_types::blank_diagnostic(tmem);   // range、message 已填好，severity 仍是 undefined
+assert(!d.severity.present);
+```
+
+规则：`map` 字段 `.init(a)`、必需 `constset` 取第一个成员、必需 stringLiteral 取该字面量、必需 struct / or / tuple
+递归 `blank_*`、或类型按"必需键最少"的变体取（保证空白实例至少能编码出去，而不必伪造一堆必填键）。
+生成器为 527 个类型各产出一个 `blank_*`。
+
+> 为什么不写成方法：C3 要求方法的第一个参数是自身类型，`fn T T.blank(Allocator)` 会被拒绝
+> （"The first parameter of a method must be of type T"），所以是自由函数。
+
+### 复杂 JSON
+
+- `LSPAny` / `LSPObject` / `LSPArray` → `Object*`（直接借 `std::collections::object` 的 DOM，规避递归类型实例化）。
+  编码时 `null` 指针会先补成 JSON `null` 节点，不会漏出空指针。
+- `map<...>` → `std::collections::map` 的 `map::HashMap{Key, Value}`。
+- 数组 → `T[]` slice；`tuple` → `Item0` / `Item1` 结构体（JSON 里仍是定长数组，解码要求元素数足够）。
+- `DocumentUri` / `URI` / `RegExp` → `alias ... = String`。
+- 空对象 `literal` → 带 `char _reserved;` 的空结构体（C3 不允许零长结构体）。
+- 唯一的递归类型 `SelectionRange.parent` 生成成 `Field{SelectionRange*}`，按指针编解码。
+
+### 文档注释
+
+metaModel 的 `documentation` 会写成 C3 文档注释 `<* ... *>`（结构体、联合、字面量级）。字段不单独挂文档——C3 的
+`@param` 只能在函数/宏上用于契约，写在结构体上会报 `Contracts can only be used with generic declarations and modules`，
+所以字段说明并进结构体文档的正文（`Frame` 就是这样描述的）。
+生成时做了消毒：`<*` / `*>` / `*/` 会被转义，行首的 `@since 3.17.0` 这类 tag 去掉 `@`——否则 C3 会把 `@since`
+当自定义 contract 解析并报 `Expected a string description for the custom contract '@since'`。
+
+### 标识符与保留字
+
+LSP 的属性名是 camelCase，C3 成员是 snake_case，生成时统一映射（`newText` → `new_text`、`textDocument` → `text_document`）；
+JSON 侧永远写原始键名（`_o.set("textDocument", ...)`），只有 C3 标识符变。
+
+保留字表按语言手册 §11_1_1 逐字录入 C3 **0.8.6**：67 个 = 24 个内置类型名 + 43 个声明/语句关键字。
+命中就加尾下划线（`static` → `static_`），数字开头加前导下划线（`2d` → `_2d`）。旧表有两类错：
+
+- **7 个假关键字**：`self` / `new` / `trap` / `unreachable` / `typeof` / `distinct` / `operator` 在 0.8.6 里都不是保留字
+  （`new` 是 stdlib 的分配函数，`@operator` 才是属性名）。旧表把它们也转义，会把合法字段名错写成 `self_`、`new_`。
+- **漏了 13 个真关键字**：`asm` / `attrmacro` / `extern` / `static` / `tlocal` / `lengthof` / `foreach_r` /
+  `bfloat` / `float16` / `float128` / `int128` / `uint128` / `untypedlist`。漏一个就意味着某个 LSP 属性一旦叫这个名字，
+  生成出来的成员名编译不过。
+
+验证是双重的：
+
+- `python tools/generate.py --self-test`：表级检查——67 个必须被转义、7 个必须原样、抽样属性映射正确，并带
+  `len(C3_KEYWORDS) == 67` 的断言防止改表时手滑。
+- `test/keyword_escape_test.c3`（生成器产出）：把 67 个转义名和 7 个原名**真的声明成 C3 成员并赋值**，
+  表一旦漂移，`c3c test` 直接编译失败。这是编译器给的证据，不是字符串比对。
+
+当前 metaModel 的 389 个属性名与保留字没有交集，所以这次修正不改变生成产物的任何内容——它修的是"换一份 metaModel 就会炸"的隐患。
+
+### 错误处理
+
+解码器返回 `T?`，失败时抛出 `DECODE_ERROR` / `MISSING_FIELD` / `TYPE_MISMATCH`（定义在 `lsp_types.c3` 的 `faultdef`）：
+
+```c3
+InitializeParams? p = lsp_types::decode_initialize_params(tmem, o);
+if (catch err = p)
+{
+    io::printfn("bad initialize params: %s", err);
+}
+```
+
+`!!` 是"失败即 panic"，示例里为简短用了它；正式服务端请走 `catch` 分支。
+
+### 文档注释与契约
+
+生成的每个函数都带 `<* ... *>` 文档块（1054 个：527 个 `to_object`、527 个 `decode_*`），不是模板化的一句话：
+
+```c3
+<*
+ Decode a `Position` from a JSON object, rejecting values the LSP schema forbids.
+
+ @param a : "allocator that owns any data referenced by the result"
+ @param _o : "the JSON value; it must be an object"
+ @return "the decoded value"
+ @return? DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH : "the first violation found"
+*>
+fn Position? decode_position(Allocator a, Object* _o)
+```
+
+格式按 0.8.6 手册 §5_8_1 和标准库的写法来，四条硬规则（`tools/audit.py` 会逐条核查）：
+
+1. **只有一种文档形式**：`<* ... *>`。`//!` 和 `///` 在 C3 里只是普通注释，`c3c docgen` 不会收录。
+2. **`@param` 必须带冒号**：`@param a : "..."`，漏冒号报 `Expected a ':' before the description`。
+3. **描述用双引号**：`` `...` `` 在文档里是行内代码标记，写进 `@param` 描述会把整句渲染成等宽代码；标准库 1584 处 `@param` 里
+   绝大多数用 `"..."`。
+4. **`@return` 与 `@return?` 分工**：`@return` 描述返回值，`@return?` 只列 fault。只用 `@return?` 时 `c3c docgen --json` 的
+   `docs` 里**不会出现 return 字段**（实测），所以 527 个 `decode_*` 都补了 `@return`。
+
+顺手清掉的另外三处：结构体文档里残留的 `<summary>` / `<param name="...">` XML 式标签（那是 Doxygen 语法，C3 不认，
+会原样出现在生成的文档里）、`Field{T}` 的方法族之前完全没有文档、`lsp_rpc.c3` 顶部用 `//!` 写的模块说明。
+
+现在 `c3c docgen --json` 的产物里 `<summary>` 出现 0 次、注解描述里的反引号 0 次，1066 个函数中只有 `void write_header`
+没有 `@return`（返回 void，本就不该有）。
+
+`to_object` 说明"哪些键不会出现"，`blank_*` 说明"必需填满、可选留空"，联合类型的编解码说明变体判别顺序。
+
+**契约只约束调用方的责任，不约束不可信输入**：
+
+- **编码侧**（`to_object`）用 `@require` 把整数成员钉在规范区间，共 38 条：18 个 `uinteger` 标量字段、6 个 `integer` 标量字段、
+  3 个 `uinteger[]`（`SemanticTokens*` 家族）、11 个联合变体（`DiagnosticCode`、`ProgressToken`、`CancelParams.id` 这类）。
+  数组没法写成单条表达式，走 `all_uintegers(uint[])` / `all_integers(long[])` 两个辅助函数。
+- **解码侧一条契约都没有**：客户端发来的坏数据必须是 fault，不能 abort 进程。这条边界是刻意的，不是漏写。
+
+契约在 safe / debug 构建里编成 `assert`（`c3c` 默认行为），`--safe=no` 时被编译掉，只留作优化提示。
+
+`tools/verify_contracts.py` 证明它真的会响：现场编译两个小程序，合法的 `2147483647` 打印 `legal ok` 并退出 0；`3000000000` 触发
+
+```
+ERROR: '@require "self.line <= 2147483647" violated: 'LSP uinteger is 0 .. 2^31-1'.'
+```
+
+并以非零码退出。这是编译器给的证据，不是注释里的承诺。
+
+### 解码边界：JSON 只有一种数字
+
+`metaModel` 区分 `integer` / `uinteger` / `decimal`，JSON 不区分。生成器按"接受合法写法、拒绝错误写法"处理这三类：
+
+| LSP 类型 | C3 类型 | 接受 | 拒绝 |
+| --- | --- | --- | --- |
+| `integer` | `long` | `-2147483648 … 2147483647` 的整数 | 越界、浮点（`1.5`）、字符串、`null` |
+| `uinteger` | `uint` | `0 … 2147483647` 的整数 | 负数、`> 2^31-1`、浮点 |
+| `decimal` | `double` | 整数或浮点（`1` 与 `1.0` 都行） | 字符串、布尔 |
+
+区间按规范原文取：`integer` = signed 32-bit，`uinteger` = `0` 到 `2^31-1`。注意 `uinteger` 的上界**不是** `uint`
+的容量 `2^32-1`——C3 的 `uint` 装得下，但规范不允许，所以按规范卡。
+
+前两条不是理论问题，是这一轮跑出来的真缺陷：
+
+- `decimal` 原先直接用 `Object.to_value(double)`，而该函数 strict 模式只认浮点。VS Code 发 `Color` 时写的是
+  `{"red":1,"green":0,"blue":0,"alpha":0.6}`，`1` 是整数 → `TYPE_MISMATCH`，`DocumentColor` 整个解不出来。
+- `uinteger` 原先直接 `Object.to_value(uint)`，而它内部只是 `is_int()` 后强转，**不做范围检查**：
+  `-1` 静默回绕成 `4294967295`，`4294967296` 截断成 `0`。位置信息错得毫无声响，比直接报错更糟。
+
+现在 `uinteger` 走 `long` 中转 + 显式区间判断，`decimal` 走"整数/浮点分流"。`integer` 也一并按规范卡到
+signed 32-bit；`uinteger` 的上界从最初的 `2^32-1`（`uint` 的容量）收紧到 `2^31-1`（规范的 `uinteger`）。
+三处都有测试固定：`test/edge_case_test.c3` 里的 `test_decimal_accepts_integer_json`、
+`test_uinteger_rejects_negative`、`test_uinteger_rejects_overflow`、`test_integer_range`
+（前三条在修复前是红的，最后一条在收紧区间前是绿的——`2^31` 曾经能通过）。
+
+其余边界同样有断言：必需字段写 `null` → `DECODE_ERROR`；可选字段写 `null` → `present && is_null`，编码回 `null`；
+未知枚举值（`severity: 99`）原样保留而不是归零；`Content-Length` 必须按 **UTF-8 字节数**计，按字符数计的帧
+截出来的体解析不过。
+
+## 帧协议（`src/lsp_rpc.c3`）
+
+`lsp_types` 只描述负载，`lsp_rpc` 负责 `Content-Length` 分帧：
+
+```c3
+String wire = lsp_rpc::encode(tmem, body);                     // "Content-Length: N\r\n\r\n" + body
+String typed = lsp_rpc::encode_typed(tmem, body, lsp_rpc::JSONRPC_MEDIA_TYPE);
+
+usz cursor = 0;
+lsp_rpc::Frame? f = lsp_rpc::next_frame(buffer, &cursor);
+switch (catch err = f) { ... }
+```
+
+- 流式语义：缓冲区不完整不是错误，返回 `faultdef NEED_MORE_DATA`，调用方补数据后重试，游标不动。
+- 头名大小写不敏感（`content-length` 合法），未知头被忽略，缺 `Content-Length` → `MISSING_LENGTH`，
+  非数字或负数 → `BAD_LENGTH`，没有冒号的行 → `MALFORMED_HEADER`。
+- `Content-Type` 缺省时，`Frame.content_type` 报协议默认值 `application/vscode-jsonrpc; charset=utf-8`，
+  不是空串——规范规定对端必须按这个默认值理解。
+- 长度先比后加（`content_length > buf.len - body_at`），`Content-Length` 报到 `usize.max` 也不会整数回绕成"完整帧"。
+- 切片一律用"起点 + 长度"形式（`buf[start : len]`），避免 C3 里 `..` 是闭区间导致的越界。
+
+## 测试策略
+
+四层，全部是 `@test`，`c3c test` 一把跑完：
+
+1. **生成式往返（439 个）**：对每个可构造的类型，`blank_*` → `to_object` → `json::marshal` → `json::parse` →
+   `decode_*` → `to_object` → `marshal`，比对两次 JSON 文本完全一致。这层保证"编码器和解码器互为逆"，
+   任何字段名、可选性、tag 处理错误都会被抓到。88 个类型被跳过（`LSPAny` 之外含 DOM 指针、或依赖 `SelectionRange`
+   递归指针等无法用 `blank_*` 造出稳定实例的），跳过原因写在生成器里。
+2. **行为测试（14 个，`test/spec_test.c3`）**：三态（缺键 / null / 有值）、`Field` 方法族与 `Maybe`、`InitializeParams`
+   的 or 字段与 `workspaceFolders` 变体、缺失必需键报 `MISSING_FIELD`、or 变体判别、literal 变体、map、诊断结构、
+   字符串枚举开放集合、`SelectionRange` 递归、`LSPAny` 透传、`blank_*` 不变量、方法表查询。
+3. **对抗性测试（13 个，`test/edge_case_test.c3`）**：真实客户端会发、但"干净往返"测不到的东西——整数写进 `decimal`、
+   `integer` / `uinteger` 的两端边界（`±2^31`、`2^31-1` 接受，越界拒绝）、浮点写进 `integer`、必需键为 `null`、
+   未知枚举值、`DocumentFilter` 三个变体的判别、UTF-8 消息与 `Content-Length` 字节数、`Content-Type` 带 charset、
+   长度前导零 / 空白 / 负数 / 接近 `usize.max`，以及一份完整的 `textDocument/publishDiagnostics` 负载
+   （`code` / `codeDescription` / `tags` / `relatedInformation` / `data` 全带）解→编→再解。
+4. **帧协议测试（8 个，`test/rpc_test.c3`）**：编码形状、带 `Content-Type` 往返、半包（头不全 / 体不全）、
+   缺长度 / 坏长度 / 坏头行、小写头名、多帧流（顺序、游标、残缺尾巴不计数）。
+
+第 1 层管"形状对"，第 2、3 层管"语义对"，而 `tools/audit.py` 管第 1 层到不了的地方：它不跑 C3，
+直接拿生成结果和 metaModel 对表——每个结构的扁平化属性集合与可选性必须完全相等，每个枚举的每个取值必须在场，
+方法表必须恰好覆盖 95 个方法，1054 个编解码函数必须都带文档块并写明 `@return`，每个整数成员必须有对应的 `@require`，
+文档里不许出现 `<summary>` 一类的 XML 标签、`//!` 假注释或反引号描述。
+结果是 `387/387 结构、40 枚举、95 方法、1054 文档、10 个整数联合变体全部设防、0 差异`。
+
+## 与 gen-lsp-types 的差异
+
+| 方面 | gen-lsp-types (Rust) | 本仓库 (C3) |
+| --- | --- | --- |
+| 可选字段 | `Option<Option<T>>` | `Field{T}`：`present` / `is_null` / `value` + 方法族 |
+| 联合类型 | `#[serde(untagged)]` enum | `struct` + `kind` tag 枚举 + 每变体一字段，解码按必需键数降序试探 |
+| 字符串枚举 | 真 enum + `Unknown(String)` 兜底 | `alias = String` + 常量（开放集合，不丢信息） |
+| 整数枚举 | newtype + 常量 | `constset` |
+| URI | `Uri` newtype 包 `String` | `alias = String` |
+| 编解码 | serde derive | 生成 `T.to_object(&self, Allocator)` + `decode_t(Allocator, Object*)` |
+| JSON 表示 | `serde_json::Value` | `std::collections::object` 的 `Object*` DOM |
+| 递归类型 | 天然可 `Box` | 值语义会无限大，唯一成环的 `SelectionRange` 用指针 |
+| 构造便利 | `Default` 派生 | `blank_<snake>(Allocator)`（map 初始化、必需字段递归填充） |
+| 方法元数据 | 常量 | `method_kind(String)` + `method_info(MethodKind)` |
+| 分帧 | 依赖 tower-lsp / 传输层 | 额外自带 `lsp_rpc`（`Content-Length` 帧编解码） |
+
+两个实现取舍：
+
+1. **不用 std 的反射 marshalling**。`json::marshal` 会把结构体所有成员都写出来，无法表达"这个可选键没出现"，
+   所以逐类型生成 `to_object` / `decode_*`。
+2. **decode 是自由函数**。C3 方法首参必须是自身类型，`fn InitializeParams? InitializeParams.from_object(...)` 被编译器拒绝，
+   因此解码入口是 `fn InitializeParams? decode_initialize_params(Allocator a, Object* _o)`。
+
+## 规模（metaModel 3.18.0）
+
+| 类别 | 数量 |
+| --- | --- |
+| `struct`（`extends` / `mixins` 已扁平化） | 387 |
+| 匿名 `or` 类型（struct + `...Kind` tag 枚举） | 137 |
+| `constset`（整数枚举） | 25 |
+| `alias` 合计 | 26（21 个 `= String`，含字符串枚举与 `DocumentUri` / `Uri` / `RegExp`；5 个结构化别名，如 `LSPArray = Object*`） |
+| 字符串枚举常量 | 233 |
+| `tuple` | 1 |
+| 空对象 `literal` | 2 |
+| `blank_*` 构造函数 | 527 |
+| 编解码函数的文档块（`to_object` + `decode_*`） | 1054 |
+| `@require` 契约 | 38（24 个标量字段 + 3 个 `uinteger[]` + 11 个联合变体） |
+| 生成式往返测试 | 439（跳过 88） |
+
+继承注意点：`CreateFile` / `RenameFile` / `DeleteFile` 的 `kind` 与 `ResourceOperation` 重复且类型不同，
+生成器保留结构体自己的定义（重新生成时打印 3 条 note）。
+
+## 重新生成
+
+```bash
+python tools/generate.py                    # 读 tools/metaModel.json
+python tools/generate.py path/to/metaModel.json
+python tools/generate.py --self-test        # 只检查保留字表与标识符映射，不写文件
+python tools/audit.py [path/to/metaModel.json]   # 生成后核对结构、枚举、方法表、文档格式与契约，有差异则退出码 1
+python tools/verify_contracts.py [--c3c PATH]    # 编译并运行两个探针，确认 @require 真的会 abort
+c3c docgen                                      # 文档解析自检，产出 docs.html（可用 --json 逐条核对）
+```
+
+生成器单文件、只用标准库，流程：
+
+1. 注册所有匿名 `or` / `tuple` / `literal` 并分配唯一名字（重名追加序号）；
+2. 扁平化 `extends` + `mixins`（同名属性自有定义优先，并打印 note）；
+3. 构造"按值包含"图并 DFS 找环，环上字段降级为指针；
+4. 输出 `src/lsp_types.c3`（声明、文档注释、`blank_*`、方法表）、`src/lsp_codec.c3`（编解码 + 文档块 + `@require` 契约）、
+   `test/generated_roundtrip_test.c3`（往返测试）、`test/keyword_escape_test.c3`（保留字表编译检查）。
+
+metaModel 来源：
+
+```
+https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaModel.json
+```
+
+升到 3.19 只需换 `tools/metaModel.json` 再跑一遍。
+
+## 已知限制
+
+- 不做 schema 校验：解码只检查必需键、JSON 基本类型、`integer` / `uinteger` 的规范区间与枚举数值；语义约束
+  （`range.start <= range.end`、`character` 不超过行尾、URI 格式）不在范围内。
+- 编码侧的区间靠 `@require` 契约，只在 safe / debug 构建生效；`--safe=no` 时契约被编掉，
+  那时把 `line` 设成 `3000000000` 仍会写出超规范值。要连 release 都拦住，只能把 `to_object` 改成返回可选值。
+- 字符串枚举不校验取值（开放集合），整数枚举的未知值也原样保留——LSP 的枚举是可扩展的，解码比报错更合适。
+- or 变体判别是"必需键齐全 + JSON 类型匹配"的启发式，必填键集合完全相同的两个变体按 metaModel 顺序决胜。
+- `LSPAny` 是 DOM 指针，生命周期跟随传入的 `Allocator`，解码时要保证分配器活得比数据久。
+- 只有单条消息的帧编解码，没有 JSON-RPC 的批量数组、`$/cancelRequest` 之类的会话状态机。
+- `blank_*` 造出的是"能编码出去的最小实例"，不是语义上有意义的默认值（比如 `Position` 是 `{0,0}`）。
+
+## 许可与归属
+
+本仓库以 MIT 许可发布，全文见 [`LICENSE`](LICENSE)。
+
+- LSP metaModel 数据来自 microsoft/vscode-languageserver-node（MIT）。
+- 设计参照 ribru17/gen-lsp-types（MIT）。
+- 生成产物（`src/lsp_types.c3`、`src/lsp_codec.c3`、`test/generated_roundtrip_test.c3`、`test/keyword_escape_test.c3`）
+  由 `tools/generate.py` 产出，同样在 MIT 条款下使用；重新生成不改变许可。
+- 标准库 API 的用法参照 C3 0.8.6 自带文档与 `lib/std`（MIT）。
