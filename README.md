@@ -12,7 +12,7 @@
 
 ```
 c3-lsp-types/
-├─ project.json                    # targets: lsp-types (static-lib) / example (executable)
+├─ project.json                    # targets: lsp-types (static-lib) / example / uri-demo (executables)
 ├─ src/
 │  ├─ lsp_types.c3                 # 类型、常量、枚举、文档注释、blank_*、method 表
 │  ├─ lsp_codec.c3                 # to_object / decode_* 编解码，带文档注释与 @require 契约
@@ -27,7 +27,8 @@ c3-lsp-types/
 │  ├─ since_attr_test.c3            # 8 个 @Since 反射测试（类型级 / 成员级 / 编译期分支 / 裸版本号）
 │  └─ keyword_escape_test.c3         # 生成器产出：保留字转义的真编译检查
 ├─ examples/
-│  └─ initialize_demo.c3            # 可运行 demo：帧 → 解码 → 构造 → 编码
+│  ├─ initialize_demo.c3            # 可运行 demo：帧 → 解码 → 构造 → 编码
+│  └─ uri_document_table.c3         # 可运行 demo：文档表 + didChange + publishDiagnostics
 └─ tools/
    ├─ generate.py                   # 生成器（纯 python 标准库，无第三方依赖）
    ├─ audit.py                      # 结构审计：生成结果 vs metaModel 逐字段比对
@@ -43,6 +44,7 @@ c3-lsp-types/
 c3c build lsp-types               # out/lsp-types.lib + out/headers/
 c3c test                          # 收集所有 @test 并运行：510 passed, 0 failed
 c3c build example && ./out/example.exe
+c3c build uri-demo && ./out/uri-demo.exe
 c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
 python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 4 信封 / 文档格式 / @since/@Since，0 差异
 python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
@@ -68,7 +70,7 @@ problems: 0
 contracts verified: 2^31-1 encodes, 3e9 aborts on the @require
 ```
 
-六条命令都是 0 error、0 warning。
+上述命令全部 0 error、0 warning。
 
 `out/example.exe` 的真实输出：
 
@@ -77,7 +79,7 @@ framed 117 bytes of payload
 initialize is a request: params InitializeParams -> result InitializeResult
 client pid = 4242
 root uri = file:///work
-result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.5.0"}}
+result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.5.1"}}
 reply = 178 bytes, jsonrpc 2.0, id echoed
 ```
 
@@ -140,6 +142,41 @@ c3c build c3_lsp_types        # -> out/c3_lsp_types.c3l（约 220 KB）
 
 target 名只能用小写字母、数字和下划线（`c3c` 会拒绝 `c3-lsp-types` 这种带连字符的名字），
 所以包名是 `c3_lsp_types`，模块名仍是 `lsp_types`。
+
+### 一条最小服务端闭环：文档表 + 诊断
+
+`examples/uri_document_table.c3`（`c3c build uri-demo && ./out/uri-demo.exe`）把 URI 别名放进真实回路：
+帧 → `didOpen` 解码 → `HashMap{DocumentUri, TextDocumentItem}` → `didChange` 全量同步 →
+组 `publishDiagnostics` → 重新编码成帧。
+
+因为 `alias` 是透明的，整条链路上没有一次 URI 转换：`uri.starts_with("file:///")`、`uri[8..]`、
+`docs.get_ref("file:///work/a.c3")` 都是直接在 `String` 上做。
+
+```
+textDocument/didOpen
+  open work/a.c3 (c3) v1, 34 bytes
+  <- 1 diagnostics, 336-byte frame
+     {"diagnostics":[{"severity":4,"range":{"start":{"line":1,"character":3},"end":{"line":1,"character":7}},"message":{"value":"**TODO** left in the buffer.","kind":"markdown"},"source":"uri-document-table"}],"uri":"file:///work/a.c3","version":1}
+textDocument/didChange
+  changed work/a.c3 -> v2
+  <- 0 diagnostics, 149-byte frame
+     {"diagnostics":[],"uri":"file:///work/a.c3","version":2}
+textDocument/didOpen
+  rejected untitled:Untitled-1: not a file: URI
+table holds file:///work/a.c3 v2
+```
+
+这个例子踩到的四个点，写 server 时都会遇到：
+
+| 现象 | 原因 | 写法 |
+| --- | --- | --- |
+| `Diagnostic.message` 不能直接赋 `String` | metaModel 里是 `string \| MarkupContent`，生成成带 `kind` 的包装结构体 | 先 `.kind = DiagnosticMessageKind.MARKUP_CONTENT`，再填对应成员 |
+| `severity` / `source` / `version` 进不了结构体字面量 | 可选成员是 `Field{T}` | 先建字面量，再 `d.severity.set(...)` |
+| `docs.get(...)` 不能当 `bool` | 返回 `T?`，不是 `T` | `?? null` 或 `@ok(...)`；要就地改文档用 `get_ref` |
+| 返回 `Diagnostic[] one = { d };` 后读到全 0 或垃圾 | C3 的数组字面量是**栈**数组，函数返回即失效 | `mem::new_array(Diagnostic, 1)` 显式分配到堆 |
+
+最后一条不是本库的约束，是 C3 语义；但解码出来的值动辄是几百字节的结构体，
+拿栈数组当返回值很容易只在小输入下"看起来对"。
 
 ### 方法表：字符串 -> 类型化调度
 
@@ -699,6 +736,8 @@ https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaM
   而本项目没有 `@export`（把 1054 个函数导成 C ABI 没有意义），实测往 `lsp_rpc` 里塞一个 400 字节的未引用字符串，
   产物字节数一点没变。分发请用 `out/c3_lsp_types.c3l`（source lib）；`.lib` 只当"整库能编过"的检查。
 - `blank_*` 造出的是"能编码出去的最小实例"，不是语义上有意义的默认值（比如 `Position` 是 `{0,0}`）。
+- 编辑器侧的 URI 校验（scheme、百分号编码、Windows 盘符、`file:///C:/` 与 `file:///c%3A/` 的等价）
+  不做：`DocumentUri` 只是 `String`，要在服务端入口自己写一次归一化。
 
 ## 许可与归属
 
