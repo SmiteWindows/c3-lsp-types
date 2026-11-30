@@ -240,6 +240,13 @@ def doc_block(doc, indent="", since=None):
     * a custom annotation needs a string argument, so the version is quoted:
       `@since "3.16.0"`. Anything after the version on the same line is prose.
 
+    This block is documentation only. 0.8.6 accepts `@`-prefixed directives here
+    no matter what they look like, but it does not resolve them, so an attribute
+    written inside never becomes a tag; the tag that reflection reads is emitted
+    next to the declaration itself. Versions that only appear inside someone's
+    documentation text stay here, and so does every `@since` of an alias, which
+    has nowhere else to live.
+
     Tags C3 has no place for (`@deprecated`, `@proposed`, ...) are flattened into
     plain text rather than becoming annotations.
     """
@@ -753,7 +760,13 @@ class Emit:
         out = []
         out.extend(doc_block(st.get("documentation"), since=st.get("since")))
         props = self.g.flat_props(name)
-        out.append(f"struct {name}")
+        # The tag has to sit on the declaration: an attribute written inside the doc
+        # block is documentation the compiler does not resolve, so it would never
+        # reach `T::get_tag("since")`. The doc block keeps the `@since` annotation
+        # for docgen, and tools/audit.py checks the two agree.
+        sver, _ = split_since(st.get("since"))
+        since_attr = f' @Since("{sver}")' if sver else ""
+        out.append(f"struct {name}{since_attr}")
         out.append("{")
         if not props:
             out.append("\tchar _reserved;  // zero-sized structs are not allowed")
@@ -764,10 +777,13 @@ class Emit:
             c3 = self.g.c3_type(p["type"])
             if self.g.field_is_ptr(name, p["type"]):
                 c3 += "*"
-            if p.get("optional"):
-                out.append(f'\tField{{{c3}}} {fname} @Json("{self.escape_string(p["name"])}");')
-            else:
-                out.append(f'\t{c3} {fname} @Json("{self.escape_string(p["name"])}");')
+            # The property's own version rides on the member, where reflection can
+            # reach it: `$reflect(T.member).get_tag("since")`. The prose line above
+            # stays because docgen does not surface member attributes.
+            pver, _ = split_since(p.get("since"))
+            since_attr = f' @Since("{pver}")' if pver else ""
+            prefix = f"Field{{{c3}}}" if p.get("optional") else c3
+            out.append(f'\t{prefix} {fname} @Json("{self.escape_string(p["name"])}"){since_attr};')
         out.append("}")
         out.append("")
         self.decls.extend(out)
@@ -804,7 +820,13 @@ class Emit:
                         "the metaModel does not declare.")
             doc = f"{doc}\n\n{note}" if doc else note
             out.extend(doc_block(doc, since=e.get("since")))
-            out.append(f"constset {name}")
+            # A constset does not pick up attributes from its doc block (measured on
+            # 0.8.6: the tag silently disappears), so the tag goes after the name and
+            # the doc block keeps the `@since` annotation for the rendered docs. The
+            # two are cross-checked by the audit.
+            ever, _ = split_since(e.get("since"))
+            since_attr = f' @Since("{ever}")' if ever else ""
+            out.append(f"constset {name}{since_attr}")
             out.append("{")
             for i, v in enumerate(e["values"]):
                 if v.get("documentation") or v.get("since"):
@@ -889,7 +911,9 @@ class Emit:
             out.append(f"\t{k},")
         out.append("}")
         out.append("")
-        out.append(f"struct {name}")
+        over, _ = split_since(meta.get("since"))
+        since_attr = f' @Since("{over}")' if over else ""
+        out.append(f"struct {name}{since_attr}")
         out.append("{")
         out.append(f"\t{tag} kind;")
         for v, k, fname, vptr in decls:
@@ -1634,6 +1658,35 @@ class Emit:
             " object of its own, it is written as the object of its active variant.",
             "*>",
             "attrmacro @Json(key) = @tag(\"json\", key);",
+            "",
+            "<*",
+            " Protocol version that introduced a declaration or a member.",
+            "",
+            " `@Since(\"3.17.0\")` is an attribute macro for `@tag(\"since\", \"3.17.0\")`.",
+            " The compiler keeps it and reflection reads it:",
+            "",
+            " - `T::get_tag(\"since\")` for a struct, enum or constset.",
+            " - `$reflect(T.member).get_tag(\"since\")` for a member, and `.has_tag` to test.",
+            "",
+            " That is the difference from the plain `@since \"3.17.0\"` annotation, which is",
+            " documentation the compiler drops. The two are written together and must",
+            " agree: the annotation renders in docgen, the tag is what code can read.",
+            "",
+            " The tag always goes on the declaration line, never inside the doc block: on",
+            " 0.8.6 an attribute written in a doc block is accepted and silently ignored,",
+            " so a tag placed there reads as absent rather than as an error. Measured",
+            " placement, by kind:",
+            "",
+            " - `struct Foo @Since(\"3.16.0\")`, also for an untagged-union wrapper.",
+            " - `enum Foo @Since(\"3.15.0\")` and `constset Foo @Since(\"3.15.0\")`.",
+            " - a member, after its `@Json` key.",
+            " - an alias takes no attribute at all (`@tag` is not a valid alias attribute),",
+            "   so an alias keeps only the annotation.",
+            "",
+            " Types are tagged, their codec functions are not: a function's version is the",
+            " version of the type it encodes, and nothing reads a function tag.",
+            "*>",
+            "attrmacro @Since(version) = @tag(\"since\", version);",
             "",
             "<*",
             " Presence- and null-aware optional value.",

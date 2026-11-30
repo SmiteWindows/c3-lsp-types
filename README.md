@@ -24,6 +24,7 @@ c3-lsp-types/
 │  ├─ rpc_test.c3                   # 12 个帧协议测试（含批量拒绝）
 │  ├─ json_attr_test.c3             # 5 个 @Json 线名测试（编译期覆盖、键名文本、与 codec 一致）
 │  ├─ message_test.c3               # 16 个信封测试（id 类型、result/error 二选一、null id、跨帧往返）
+│  ├─ since_attr_test.c3            # 8 个 @Since 反射测试（类型级 / 成员级 / 编译期分支 / 裸版本号）
 │  └─ keyword_escape_test.c3         # 生成器产出：保留字转义的真编译检查
 ├─ examples/
 │  └─ initialize_demo.c3            # 可运行 demo：帧 → 解码 → 构造 → 编码
@@ -40,22 +41,22 @@ c3-lsp-types/
 
 ```bash
 c3c build lsp-types               # out/lsp-types.lib + out/headers/
-c3c test                          # 收集所有 @test 并运行：502 passed, 0 failed
+c3c test                          # 收集所有 @test 并运行：510 passed, 0 failed
 c3c build example && ./out/example.exe
 c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
-python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 4 信封 / 文档格式 / @since，0 差异
+python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 4 信封 / 文档格式 / @since/@Since，0 差异
 python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
 ```
 
 当前状态（可复现）：
 
 ```
-502 tests run.
-Test Result: PASSED: 502 passed, 0 failed, 0 skipped.
+510 tests run.
+Test Result: PASSED: 510 passed, 0 failed, 0 skipped.
 
 codec functions documented: 1054
 unions with integer arms guarded: 10
-@since annotations: 588 (185 codec docs on versioned structs)
+@since annotations: 588 (203 declaration tags, 183 member tags, 186 codec docs on versioned structs)
 envelope builders checked: 4; envelope types in generated code: 0
 structures checked: 387/387
 @Json wire keys: 1095 members, 527 codecs cross-checked
@@ -76,7 +77,7 @@ framed 117 bytes of payload
 initialize is a request: params InitializeParams -> result InitializeResult
 client pid = 4242
 root uri = file:///work
-result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.4.0"}}
+result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.5.0"}}
 reply = 178 bytes, jsonrpc 2.0, id echoed
 ```
 
@@ -343,6 +344,69 @@ $endforeach
   读具体键名要靠反射）；`test/json_attr_test.c3` 用编译期 `$error` 证明"每个属性都有非空注解"，
   并用运行时断言证明 codec 写的正是这些键。
 
+### 版本：`@Since`
+
+metaModel 给类型和属性都标了"哪个协议版本引入的"。注解管文档、tag 管代码，两者都写，`tools/audit.py` 强制它们与 metaModel 三方一致：
+
+```c3
+<*
+ Represents programming constructs like functions or constructors in the context
+ of call hierarchy.
+
+ @since "3.16.0"
+*>
+struct CallHierarchyItem @Since("3.16.0")
+{
+	...
+	// Since 3.17.0
+	Field{String} collapsed_text @Json("collapsedText") @Since("3.17.0");
+}
+
+attrmacro @Since(version) = @tag("since", version);
+```
+
+读法（两处都是编译期常量，没有运行开销）：
+
+```c3
+$if CallHierarchyItem.has_tag("since"):                    // 类型级：T::has_tag / T::get_tag
+    String v = (String)CallHierarchyItem::get_tag("since");// "3.16.0"
+$endif
+
+$if $reflect(FoldingRange.collapsed_text).has_tag("since"):
+    String m = (String)$reflect(FoldingRange.collapsed_text).get_tag("since");  // "3.17.0"
+$endif
+```
+
+**为什么写两份**：`@since "3.16.0"` 是文档注解，编译器丢掉它，只有 docgen 渲染；`@Since("3.16.0")` 落成
+`@tag("since", "3.16.0")`，反射能读，但 docgen 不输出成员属性（实测：`docgen --json` 里 `types[].members[]`
+只有 `name` / `type`，`attrdefs` 只列属性宏本身，不列每个成员的 tag）。
+
+**能挂 tag 的位置是实测出来的**，0.8.6 的行为和直觉不同：
+
+| 声明 | 位置 | 说明 |
+| --- | --- | --- |
+| struct / 联合包装 | `struct X @Since("v")` | 写进 `<* ... *>` **不生效**：编译器接受这行、静默丢弃，读出来是"没有 tag" |
+| enum / constset | `enum X @Since("v")` / `constset X @Since("v")` | 同上，必须写在声明行 |
+| 成员 | 声明行，跟在 `@Json` 之后 | 未挂 tag 时直接 `get_tag` 编译报错（`always check with '.has_tag(...)'`），须先 `has_tag` |
+| alias | —— | `@tag` 不是合法 alias 属性（`'@tag' is not a valid alias attribute`），13 个带版本的别名只留注解 |
+
+数量：**203 个声明带 tag**（192 个 struct + 11 个整数枚举）、**183 个成员带 tag**、13 个带版本的 alias 只有注解；
+588 处 `@since` 注解的其余部分分布在 1054 个 codec 函数文档里——函数不加 tag，它编码的类型的版本已经写在该类型上，
+没有读者。
+
+三个刻意的取舍：
+
+- **只给 metaModel 的 `since` 打 tag。** `ServerInfo` 的实体 `since` 是 `"3.18.0 ServerInfo type name added."`，
+  正文里另有一行 3.15.0；同名 tag 只能有一个值，所以正文里的版本留在注解中。
+- **版本先规范化。** metaModel 有四种写法：`"3.16.0"`、`"3.16.0."`、`"version 3.12.0"`、`"3.17.0 - support for ..."`。
+  生成器和审计共用同一个 `split_since()`，tag 里永远只有版本号——带句点或带说明的 tag 永远匹配不上协商版本。
+- **成员保留散文行。** docgen 不显示成员属性，所以成员的版本另写成上一行注释 `// Since 3.17.0`；审计要求它等于
+  tag、等于 metaModel。`WorkspaceClientCapabilities.fileOperations` 这类只在正文写 "Since 3.16.0"、没有
+  `since` 字段的属性，审计只允许出现 metaModel 亲口说过的版本，凭空加版本会报错。
+
+`test/since_attr_test.c3` 用 8 个测试覆盖：类型级 tag、constset tag、无版本类型确实"没有 tag"、成员 tag、
+可选包装（`Field{T}`）成员 tag、联合包装 tag、编译期 `$if` 分支、以及"每个 tag 都是裸版本号（带点、无空格）"。
+
 ### 错误处理
 
 解码器返回 `T?`，失败时抛出 `DECODE_ERROR` / `MISSING_FIELD` / `TYPE_MISMATCH`（定义在 `lsp_types.c3` 的 `faultdef`）：
@@ -501,7 +565,7 @@ Object* req  = lsp_rpc::request_message(tmem, id, lsp_types::METHOD_INITIALIZE, 
 
 ## 测试策略
 
-五层，全部是 `@test`，`c3c test` 一把跑完：
+五层加反射，全部是 `@test`，`c3c test` 一把跑完（510 个）：
 
 1. **生成式往返（439 个）**：对每个可构造的类型，`blank_*` → `to_object` → `json::marshal` → `json::parse` →
    `decode_*` → `to_object` → `marshal`，比对两次 JSON 文本完全一致。这层保证"编码器和解码器互为逆"，
@@ -524,14 +588,21 @@ Object* req  = lsp_rpc::request_message(tmem, id, lsp_types::METHOD_INITIALIZE, 
    `id: null` 归为 `UNKNOWN` 并能原样写回；带引号、反斜杠、制表符、换行与多字节字符的 id 经帧往返字节不变；
    `$/cancelRequest` 的 params 与请求 id 直接可比；`UNKNOWN` 永远不等于真实 id；四种信封都写 `jsonrpc: "2.0"`。
 
-第 1 层管"形状对"，第 2、3 层管"语义对"，而 `tools/audit.py` 管第 1 层到不了的地方：它不跑 C3，
+6. **注解反射（8 个，`test/since_attr_test.c3`）**：`@Since` 到底有没有落成 tag，只有读一次才知道——`CallHierarchyPrepareParams`
+   读出 3.16.0、`DiagnosticTag` 读出 3.15.0、`Range` 确认没有 tag、成员 `FoldingRange.collapsed_text` 读出 3.17.0、
+   可选成员 `InitializeParams.locale` 读出 3.16.0、联合包装 `DocumentFilter` 读出 3.17.0、`$if ... has_tag` 编译期分支可用、
+   `ServerInfo` 这类"实体版本带说明"的 tag 里只有裸版本号（无空格）。
+
+第 1 层管"形状对"，第 2、3 层管"语义对"，第 6 层管"文档里写的版本在代码里真的读得到"，而 `tools/audit.py` 管第 1 层到不了的地方：它不跑 C3，
 直接拿生成结果和 metaModel 对表——每个结构的扁平化属性集合与可选性必须完全相等，每个枚举的每个取值必须在场，
 方法表必须恰好覆盖 95 个方法，1054 个编解码函数必须都带文档块并写明 `@return`，每个整数成员必须有对应的 `@require`，
 文档里不许出现 `<summary>` 一类的 XML 标签、`//!` 假注释或反引号描述。
+`@Since` 另有五条：带版本的声明必须有 tag 且版本相等、没有版本的不许有 tag、alias 不许有 tag、tag 不许写在文档块里、
+成员的 tag 与散文行都必须是 metaModel 说过的那个版本。
 信封另有两组规则：生成的 `lsp_types.c3` 里不许出现四个信封类型名或 `jsonrpc` 字面量（base protocol 不属于 metaModel），四个构造器必须各写 `jsonrpc`、`result` 与 `error` 严格二选一、通知既不许写 `id` 也不许调 `write_to`，`RequestId.write_to` 的三个 tag 必须都落笔到 `id` 成员。
 它还核两件"文档与代码必须同源"的事：每个封闭整数枚举的判值函数列出的值必须与 metaModel 完全一致且确有解码点调用它，每个解码函数体里 `return X~` 出现的 fault 必须写在自己的 `@return?` 里。
 
-结果是 `387/387 结构、1095 个 @Json 线名、40 枚举（22 封闭设防 / 3 开放放行）、95 方法、1054 文档、10 个整数联合变体全部设防、4 个信封构造器、0 差异`。
+结果是 `387/387 结构、1095 个 @Json 线名、203 个声明 tag + 183 个成员 tag、40 枚举（22 封闭设防 / 3 开放放行）、95 方法、1054 文档、10 个整数联合变体全部设防、4 个信封构造器、0 差异`。
 
 ## 与 gen-lsp-types 的差异
 
@@ -574,7 +645,8 @@ Object* req  = lsp_rpc::request_message(tmem, id, lsp_types::METHOD_INITIALIZE, 
 | 编解码函数的文档块（`to_object` + `decode_*`） | 1054 |
 | `@Json` 成员注解（JSON 线名） | 1095 |
 | 封闭整数枚举的判值函数（`<name>_is_declared`） | 22（47 处解码点调用；3 个开放集合不设防） |
-| `@since` 自定义注解 | 588（220 处类型声明 + 368 处编解码函数） |
+| `@since` 文档注解 | 588（203 处类型声明 / 183 处成员散文 / 186 处编解码函数） |
+| `@Since` 成员 tag（可反射的版本） | 203 个声明 + 183 个成员 |
 | `@require` 契约 | 38（24 个标量字段 + 3 个 `uinteger[]` + 11 个联合变体） |
 | 手写信封构造器（`lsp_rpc`） | 4（request / response / error / notification） |
 | 生成式往返测试 | 439（跳过 88） |
@@ -617,6 +689,8 @@ https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaM
   那时把 `line` 设成 `3000000000` 仍会写出超规范值。要连 release 都拦住，只能把 `to_object` 改成返回可选值。
 - 字符串枚举不校验取值（开放集合），整数枚举的未知值也原样保留——LSP 的枚举是可扩展的，解码比报错更合适。
 - or 变体判别是"必需键齐全 + JSON 类型匹配"的启发式，必填键集合完全相同的两个变体按 metaModel 顺序决胜。
+- `@Since` 只能在 C3 允许的位置成为 tag：13 个带版本的 alias 与全部 codec 函数只有 `@since` 文档注解，反射读不到；
+  docgen 也不渲染成员级属性，成员的具体版本要看 `// Since x` 那行散文，或者用 `$reflect(T.m).get_tag("since")` 在代码里读。
 - `LSPAny` 是 DOM 指针，生命周期跟随传入的 `Allocator`，解码时要保证分配器活得比数据久。
 - 批量数组按规范拒绝、信封与请求 id 已有，缺的是**会话状态机**：不跟踪 pending 请求、不区分 `initialize` 前后、
   不自动回 `-32800`。`$/cancelRequest` 需要调用方自己的 pending 表配合 `RequestId.equals` 处理——库不代发响应，
@@ -635,3 +709,4 @@ https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaM
 - 生成产物（`src/lsp_types.c3`、`src/lsp_codec.c3`、`test/generated_roundtrip_test.c3`、`test/keyword_escape_test.c3`）
   由 `tools/generate.py` 产出，同样在 MIT 条款下使用；重新生成不改变许可。
 - 标准库 API 的用法参照 C3 0.8.6 自带文档与 `lib/std`（MIT）。
+

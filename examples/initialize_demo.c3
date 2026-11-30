@@ -67,7 +67,7 @@ fn void main()
 
 	ServerInfo server_info;
 	server_info.name = "c3-lsp-types";
-	server_info.version.set("0.4.0");
+	server_info.version.set("0.5.0");
 	result.server_info.set(server_info);
 
 	String response = json::marshal_try(tmem, result.to_object(tmem))!!;
@@ -80,3 +80,4 @@ fn void main()
 	io::printfn("reply = %d bytes, jsonrpc %s, id echoed",
 		wire_reply.len, reply.get_string("jsonrpc")!!);
 }
+

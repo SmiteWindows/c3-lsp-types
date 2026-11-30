@@ -51,6 +51,35 @@ excuse DECODE_ERROR, MISSING_FIELD, TYPE_MISMATCH;
 attrmacro @Json(key) = @tag("json", key);
 
 <*
+ Protocol version that introduced a declaration or a member.
+
+ `@Since("3.17.0")` is an attribute macro for `@tag("since", "3.17.0")`.
+ The compiler keeps it and reflection reads it:
+
+ - `T::get_tag("since")` for a struct, enum or constset.
+ - `$reflect(T.member).get_tag("since")` for a member, and `.has_tag` to test.
+
+ That is the difference from the plain `@since "3.17.0"` annotation, which is
+ documentation the compiler drops. The two are written together and must
+ agree: the annotation renders in docgen, the tag is what code can read.
+
+ The tag always goes on the declaration line, never inside the doc block: on
+ 0.8.6 an attribute written in a doc block is accepted and silently ignored,
+ so a tag placed there reads as absent rather than as an error. Measured
+ placement, by kind:
+
+ - `struct Foo @Since("3.16.0")`, also for an untagged-union wrapper.
+ - `enum Foo @Since("3.15.0")` and `constset Foo @Since("3.15.0")`.
+ - a member, after its `@Json` key.
+ - an alias takes no attribute at all (`@tag` is not a valid alias attribute),
+   so an alias keeps only the annotation.
+
+ Types are tagged, their codec functions are not: a function's version is the
+ version of the type it encodes, and nothing reads a function tag.
+*>
+attrmacro @Since(version) = @tag("since", version);
+
+<*
  Presence- and null-aware optional value.
 
  LSP's schema distinguishes three states for an optional property: the key is
@@ -382,7 +411,7 @@ struct FoldingRange
 	// will be chosen by the client.
 	//
 	// Since 3.17.0
-	Field{String} collapsed_text @Json("collapsedText");
+	Field{String} collapsed_text @Json("collapsedText") @Since("3.17.0");
 }
 
 struct FoldingRangeRegistrationOptions
@@ -476,7 +505,7 @@ struct WorkDoneProgressCancelParams
 
  @since "3.16.0"
 *>
-struct CallHierarchyPrepareParams
+struct CallHierarchyPrepareParams @Since("3.16.0")
 {
 	// The text document.
 	TextDocumentIdentifier text_document @Json("textDocument");
@@ -492,7 +521,7 @@ struct CallHierarchyPrepareParams
 
  @since "3.16.0"
 *>
-struct CallHierarchyItem
+struct CallHierarchyItem @Since("3.16.0")
 {
 	// The name of this item.
 	String name @Json("name");
@@ -519,7 +548,7 @@ struct CallHierarchyItem
 
  @since "3.16.0"
 *>
-struct CallHierarchyRegistrationOptions
+struct CallHierarchyRegistrationOptions @Since("3.16.0")
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
@@ -535,7 +564,7 @@ struct CallHierarchyRegistrationOptions
 
  @since "3.16.0"
 *>
-struct CallHierarchyIncomingCallsParams
+struct CallHierarchyIncomingCallsParams @Since("3.16.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -550,7 +579,7 @@ struct CallHierarchyIncomingCallsParams
 
  @since "3.16.0"
 *>
-struct CallHierarchyIncomingCall
+struct CallHierarchyIncomingCall @Since("3.16.0")
 {
 	// The item that makes the call.
 	CallHierarchyItem from @Json("from");
@@ -564,7 +593,7 @@ struct CallHierarchyIncomingCall
 
  @since "3.16.0"
 *>
-struct CallHierarchyOutgoingCallsParams
+struct CallHierarchyOutgoingCallsParams @Since("3.16.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -579,7 +608,7 @@ struct CallHierarchyOutgoingCallsParams
 
  @since "3.16.0"
 *>
-struct CallHierarchyOutgoingCall
+struct CallHierarchyOutgoingCall @Since("3.16.0")
 {
 	// The item that is called.
 	CallHierarchyItem to @Json("to");
@@ -592,7 +621,7 @@ struct CallHierarchyOutgoingCall
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensParams
+struct SemanticTokensParams @Since("3.16.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -606,7 +635,7 @@ struct SemanticTokensParams
 <*
  @since "3.16.0"
 *>
-struct SemanticTokens
+struct SemanticTokens @Since("3.16.0")
 {
 	// An optional result id. If provided and clients support delta updating
 	// the client will include the result id in the next semantic token request.
@@ -620,7 +649,7 @@ struct SemanticTokens
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensPartialResult
+struct SemanticTokensPartialResult @Since("3.16.0")
 {
 	uint[] data @Json("data");
 }
@@ -628,7 +657,7 @@ struct SemanticTokensPartialResult
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensRegistrationOptions
+struct SemanticTokensRegistrationOptions @Since("3.16.0")
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
@@ -649,7 +678,7 @@ struct SemanticTokensRegistrationOptions
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensDeltaParams
+struct SemanticTokensDeltaParams @Since("3.16.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -666,7 +695,7 @@ struct SemanticTokensDeltaParams
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensDelta
+struct SemanticTokensDelta @Since("3.16.0")
 {
 	Field{String} result_id @Json("resultId");
 	// The semantic token edits to transform a previous result into a new result.
@@ -676,7 +705,7 @@ struct SemanticTokensDelta
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensDeltaPartialResult
+struct SemanticTokensDeltaPartialResult @Since("3.16.0")
 {
 	SemanticTokensEdit[] edits @Json("edits");
 }
@@ -684,7 +713,7 @@ struct SemanticTokensDeltaPartialResult
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensRangeParams
+struct SemanticTokensRangeParams @Since("3.16.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -702,7 +731,7 @@ struct SemanticTokensRangeParams
 
  @since "3.16.0"
 *>
-struct ShowDocumentParams
+struct ShowDocumentParams @Since("3.16.0")
 {
 	// The uri to show.
 	Uri uri @Json("uri");
@@ -727,7 +756,7 @@ struct ShowDocumentParams
 
  @since "3.16.0"
 *>
-struct ShowDocumentResult
+struct ShowDocumentResult @Since("3.16.0")
 {
 	// A boolean indicating if the show was successful.
 	bool success @Json("success");
@@ -748,7 +777,7 @@ struct LinkedEditingRangeParams
 
  @since "3.16.0"
 *>
-struct LinkedEditingRanges
+struct LinkedEditingRanges @Since("3.16.0")
 {
 	// A list of ranges that can be edited together. The ranges must have
 	// identical length and contain identical text content. The ranges cannot overlap.
@@ -776,7 +805,7 @@ struct LinkedEditingRangeRegistrationOptions
 
  @since "3.16.0"
 *>
-struct CreateFilesParams
+struct CreateFilesParams @Since("3.16.0")
 {
 	// An array of all files/folders created in this operation.
 	FileCreate[] files @Json("files");
@@ -817,7 +846,7 @@ struct WorkspaceEdit
 	// Whether clients honor this property depends on the client capability `workspace.changeAnnotationSupport`.
 	//
 	// Since 3.16.0
-	Field{map::HashMap{String, ChangeAnnotation}} change_annotations @Json("changeAnnotations");
+	Field{map::HashMap{String, ChangeAnnotation}} change_annotations @Json("changeAnnotations") @Since("3.16.0");
 }
 
 <*
@@ -825,7 +854,7 @@ struct WorkspaceEdit
 
  @since "3.16.0"
 *>
-struct FileOperationRegistrationOptions
+struct FileOperationRegistrationOptions @Since("3.16.0")
 {
 	// The actual filters.
 	FileOperationFilter[] filters @Json("filters");
@@ -837,7 +866,7 @@ struct FileOperationRegistrationOptions
 
  @since "3.16.0"
 *>
-struct RenameFilesParams
+struct RenameFilesParams @Since("3.16.0")
 {
 	// An array of all files/folders renamed in this operation. When a folder is renamed, only
 	// the folder will be included, and not its children.
@@ -850,7 +879,7 @@ struct RenameFilesParams
 
  @since "3.16.0"
 *>
-struct DeleteFilesParams
+struct DeleteFilesParams @Since("3.16.0")
 {
 	// An array of all files/folders deleted in this operation.
 	FileDelete[] files @Json("files");
@@ -874,7 +903,7 @@ struct MonikerParams
 
  @since "3.16.0"
 *>
-struct Moniker
+struct Moniker @Since("3.16.0")
 {
 	// The scheme of the moniker. For example tsc or .Net
 	String scheme @Json("scheme");
@@ -900,7 +929,7 @@ struct MonikerRegistrationOptions
 
  @since "3.17.0"
 *>
-struct TypeHierarchyPrepareParams
+struct TypeHierarchyPrepareParams @Since("3.17.0")
 {
 	// The text document.
 	TextDocumentIdentifier text_document @Json("textDocument");
@@ -913,7 +942,7 @@ struct TypeHierarchyPrepareParams
 <*
  @since "3.17.0"
 *>
-struct TypeHierarchyItem
+struct TypeHierarchyItem @Since("3.17.0")
 {
 	// The name of this item.
 	String name @Json("name");
@@ -944,7 +973,7 @@ struct TypeHierarchyItem
 
  @since "3.17.0"
 *>
-struct TypeHierarchyRegistrationOptions
+struct TypeHierarchyRegistrationOptions @Since("3.17.0")
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
@@ -960,7 +989,7 @@ struct TypeHierarchyRegistrationOptions
 
  @since "3.17.0"
 *>
-struct TypeHierarchySupertypesParams
+struct TypeHierarchySupertypesParams @Since("3.17.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -975,7 +1004,7 @@ struct TypeHierarchySupertypesParams
 
  @since "3.17.0"
 *>
-struct TypeHierarchySubtypesParams
+struct TypeHierarchySubtypesParams @Since("3.17.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -990,7 +1019,7 @@ struct TypeHierarchySubtypesParams
 
  @since "3.17.0"
 *>
-struct InlineValueParams
+struct InlineValueParams @Since("3.17.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -1011,7 +1040,7 @@ struct InlineValueParams
 
  @since "3.17.0"
 *>
-struct InlineValueRegistrationOptions
+struct InlineValueRegistrationOptions @Since("3.17.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 	// A document selector to identify the scope of the registration. If set to null
@@ -1027,7 +1056,7 @@ struct InlineValueRegistrationOptions
 
  @since "3.17.0"
 *>
-struct InlayHintParams
+struct InlayHintParams @Since("3.17.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -1045,7 +1074,7 @@ struct InlayHintParams
 
  @since "3.17.0"
 *>
-struct InlayHint
+struct InlayHint @Since("3.17.0")
 {
 	// The position of this hint.
 	//
@@ -1090,7 +1119,7 @@ struct InlayHint
 
  @since "3.17.0"
 *>
-struct InlayHintRegistrationOptions
+struct InlayHintRegistrationOptions @Since("3.17.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The server provides support to resolve additional
@@ -1109,7 +1138,7 @@ struct InlayHintRegistrationOptions
 
  @since "3.17.0"
 *>
-struct DocumentDiagnosticParams
+struct DocumentDiagnosticParams @Since("3.17.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -1129,7 +1158,7 @@ struct DocumentDiagnosticParams
 
  @since "3.17.0"
 *>
-struct DiagnosticServerCancellationData
+struct DiagnosticServerCancellationData @Since("3.17.0")
 {
 	bool retrigger_request @Json("retriggerRequest");
 }
@@ -1139,7 +1168,7 @@ struct DiagnosticServerCancellationData
 
  @since "3.17.0"
 *>
-struct DiagnosticRegistrationOptions
+struct DiagnosticRegistrationOptions @Since("3.17.0")
 {
 	// A document selector to identify the scope of the registration. If set to null
 	// the document selector provided on the client side will be used.
@@ -1165,7 +1194,7 @@ struct DiagnosticRegistrationOptions
 
  @since "3.17.0"
 *>
-struct WorkspaceDiagnosticParams
+struct WorkspaceDiagnosticParams @Since("3.17.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -1184,7 +1213,7 @@ struct WorkspaceDiagnosticParams
 
  @since "3.17.0"
 *>
-struct WorkspaceDiagnosticReport
+struct WorkspaceDiagnosticReport @Since("3.17.0")
 {
 	WorkspaceDocumentDiagnosticReport[] items @Json("items");
 }
@@ -1194,7 +1223,7 @@ struct WorkspaceDiagnosticReport
 
  @since "3.17.0"
 *>
-struct WorkspaceDiagnosticReportPartialResult
+struct WorkspaceDiagnosticReportPartialResult @Since("3.17.0")
 {
 	WorkspaceDocumentDiagnosticReport[] items @Json("items");
 }
@@ -1204,7 +1233,7 @@ struct WorkspaceDiagnosticReportPartialResult
 
  @since "3.17.0"
 *>
-struct DidOpenNotebookDocumentParams
+struct DidOpenNotebookDocumentParams @Since("3.17.0")
 {
 	// The notebook document that got opened.
 	NotebookDocument notebook_document @Json("notebookDocument");
@@ -1218,7 +1247,7 @@ struct DidOpenNotebookDocumentParams
 
  @since "3.17.0"
 *>
-struct NotebookDocumentSyncRegistrationOptions
+struct NotebookDocumentSyncRegistrationOptions @Since("3.17.0")
 {
 	// The notebooks to be synced
 	NotebookDocumentSyncOptionsNotebookSelector[] notebook_selector @Json("notebookSelector");
@@ -1235,7 +1264,7 @@ struct NotebookDocumentSyncRegistrationOptions
 
  @since "3.17.0"
 *>
-struct DidChangeNotebookDocumentParams
+struct DidChangeNotebookDocumentParams @Since("3.17.0")
 {
 	// The notebook document that did change. The version number points
 	// to the version after all provided changes have been applied. If
@@ -1263,7 +1292,7 @@ struct DidChangeNotebookDocumentParams
 
  @since "3.17.0"
 *>
-struct DidSaveNotebookDocumentParams
+struct DidSaveNotebookDocumentParams @Since("3.17.0")
 {
 	// The notebook document that got saved.
 	NotebookDocumentIdentifier notebook_document @Json("notebookDocument");
@@ -1274,7 +1303,7 @@ struct DidSaveNotebookDocumentParams
 
  @since "3.17.0"
 *>
-struct DidCloseNotebookDocumentParams
+struct DidCloseNotebookDocumentParams @Since("3.17.0")
 {
 	// The notebook document that got closed.
 	NotebookDocumentIdentifier notebook_document @Json("notebookDocument");
@@ -1288,7 +1317,7 @@ struct DidCloseNotebookDocumentParams
 
  @since "3.18.0"
 *>
-struct InlineCompletionParams
+struct InlineCompletionParams @Since("3.18.0")
 {
 	// The text document.
 	TextDocumentIdentifier text_document @Json("textDocument");
@@ -1309,7 +1338,7 @@ struct InlineCompletionParams
 
  @since "3.18.0"
 *>
-struct InlineCompletionList
+struct InlineCompletionList @Since("3.18.0")
 {
 	// The inline completion items
 	InlineCompletionItem[] items @Json("items");
@@ -1320,7 +1349,7 @@ struct InlineCompletionList
 
  @since "3.18.0"
 *>
-struct InlineCompletionItem
+struct InlineCompletionItem @Since("3.18.0")
 {
 	// The text to replace the range with. Must be set.
 	InlineCompletionItemInsertText insert_text @Json("insertText");
@@ -1337,7 +1366,7 @@ struct InlineCompletionItem
 
  @since "3.18.0"
 *>
-struct InlineCompletionRegistrationOptions
+struct InlineCompletionRegistrationOptions @Since("3.18.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 	// A document selector to identify the scope of the registration. If set to null
@@ -1353,7 +1382,7 @@ struct InlineCompletionRegistrationOptions
 
  @since "3.18.0"
 *>
-struct TextDocumentContentParams
+struct TextDocumentContentParams @Since("3.18.0")
 {
 	// The uri of the text document.
 	DocumentUri uri @Json("uri");
@@ -1364,7 +1393,7 @@ struct TextDocumentContentParams
 
  @since "3.18.0"
 *>
-struct TextDocumentContentResult
+struct TextDocumentContentResult @Since("3.18.0")
 {
 	// The text content of the text document. Please note, that the content of
 	// any subsequent open notifications for the text document might differ
@@ -1378,7 +1407,7 @@ struct TextDocumentContentResult
 
  @since "3.18.0"
 *>
-struct TextDocumentContentRegistrationOptions
+struct TextDocumentContentRegistrationOptions @Since("3.18.0")
 {
 	// The schemes for which the server provides content.
 	String[] schemes @Json("schemes");
@@ -1392,7 +1421,7 @@ struct TextDocumentContentRegistrationOptions
 
  @since "3.18.0"
 *>
-struct TextDocumentContentRefreshParams
+struct TextDocumentContentRefreshParams @Since("3.18.0")
 {
 	// The uri of the text document to refresh.
 	DocumentUri uri @Json("uri");
@@ -1421,7 +1450,7 @@ struct InitializeParams
 	// Information about the client
 	//
 	// Since 3.15.0
-	Field{ClientInfo} client_info @Json("clientInfo");
+	Field{ClientInfo} client_info @Json("clientInfo") @Since("3.15.0");
 	// The locale the client is currently showing the user interface
 	// in. This must not necessarily be the locale of the operating
 	// system.
@@ -1430,7 +1459,7 @@ struct InitializeParams
 	// (See https://en.wikipedia.org/wiki/IETF_language_tag)
 	//
 	// Since 3.16.0
-	Field{String} locale @Json("locale");
+	Field{String} locale @Json("locale") @Since("3.16.0");
 	// The rootPath of the workspace. Is null
 	// if no folder is open.
 	//
@@ -1455,7 +1484,7 @@ struct InitializeParams
 	// configured.
 	//
 	// Since 3.6.0
-	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders @Json("workspaceFolders");
+	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders @Json("workspaceFolders") @Since("3.6.0");
 }
 
 <*
@@ -1468,7 +1497,7 @@ struct InitializeResult
 	// Information about the server.
 	//
 	// Since 3.15.0
-	Field{ServerInfo} server_info @Json("serverInfo");
+	Field{ServerInfo} server_info @Json("serverInfo") @Since("3.15.0");
 }
 
 <*
@@ -1680,7 +1709,7 @@ struct PublishDiagnosticsParams
 	// Optional the version number of the document the diagnostics are published for.
 	//
 	// Since 3.15.0
-	Field{long} version @Json("version");
+	Field{long} version @Json("version") @Since("3.15.0");
 	// An array of diagnostic information items.
 	Diagnostic[] diagnostics @Json("diagnostics");
 }
@@ -1721,14 +1750,14 @@ struct CompletionItem
 	// Additional details for the label
 	//
 	// Since 3.17.0
-	Field{CompletionItemLabelDetails} label_details @Json("labelDetails");
+	Field{CompletionItemLabelDetails} label_details @Json("labelDetails") @Since("3.17.0");
 	// The kind of this completion item. Based of the kind
 	// an icon is chosen by the editor.
 	Field{CompletionItemKind} kind @Json("kind");
 	// Tags for this completion item.
 	//
 	// Since 3.15.0
-	Field{CompletionItemTag[]} tags @Json("tags");
+	Field{CompletionItemTag[]} tags @Json("tags") @Since("3.15.0");
 	// A human-readable string with additional information
 	// about this item, like type or symbol information.
 	Field{String} detail @Json("detail");
@@ -1775,7 +1804,7 @@ struct CompletionItem
 	// the `textDocument.completion.insertTextMode` client capability.
 	//
 	// Since 3.16.0
-	Field{InsertTextMode} insert_text_mode @Json("insertTextMode");
+	Field{InsertTextMode} insert_text_mode @Json("insertTextMode") @Since("3.16.0");
 	// An {@link TextEdit edit} which is applied to a document when selecting
 	// this completion. When an edit is provided the value of
 	// {@link CompletionItem.insertText insertText} is ignored.
@@ -1796,7 +1825,7 @@ struct CompletionItem
 	// contained and starting at the same position.
 	//
 	// Since 3.16.0: additional type `InsertReplaceEdit`
-	Field{CompletionItemTextEdit} text_edit @Json("textEdit");
+	Field{CompletionItemTextEdit} text_edit @Json("textEdit") @Since("3.16.0");
 	// The edit text used if the completion item is part of a CompletionList and
 	// CompletionList defines an item default for the text edit range.
 	//
@@ -1807,7 +1836,7 @@ struct CompletionItem
 	// property is used as a text.
 	//
 	// Since 3.17.0
-	Field{String} text_edit_text @Json("textEditText");
+	Field{String} text_edit_text @Json("textEditText") @Since("3.17.0");
 	// An optional array of additional {@link TextEdit text edits} that are applied when
 	// selecting this completion. Edits must not overlap (including the same insert position)
 	// with the main {@link CompletionItem.textEdit edit} nor with themselves.
@@ -1855,7 +1884,7 @@ struct CompletionList
 	// capability.
 	//
 	// Since 3.17.0
-	Field{CompletionItemDefaults} item_defaults @Json("itemDefaults");
+	Field{CompletionItemDefaults} item_defaults @Json("itemDefaults") @Since("3.17.0");
 	// Specifies how fields from a completion item should be combined with those
 	// from `completionList.itemDefaults`.
 	//
@@ -1873,7 +1902,7 @@ struct CompletionList
 	// capability.
 	//
 	// Since 3.18.0
-	Field{CompletionItemApplyKinds} apply_kind @Json("applyKind");
+	Field{CompletionItemApplyKinds} apply_kind @Json("applyKind") @Since("3.18.0");
 	// The completion items.
 	CompletionItem[] items @Json("items");
 }
@@ -1904,7 +1933,7 @@ struct CompletionRegistrationOptions
 	// completion item the ones on the completion item win.
 	//
 	// Since 3.2.0
-	Field{String[]} all_commit_characters @Json("allCommitCharacters");
+	Field{String[]} all_commit_characters @Json("allCommitCharacters") @Since("3.2.0");
 	// The server provides support to resolve additional
 	// information for a completion item.
 	Field{bool} resolve_provider @Json("resolveProvider");
@@ -1912,7 +1941,7 @@ struct CompletionRegistrationOptions
 	// capabilities.
 	//
 	// Since 3.17.0
-	Field{ServerCompletionItemOptions} completion_item @Json("completionItem");
+	Field{ServerCompletionItemOptions} completion_item @Json("completionItem") @Since("3.17.0");
 }
 
 <*
@@ -1966,7 +1995,7 @@ struct SignatureHelpParams
 	// to send this using the client capability `textDocument.signatureHelp.contextSupport === true`
 	//
 	// Since 3.15.0
-	Field{SignatureHelpContext} context @Json("context");
+	Field{SignatureHelpContext} context @Json("context") @Since("3.15.0");
 }
 
 <*
@@ -2027,7 +2056,7 @@ struct SignatureHelpRegistrationOptions
 	// are also counted as re-trigger characters.
 	//
 	// Since 3.15.0
-	Field{String[]} retrigger_characters @Json("retriggerCharacters");
+	Field{String[]} retrigger_characters @Json("retriggerCharacters") @Since("3.15.0");
 }
 
 <*
@@ -2152,7 +2181,7 @@ struct SymbolInformation
 	// Tags for this symbol.
 	//
 	// Since 3.16.0
-	Field{SymbolTag[]} tags @Json("tags");
+	Field{SymbolTag[]} tags @Json("tags") @Since("3.16.0");
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
 	// if necessary). It can't be used to re-infer a hierarchy for the document
@@ -2192,7 +2221,7 @@ struct DocumentSymbol
 	// Tags for this document symbol.
 	//
 	// Since 3.16.0
-	Field{SymbolTag[]} tags @Json("tags");
+	Field{SymbolTag[]} tags @Json("tags") @Since("3.16.0");
 	// Indicates if this symbol is deprecated.
 	//
 	// deprecated Use tags instead
@@ -2221,7 +2250,7 @@ struct DocumentSymbolRegistrationOptions
 	// are shown for the same document.
 	//
 	// Since 3.16.0
-	Field{String} label @Json("label");
+	Field{String} label @Json("label") @Since("3.16.0");
 }
 
 <*
@@ -2255,7 +2284,7 @@ struct Command
 	// An optional tooltip.
 	//
 	// Since 3.18.0
-	Field{String} tooltip @Json("tooltip");
+	Field{String} tooltip @Json("tooltip") @Since("3.18.0");
 	// The identifier of the actual command handler.
 	String command @Json("command");
 	// Arguments that the command handler should be
@@ -2286,7 +2315,7 @@ struct CodeAction
 	// A refactoring should be marked preferred if it is the most reasonable choice of actions to take.
 	//
 	// Since 3.15.0
-	Field{bool} is_preferred @Json("isPreferred");
+	Field{bool} is_preferred @Json("isPreferred") @Since("3.15.0");
 	// Marks that the code action cannot currently be applied.
 	//
 	// Clients should follow the following guidelines regarding disabled code actions:
@@ -2302,7 +2331,7 @@ struct CodeAction
 	//     error message with `reason` in the editor.
 	//
 	// Since 3.16.0
-	Field{CodeActionDisabled} disabled @Json("disabled");
+	Field{CodeActionDisabled} disabled @Json("disabled") @Since("3.16.0");
 	// The workspace edit this code action performs.
 	Field{WorkspaceEdit} edit @Json("edit");
 	// A command this code action executes. If a code action
@@ -2313,11 +2342,11 @@ struct CodeAction
 	// a `textDocument/codeAction` and a `codeAction/resolve` request.
 	//
 	// Since 3.16.0
-	Field{Object*} data @Json("data");
+	Field{Object*} data @Json("data") @Since("3.16.0");
 	// Tags for this code action.
 	//
 	// Since 3.18.0
-	Field{CodeActionTag[]} tags @Json("tags");
+	Field{CodeActionTag[]} tags @Json("tags") @Since("3.18.0");
 }
 
 <*
@@ -2348,12 +2377,12 @@ struct CodeActionRegistrationOptions
 	// At most one documentation entry should be shown per provider.
 	//
 	// Since 3.18.0
-	Field{CodeActionKindDocumentation[]} documentation @Json("documentation");
+	Field{CodeActionKindDocumentation[]} documentation @Json("documentation") @Since("3.18.0");
 	// The server provides support to resolve additional
 	// information for a code action.
 	//
 	// Since 3.16.0
-	Field{bool} resolve_provider @Json("resolveProvider");
+	Field{bool} resolve_provider @Json("resolveProvider") @Since("3.16.0");
 }
 
 <*
@@ -2384,7 +2413,7 @@ struct WorkspaceSymbolParams
 
  @since "3.17.0"
 *>
-struct WorkspaceSymbol
+struct WorkspaceSymbol @Since("3.17.0")
 {
 	// The name of this symbol.
 	String name @Json("name");
@@ -2393,7 +2422,7 @@ struct WorkspaceSymbol
 	// Tags for this symbol.
 	//
 	// Since 3.16.0
-	Field{SymbolTag[]} tags @Json("tags");
+	Field{SymbolTag[]} tags @Json("tags") @Since("3.16.0");
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
 	// if necessary). It can't be used to re-infer a hierarchy for the document
@@ -2420,7 +2449,7 @@ struct WorkspaceSymbolRegistrationOptions
 	// information for a workspace symbol.
 	//
 	// Since 3.17.0
-	Field{bool} resolve_provider @Json("resolveProvider");
+	Field{bool} resolve_provider @Json("resolveProvider") @Since("3.17.0");
 }
 
 <*
@@ -2499,7 +2528,7 @@ struct DocumentLink
 	// user settings, and localization.
 	//
 	// Since 3.15.0
-	Field{String} tooltip @Json("tooltip");
+	Field{String} tooltip @Json("tooltip") @Since("3.15.0");
 	// A data entry field that is preserved on a document link between a
 	// DocumentLinkRequest and a DocumentLinkResolveRequest.
 	Field{Object*} data @Json("data");
@@ -2569,7 +2598,7 @@ struct DocumentRangeFormattingRegistrationOptions
 	// Whether the server supports formatting multiple ranges at once.
 	//
 	// Since 3.18.0
-	Field{bool} ranges_support @Json("rangesSupport");
+	Field{bool} ranges_support @Json("rangesSupport") @Since("3.18.0");
 }
 
 <*
@@ -2577,7 +2606,7 @@ struct DocumentRangeFormattingRegistrationOptions
 
  @since "3.18.0"
 *>
-struct DocumentRangesFormattingParams
+struct DocumentRangesFormattingParams @Since("3.18.0")
 {
 	// An optional token that a server can use to report work done progress.
 	Field{ProgressToken} work_done_token @Json("workDoneToken");
@@ -2654,7 +2683,7 @@ struct RenameRegistrationOptions
 	// since version 3.12.0
 	//
 	// Since 3.12.0
-	Field{bool} prepare_provider @Json("prepareProvider");
+	Field{bool} prepare_provider @Json("prepareProvider") @Since("3.12.0");
 }
 
 struct PrepareRenameParams
@@ -2704,7 +2733,7 @@ struct ApplyWorkspaceEditParams
 	// Additional data about the edit.
 	//
 	// Since 3.18.0
-	Field{WorkspaceEditMetadata} metadata @Json("metadata");
+	Field{WorkspaceEditMetadata} metadata @Json("metadata") @Since("3.18.0");
 }
 
 <*
@@ -2714,7 +2743,7 @@ struct ApplyWorkspaceEditParams
 
  @since "3.17"
 *>
-struct ApplyWorkspaceEditResult
+struct ApplyWorkspaceEditResult @Since("3.17")
 {
 	// Indicates whether the edit was applied or not.
 	bool applied @Json("applied");
@@ -2989,7 +3018,7 @@ struct DeclarationOptions
 
  @since "3.17.0"
 *>
-struct Position
+struct Position @Since("3.17.0")
 {
 	// Line position in a document (zero-based).
 	uint line @Json("line");
@@ -3010,7 +3039,7 @@ struct SelectionRangeOptions
 
  @since "3.16.0"
 *>
-struct CallHierarchyOptions
+struct CallHierarchyOptions @Since("3.16.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 }
@@ -3018,7 +3047,7 @@ struct CallHierarchyOptions
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensOptions
+struct SemanticTokensOptions @Since("3.16.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The legend used by the server
@@ -3033,7 +3062,7 @@ struct SemanticTokensOptions
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensEdit
+struct SemanticTokensEdit @Since("3.16.0")
 {
 	// The start offset of the edit.
 	uint start @Json("start");
@@ -3053,7 +3082,7 @@ struct LinkedEditingRangeOptions
 
  @since "3.16.0"
 *>
-struct FileCreate
+struct FileCreate @Since("3.16.0")
 {
 	// A URI for the location of the file/folder being created.
 	DocumentUri uri @Json("uri");
@@ -3076,7 +3105,7 @@ struct TextDocumentEdit
 	//
 	// Since 3.18.0: support for SnippetTextEdit. This is guarded using a
 	// client capability.
-	TextDocumentEditEdits[] edits @Json("edits");
+	TextDocumentEditEdits[] edits @Json("edits") @Since("3.18.0");
 }
 
 <*
@@ -3089,7 +3118,7 @@ struct CreateFile
 	// An optional annotation identifier describing the operation.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId") @Since("3.16.0");
 	// The resource to create.
 	DocumentUri uri @Json("uri");
 	// Additional options
@@ -3106,7 +3135,7 @@ struct RenameFile
 	// An optional annotation identifier describing the operation.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId") @Since("3.16.0");
 	// The old (existing) location.
 	DocumentUri old_uri @Json("oldUri");
 	// The new location.
@@ -3125,7 +3154,7 @@ struct DeleteFile
 	// An optional annotation identifier describing the operation.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId") @Since("3.16.0");
 	// The file to delete.
 	DocumentUri uri @Json("uri");
 	// Delete options.
@@ -3137,7 +3166,7 @@ struct DeleteFile
 
  @since "3.16.0"
 *>
-struct ChangeAnnotation
+struct ChangeAnnotation @Since("3.16.0")
 {
 	// A human-readable string describing the actual change. The string
 	// is rendered prominent in the user interface.
@@ -3156,7 +3185,7 @@ struct ChangeAnnotation
 
  @since "3.16.0"
 *>
-struct FileOperationFilter
+struct FileOperationFilter @Since("3.16.0")
 {
 	// A Uri scheme like `file` or `untitled`.
 	Field{String} scheme @Json("scheme");
@@ -3169,7 +3198,7 @@ struct FileOperationFilter
 
  @since "3.16.0"
 *>
-struct FileRename
+struct FileRename @Since("3.16.0")
 {
 	// A URI for the original location of the file/folder being renamed.
 	DocumentUri old_uri @Json("oldUri");
@@ -3182,7 +3211,7 @@ struct FileRename
 
  @since "3.16.0"
 *>
-struct FileDelete
+struct FileDelete @Since("3.16.0")
 {
 	// A URI for the location of the file/folder being deleted.
 	DocumentUri uri @Json("uri");
@@ -3198,7 +3227,7 @@ struct MonikerOptions
 
  @since "3.17.0"
 *>
-struct TypeHierarchyOptions
+struct TypeHierarchyOptions @Since("3.17.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 }
@@ -3206,7 +3235,7 @@ struct TypeHierarchyOptions
 <*
  @since "3.17.0"
 *>
-struct InlineValueContext
+struct InlineValueContext @Since("3.17.0")
 {
 	// The stack frame (as a DAP Id) where the execution has stopped.
 	long frame_id @Json("frameId");
@@ -3220,7 +3249,7 @@ struct InlineValueContext
 
  @since "3.17.0"
 *>
-struct InlineValueText
+struct InlineValueText @Since("3.17.0")
 {
 	// The document range for which the inline value applies.
 	Range range @Json("range");
@@ -3239,7 +3268,7 @@ struct InlineValueText
 
  @since "3.17.0"
 *>
-struct InlineValueVariableLookup
+struct InlineValueVariableLookup @Since("3.17.0")
 {
 	// The document range for which the inline value applies.
 	//
@@ -3263,7 +3292,7 @@ struct InlineValueVariableLookup
 
  @since "3.17.0"
 *>
-struct InlineValueEvaluatableExpression
+struct InlineValueEvaluatableExpression @Since("3.17.0")
 {
 	// The document range for which the inline value applies.
 	//
@@ -3279,7 +3308,7 @@ struct InlineValueEvaluatableExpression
 
  @since "3.17.0"
 *>
-struct InlineValueOptions
+struct InlineValueOptions @Since("3.17.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 }
@@ -3290,7 +3319,7 @@ struct InlineValueOptions
 
  @since "3.17.0"
 *>
-struct InlayHintLabelPart
+struct InlayHintLabelPart @Since("3.17.0")
 {
 	// The value of this label part.
 	String value @Json("value");
@@ -3354,7 +3383,7 @@ struct MarkupContent
 
  @since "3.17.0"
 *>
-struct InlayHintOptions
+struct InlayHintOptions @Since("3.17.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 	// The server provides support to resolve additional
@@ -3367,7 +3396,7 @@ struct InlayHintOptions
 
  @since "3.17.0"
 *>
-struct RelatedFullDocumentDiagnosticReport
+struct RelatedFullDocumentDiagnosticReport @Since("3.17.0")
 {
 	// A full document diagnostic report.
 	String kind @Json("kind");
@@ -3384,7 +3413,7 @@ struct RelatedFullDocumentDiagnosticReport
 	// a.cpp and result in errors in a header file b.hpp.
 	//
 	// Since 3.17.0
-	Field{map::HashMap{String, RelatedFullDocumentDiagnosticReportRelatedDocuments}} related_documents @Json("relatedDocuments");
+	Field{map::HashMap{String, RelatedFullDocumentDiagnosticReportRelatedDocuments}} related_documents @Json("relatedDocuments") @Since("3.17.0");
 }
 
 <*
@@ -3392,7 +3421,7 @@ struct RelatedFullDocumentDiagnosticReport
 
  @since "3.17.0"
 *>
-struct RelatedUnchangedDocumentDiagnosticReport
+struct RelatedUnchangedDocumentDiagnosticReport @Since("3.17.0")
 {
 	// A document diagnostic report indicating
 	// no changes to the last result. A server can
@@ -3409,7 +3438,7 @@ struct RelatedUnchangedDocumentDiagnosticReport
 	// a.cpp and result in errors in a header file b.hpp.
 	//
 	// Since 3.17.0
-	Field{map::HashMap{String, RelatedUnchangedDocumentDiagnosticReportRelatedDocuments}} related_documents @Json("relatedDocuments");
+	Field{map::HashMap{String, RelatedUnchangedDocumentDiagnosticReportRelatedDocuments}} related_documents @Json("relatedDocuments") @Since("3.17.0");
 }
 
 <*
@@ -3417,7 +3446,7 @@ struct RelatedUnchangedDocumentDiagnosticReport
 
  @since "3.17.0"
 *>
-struct DocumentDiagnosticReportPartialResult
+struct DocumentDiagnosticReportPartialResult @Since("3.17.0")
 {
 	map::HashMap{String, DocumentDiagnosticReportPartialResultRelatedDocuments} related_documents @Json("relatedDocuments");
 }
@@ -3427,7 +3456,7 @@ struct DocumentDiagnosticReportPartialResult
 
  @since "3.17.0"
 *>
-struct DiagnosticOptions
+struct DiagnosticOptions @Since("3.17.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 	// An optional identifier under which the diagnostics are
@@ -3447,7 +3476,7 @@ struct DiagnosticOptions
 
  @since "3.17.0"
 *>
-struct PreviousResultId
+struct PreviousResultId @Since("3.17.0")
 {
 	// The URI for which the client knowns a
 	// result id.
@@ -3461,7 +3490,7 @@ struct PreviousResultId
 
  @since "3.17.0"
 *>
-struct NotebookDocument
+struct NotebookDocument @Since("3.17.0")
 {
 	// The notebook document's uri.
 	Uri uri @Json("uri");
@@ -3511,7 +3540,7 @@ struct TextDocumentItem
 
  @since "3.17.0"
 *>
-struct NotebookDocumentSyncOptions
+struct NotebookDocumentSyncOptions @Since("3.17.0")
 {
 	// The notebooks to be synced
 	NotebookDocumentSyncOptionsNotebookSelector[] notebook_selector @Json("notebookSelector");
@@ -3525,7 +3554,7 @@ struct NotebookDocumentSyncOptions
 
  @since "3.17.0"
 *>
-struct VersionedNotebookDocumentIdentifier
+struct VersionedNotebookDocumentIdentifier @Since("3.17.0")
 {
 	// The version number of this notebook document.
 	long version @Json("version");
@@ -3538,7 +3567,7 @@ struct VersionedNotebookDocumentIdentifier
 
  @since "3.17.0"
 *>
-struct NotebookDocumentChangeEvent
+struct NotebookDocumentChangeEvent @Since("3.17.0")
 {
 	// The changed meta data if any.
 	//
@@ -3553,7 +3582,7 @@ struct NotebookDocumentChangeEvent
 
  @since "3.17.0"
 *>
-struct NotebookDocumentIdentifier
+struct NotebookDocumentIdentifier @Since("3.17.0")
 {
 	// The notebook document's uri.
 	Uri uri @Json("uri");
@@ -3564,7 +3593,7 @@ struct NotebookDocumentIdentifier
 
  @since "3.18.0"
 *>
-struct InlineCompletionContext
+struct InlineCompletionContext @Since("3.18.0")
 {
 	// Describes how the inline completion was triggered.
 	InlineCompletionTriggerKind trigger_kind @Json("triggerKind");
@@ -3583,7 +3612,7 @@ struct InlineCompletionContext
 
  @since "3.18.0"
 *>
-struct StringValue
+struct StringValue @Since("3.18.0")
 {
 	// The kind of string value.
 	String kind @Json("kind");
@@ -3596,7 +3625,7 @@ struct StringValue
 
  @since "3.18.0"
 *>
-struct InlineCompletionOptions
+struct InlineCompletionOptions @Since("3.18.0")
 {
 	Field{bool} work_done_progress @Json("workDoneProgress");
 }
@@ -3606,7 +3635,7 @@ struct InlineCompletionOptions
 
  @since "3.18.0"
 *>
-struct TextDocumentContentOptions
+struct TextDocumentContentOptions @Since("3.18.0")
 {
 	// The schemes for which the server provides content.
 	String[] schemes @Json("schemes");
@@ -3654,7 +3683,7 @@ struct _InitializeParams
 	// Information about the client
 	//
 	// Since 3.15.0
-	Field{ClientInfo} client_info @Json("clientInfo");
+	Field{ClientInfo} client_info @Json("clientInfo") @Since("3.15.0");
 	// The locale the client is currently showing the user interface
 	// in. This must not necessarily be the locale of the operating
 	// system.
@@ -3663,7 +3692,7 @@ struct _InitializeParams
 	// (See https://en.wikipedia.org/wiki/IETF_language_tag)
 	//
 	// Since 3.16.0
-	Field{String} locale @Json("locale");
+	Field{String} locale @Json("locale") @Since("3.16.0");
 	// The rootPath of the workspace. Is null
 	// if no folder is open.
 	//
@@ -3692,7 +3721,7 @@ struct WorkspaceFoldersInitializeParams
 	// configured.
 	//
 	// Since 3.6.0
-	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders @Json("workspaceFolders");
+	Field{WorkspaceFoldersInitializeParamsWorkspaceFolders} workspace_folders @Json("workspaceFolders") @Since("3.6.0");
 }
 
 <*
@@ -3710,7 +3739,7 @@ struct ServerCapabilities
 	// If omitted it defaults to 'utf-16'.
 	//
 	// Since 3.17.0
-	Field{PositionEncodingKind} position_encoding @Json("positionEncoding");
+	Field{PositionEncodingKind} position_encoding @Json("positionEncoding") @Since("3.17.0");
 	// Defines how text documents are synced. Is either a detailed structure
 	// defining each notification or for backwards compatibility the
 	// TextDocumentSyncKind number.
@@ -3718,7 +3747,7 @@ struct ServerCapabilities
 	// Defines how notebook documents are synced.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesNotebookDocumentSync} notebook_document_sync @Json("notebookDocumentSync");
+	Field{ServerCapabilitiesNotebookDocumentSync} notebook_document_sync @Json("notebookDocumentSync") @Since("3.17.0");
 	// The server provides completion support.
 	Field{CompletionOptions} completion_provider @Json("completionProvider");
 	// The server provides hover support.
@@ -3770,39 +3799,39 @@ struct ServerCapabilities
 	// The server provides call hierarchy support.
 	//
 	// Since 3.16.0
-	Field{ServerCapabilitiesCallHierarchyProvider} call_hierarchy_provider @Json("callHierarchyProvider");
+	Field{ServerCapabilitiesCallHierarchyProvider} call_hierarchy_provider @Json("callHierarchyProvider") @Since("3.16.0");
 	// The server provides linked editing range support.
 	//
 	// Since 3.16.0
-	Field{ServerCapabilitiesLinkedEditingRangeProvider} linked_editing_range_provider @Json("linkedEditingRangeProvider");
+	Field{ServerCapabilitiesLinkedEditingRangeProvider} linked_editing_range_provider @Json("linkedEditingRangeProvider") @Since("3.16.0");
 	// The server provides semantic tokens support.
 	//
 	// Since 3.16.0
-	Field{ServerCapabilitiesSemanticTokensProvider} semantic_tokens_provider @Json("semanticTokensProvider");
+	Field{ServerCapabilitiesSemanticTokensProvider} semantic_tokens_provider @Json("semanticTokensProvider") @Since("3.16.0");
 	// The server provides moniker support.
 	//
 	// Since 3.16.0
-	Field{ServerCapabilitiesMonikerProvider} moniker_provider @Json("monikerProvider");
+	Field{ServerCapabilitiesMonikerProvider} moniker_provider @Json("monikerProvider") @Since("3.16.0");
 	// The server provides type hierarchy support.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesTypeHierarchyProvider} type_hierarchy_provider @Json("typeHierarchyProvider");
+	Field{ServerCapabilitiesTypeHierarchyProvider} type_hierarchy_provider @Json("typeHierarchyProvider") @Since("3.17.0");
 	// The server provides inline values.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesInlineValueProvider} inline_value_provider @Json("inlineValueProvider");
+	Field{ServerCapabilitiesInlineValueProvider} inline_value_provider @Json("inlineValueProvider") @Since("3.17.0");
 	// The server provides inlay hints.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesInlayHintProvider} inlay_hint_provider @Json("inlayHintProvider");
+	Field{ServerCapabilitiesInlayHintProvider} inlay_hint_provider @Json("inlayHintProvider") @Since("3.17.0");
 	// The server has support for pull model diagnostics.
 	//
 	// Since 3.17.0
-	Field{ServerCapabilitiesDiagnosticProvider} diagnostic_provider @Json("diagnosticProvider");
+	Field{ServerCapabilitiesDiagnosticProvider} diagnostic_provider @Json("diagnosticProvider") @Since("3.17.0");
 	// Inline completion options used during static registration.
 	//
 	// Since 3.18.0
-	Field{ServerCapabilitiesInlineCompletionProvider} inline_completion_provider @Json("inlineCompletionProvider");
+	Field{ServerCapabilitiesInlineCompletionProvider} inline_completion_provider @Json("inlineCompletionProvider") @Since("3.18.0");
 	// Workspace specific server capabilities.
 	Field{WorkspaceOptions} workspace @Json("workspace");
 	// Experimental server capabilities.
@@ -3817,7 +3846,7 @@ struct ServerCapabilities
  @since "3.15.0"
  @since "3.18.0"
 *>
-struct ServerInfo
+struct ServerInfo @Since("3.18.0")
 {
 	// The name of the server as defined by the server.
 	String name @Json("name");
@@ -3861,7 +3890,7 @@ struct FileSystemWatcher
 	// The glob pattern to watch. See {@link GlobPattern glob pattern} for more detail.
 	//
 	// Since 3.17.0: support for relative patterns.
-	GlobPattern glob_pattern @Json("globPattern");
+	GlobPattern glob_pattern @Json("globPattern") @Since("3.17.0");
 	// The kind of events of interest. If omitted it defaults
 	// to WatchKind.Create | WatchKind.Change | WatchKind.Delete
 	// which is 7.
@@ -3886,7 +3915,7 @@ struct Diagnostic
 	// Requires the code field (above) to be present/not null.
 	//
 	// Since 3.16.0
-	Field{CodeDescription} code_description @Json("codeDescription");
+	Field{CodeDescription} code_description @Json("codeDescription") @Since("3.16.0");
 	// A human-readable string describing the source of this
 	// diagnostic, e.g. 'typescript' or 'super lint'. It usually
 	// appears in the user interface.
@@ -3895,11 +3924,11 @@ struct Diagnostic
 	//
 	// Since 3.18.0: support for MarkupContent. This is guarded by the client
 	// capability `textDocument.diagnostic.markupMessageSupport`.
-	DiagnosticMessage message @Json("message");
+	DiagnosticMessage message @Json("message") @Since("3.18.0");
 	// Additional metadata about the diagnostic.
 	//
 	// Since 3.15.0
-	Field{DiagnosticTag[]} tags @Json("tags");
+	Field{DiagnosticTag[]} tags @Json("tags") @Since("3.15.0");
 	// An array of related diagnostic information, e.g. when symbol-names within
 	// a scope collide all definitions can be marked via this property.
 	Field{DiagnosticRelatedInformation[]} related_information @Json("relatedInformation");
@@ -3907,7 +3936,7 @@ struct Diagnostic
 	// notification and `textDocument/codeAction` request.
 	//
 	// Since 3.16.0
-	Field{Object*} data @Json("data");
+	Field{Object*} data @Json("data") @Since("3.16.0");
 }
 
 <*
@@ -3927,7 +3956,7 @@ struct CompletionContext
 
  @since "3.17.0"
 *>
-struct CompletionItemLabelDetails
+struct CompletionItemLabelDetails @Since("3.17.0")
 {
 	// An optional string which is rendered less prominently directly after {@link CompletionItem.label label},
 	// without any spacing. Should be used for function signatures and type annotations.
@@ -3942,7 +3971,7 @@ struct CompletionItemLabelDetails
 
  @since "3.16.0"
 *>
-struct InsertReplaceEdit
+struct InsertReplaceEdit @Since("3.16.0")
 {
 	// The string to be inserted.
 	String new_text @Json("newText");
@@ -3969,28 +3998,28 @@ struct InsertReplaceEdit
 
  @since "3.17.0"
 *>
-struct CompletionItemDefaults
+struct CompletionItemDefaults @Since("3.17.0")
 {
 	// A default commit character set.
 	//
 	// Since 3.17.0
-	Field{String[]} commit_characters @Json("commitCharacters");
+	Field{String[]} commit_characters @Json("commitCharacters") @Since("3.17.0");
 	// A default edit range.
 	//
 	// Since 3.17.0
-	Field{CompletionItemDefaultsEditRange} edit_range @Json("editRange");
+	Field{CompletionItemDefaultsEditRange} edit_range @Json("editRange") @Since("3.17.0");
 	// A default insert text format.
 	//
 	// Since 3.17.0
-	Field{InsertTextFormat} insert_text_format @Json("insertTextFormat");
+	Field{InsertTextFormat} insert_text_format @Json("insertTextFormat") @Since("3.17.0");
 	// A default insert text mode.
 	//
 	// Since 3.17.0
-	Field{InsertTextMode} insert_text_mode @Json("insertTextMode");
+	Field{InsertTextMode} insert_text_mode @Json("insertTextMode") @Since("3.17.0");
 	// A default data value.
 	//
 	// Since 3.17.0
-	Field{Object*} data @Json("data");
+	Field{Object*} data @Json("data") @Since("3.17.0");
 }
 
 <*
@@ -4012,7 +4041,7 @@ struct CompletionItemDefaults
 
  @since "3.18.0"
 *>
-struct CompletionItemApplyKinds
+struct CompletionItemApplyKinds @Since("3.18.0")
 {
 	// Specifies whether commitCharacters on a completion will replace or be
 	// merged with those in `completionList.itemDefaults.commitCharacters`.
@@ -4029,7 +4058,7 @@ struct CompletionItemApplyKinds
 	// and the completion's own `commitCharacters`.
 	//
 	// Since 3.18.0
-	Field{ApplyKind} commit_characters @Json("commitCharacters");
+	Field{ApplyKind} commit_characters @Json("commitCharacters") @Since("3.18.0");
 	// Specifies whether the `data` field on a completion will replace or
 	// be merged with data from `completionList.itemDefaults.data`.
 	//
@@ -4052,7 +4081,7 @@ struct CompletionItemApplyKinds
 	//   within that value will occur.
 	//
 	// Since 3.18.0
-	Field{ApplyKind} data @Json("data");
+	Field{ApplyKind} data @Json("data") @Since("3.18.0");
 }
 
 <*
@@ -4078,7 +4107,7 @@ struct CompletionOptions
 	// completion item the ones on the completion item win.
 	//
 	// Since 3.2.0
-	Field{String[]} all_commit_characters @Json("allCommitCharacters");
+	Field{String[]} all_commit_characters @Json("allCommitCharacters") @Since("3.2.0");
 	// The server provides support to resolve additional
 	// information for a completion item.
 	Field{bool} resolve_provider @Json("resolveProvider");
@@ -4086,7 +4115,7 @@ struct CompletionOptions
 	// capabilities.
 	//
 	// Since 3.17.0
-	Field{ServerCompletionItemOptions} completion_item @Json("completionItem");
+	Field{ServerCompletionItemOptions} completion_item @Json("completionItem") @Since("3.17.0");
 }
 
 <*
@@ -4102,7 +4131,7 @@ struct HoverOptions
 
  @since "3.15.0"
 *>
-struct SignatureHelpContext
+struct SignatureHelpContext @Since("3.15.0")
 {
 	// Action that caused signature help to be triggered.
 	SignatureHelpTriggerKind trigger_kind @Json("triggerKind");
@@ -4148,7 +4177,7 @@ struct SignatureInformation
 	// `SignatureHelp.activeParameter`.
 	//
 	// Since 3.16.0
-	Field{SignatureInformationActiveParameter} active_parameter @Json("activeParameter");
+	Field{SignatureInformationActiveParameter} active_parameter @Json("activeParameter") @Since("3.16.0");
 }
 
 <*
@@ -4165,7 +4194,7 @@ struct SignatureHelpOptions
 	// are also counted as re-trigger characters.
 	//
 	// Since 3.15.0
-	Field{String[]} retrigger_characters @Json("retriggerCharacters");
+	Field{String[]} retrigger_characters @Json("retriggerCharacters") @Since("3.15.0");
 }
 
 <*
@@ -4214,7 +4243,7 @@ struct BaseSymbolInformation
 	// Tags for this symbol.
 	//
 	// Since 3.16.0
-	Field{SymbolTag[]} tags @Json("tags");
+	Field{SymbolTag[]} tags @Json("tags") @Since("3.16.0");
 	// The name of the symbol containing this symbol. This information is for
 	// user interface purposes (e.g. to render a qualifier in the user interface
 	// if necessary). It can't be used to re-infer a hierarchy for the document
@@ -4232,7 +4261,7 @@ struct DocumentSymbolOptions
 	// are shown for the same document.
 	//
 	// Since 3.16.0
-	Field{String} label @Json("label");
+	Field{String} label @Json("label") @Since("3.16.0");
 }
 
 <*
@@ -4255,7 +4284,7 @@ struct CodeActionContext
 	// The reason why code actions were requested.
 	//
 	// Since 3.17.0
-	Field{CodeActionTriggerKind} trigger_kind @Json("triggerKind");
+	Field{CodeActionTriggerKind} trigger_kind @Json("triggerKind") @Since("3.17.0");
 }
 
 <*
@@ -4263,7 +4292,7 @@ struct CodeActionContext
 
  @since "3.18.0"
 *>
-struct CodeActionDisabled
+struct CodeActionDisabled @Since("3.18.0")
 {
 	// Human readable description of why the code action is currently disabled.
 	//
@@ -4296,12 +4325,12 @@ struct CodeActionOptions
 	// At most one documentation entry should be shown per provider.
 	//
 	// Since 3.18.0
-	Field{CodeActionKindDocumentation[]} documentation @Json("documentation");
+	Field{CodeActionKindDocumentation[]} documentation @Json("documentation") @Since("3.18.0");
 	// The server provides support to resolve additional
 	// information for a code action.
 	//
 	// Since 3.16.0
-	Field{bool} resolve_provider @Json("resolveProvider");
+	Field{bool} resolve_provider @Json("resolveProvider") @Since("3.16.0");
 }
 
 <*
@@ -4309,7 +4338,7 @@ struct CodeActionOptions
 
  @since "3.18.0"
 *>
-struct LocationUriOnly
+struct LocationUriOnly @Since("3.18.0")
 {
 	DocumentUri uri @Json("uri");
 }
@@ -4324,7 +4353,7 @@ struct WorkspaceSymbolOptions
 	// information for a workspace symbol.
 	//
 	// Since 3.17.0
-	Field{bool} resolve_provider @Json("resolveProvider");
+	Field{bool} resolve_provider @Json("resolveProvider") @Since("3.17.0");
 }
 
 <*
@@ -4359,15 +4388,15 @@ struct FormattingOptions
 	// Trim trailing whitespace on a line.
 	//
 	// Since 3.15.0
-	Field{bool} trim_trailing_whitespace @Json("trimTrailingWhitespace");
+	Field{bool} trim_trailing_whitespace @Json("trimTrailingWhitespace") @Since("3.15.0");
 	// Insert a newline character at the end of the file if one does not exist.
 	//
 	// Since 3.15.0
-	Field{bool} insert_final_newline @Json("insertFinalNewline");
+	Field{bool} insert_final_newline @Json("insertFinalNewline") @Since("3.15.0");
 	// Trim all newlines after the final newline at the end of the file.
 	//
 	// Since 3.15.0
-	Field{bool} trim_final_newlines @Json("trimFinalNewlines");
+	Field{bool} trim_final_newlines @Json("trimFinalNewlines") @Since("3.15.0");
 }
 
 <*
@@ -4387,7 +4416,7 @@ struct DocumentRangeFormattingOptions
 	// Whether the server supports formatting multiple ranges at once.
 	//
 	// Since 3.18.0
-	Field{bool} ranges_support @Json("rangesSupport");
+	Field{bool} ranges_support @Json("rangesSupport") @Since("3.18.0");
 }
 
 <*
@@ -4412,13 +4441,13 @@ struct RenameOptions
 	// since version 3.12.0
 	//
 	// Since 3.12.0
-	Field{bool} prepare_provider @Json("prepareProvider");
+	Field{bool} prepare_provider @Json("prepareProvider") @Since("3.12.0");
 }
 
 <*
  @since "3.18.0"
 *>
-struct PrepareRenamePlaceholder
+struct PrepareRenamePlaceholder @Since("3.18.0")
 {
 	Range range @Json("range");
 	String placeholder @Json("placeholder");
@@ -4427,7 +4456,7 @@ struct PrepareRenamePlaceholder
 <*
  @since "3.18.0"
 *>
-struct PrepareRenameDefaultBehavior
+struct PrepareRenameDefaultBehavior @Since("3.18.0")
 {
 	bool default_behavior @Json("defaultBehavior");
 }
@@ -4447,7 +4476,7 @@ struct ExecuteCommandOptions
 
  @since "3.18.0"
 *>
-struct WorkspaceEditMetadata
+struct WorkspaceEditMetadata @Since("3.18.0")
 {
 	// Signal to the editor that this edit is a refactoring.
 	Field{bool} is_refactoring @Json("isRefactoring");
@@ -4461,7 +4490,7 @@ struct WorkDoneProgressOptions
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensLegend
+struct SemanticTokensLegend @Since("3.16.0")
 {
 	// The token types a server uses.
 	String[] token_types @Json("tokenTypes");
@@ -4474,7 +4503,7 @@ struct SemanticTokensLegend
 
  @since "3.18.0"
 *>
-struct SemanticTokensFullDelta
+struct SemanticTokensFullDelta @Since("3.18.0")
 {
 	// The server supports deltas for full documents.
 	Field{bool} delta @Json("delta");
@@ -4502,7 +4531,7 @@ struct OptionalVersionedTextDocumentIdentifier
 
  @since "3.16.0"
 *>
-struct AnnotatedTextEdit
+struct AnnotatedTextEdit @Since("3.16.0")
 {
 	// The range of the text document to be manipulated. To insert
 	// text into a document create a range where start === end.
@@ -4519,7 +4548,7 @@ struct AnnotatedTextEdit
 
  @since "3.18.0"
 *>
-struct SnippetTextEdit
+struct SnippetTextEdit @Since("3.18.0")
 {
 	// The range of the text document to be manipulated.
 	Range range @Json("range");
@@ -4539,7 +4568,7 @@ struct ResourceOperation
 	// An optional annotation identifier describing the operation.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId");
+	Field{ChangeAnnotationIdentifier} annotation_id @Json("annotationId") @Since("3.16.0");
 }
 
 <*
@@ -4581,7 +4610,7 @@ struct DeleteFileOptions
 
  @since "3.16.0"
 *>
-struct FileOperationPattern
+struct FileOperationPattern @Since("3.16.0")
 {
 	// The glob pattern to match. Glob patterns can have the following syntax:
 	// - `*` to match zero or more characters in a path segment
@@ -4604,7 +4633,7 @@ struct FileOperationPattern
 
  @since "3.17.0"
 *>
-struct FullDocumentDiagnosticReport
+struct FullDocumentDiagnosticReport @Since("3.17.0")
 {
 	// A full document diagnostic report.
 	String kind @Json("kind");
@@ -4622,7 +4651,7 @@ struct FullDocumentDiagnosticReport
 
  @since "3.17.0"
 *>
-struct UnchangedDocumentDiagnosticReport
+struct UnchangedDocumentDiagnosticReport @Since("3.17.0")
 {
 	// A document diagnostic report indicating
 	// no changes to the last result. A server can
@@ -4639,7 +4668,7 @@ struct UnchangedDocumentDiagnosticReport
 
  @since "3.17.0"
 *>
-struct WorkspaceFullDocumentDiagnosticReport
+struct WorkspaceFullDocumentDiagnosticReport @Since("3.17.0")
 {
 	// A full document diagnostic report.
 	String kind @Json("kind");
@@ -4661,7 +4690,7 @@ struct WorkspaceFullDocumentDiagnosticReport
 
  @since "3.17.0"
 *>
-struct WorkspaceUnchangedDocumentDiagnosticReport
+struct WorkspaceUnchangedDocumentDiagnosticReport @Since("3.17.0")
 {
 	// A document diagnostic report indicating
 	// no changes to the last result. A server can
@@ -4687,7 +4716,7 @@ struct WorkspaceUnchangedDocumentDiagnosticReport
 
  @since "3.17.0"
 *>
-struct NotebookCell
+struct NotebookCell @Since("3.17.0")
 {
 	// The cell's kind
 	NotebookCellKind kind @Json("kind");
@@ -4706,7 +4735,7 @@ struct NotebookCell
 <*
  @since "3.18.0"
 *>
-struct NotebookDocumentFilterWithNotebook
+struct NotebookDocumentFilterWithNotebook @Since("3.18.0")
 {
 	// The notebook to be synced If a string
 	// value is provided it matches against the
@@ -4719,7 +4748,7 @@ struct NotebookDocumentFilterWithNotebook
 <*
  @since "3.18.0"
 *>
-struct NotebookDocumentFilterWithCells
+struct NotebookDocumentFilterWithCells @Since("3.18.0")
 {
 	// The notebook to be synced If a string
 	// value is provided it matches against the
@@ -4734,7 +4763,7 @@ struct NotebookDocumentFilterWithCells
 
  @since "3.18.0"
 *>
-struct NotebookDocumentCellChanges
+struct NotebookDocumentCellChanges @Since("3.18.0")
 {
 	// Changes to the cell structure to add or
 	// remove cells.
@@ -4751,7 +4780,7 @@ struct NotebookDocumentCellChanges
 
  @since "3.18.0"
 *>
-struct SelectedCompletionInfo
+struct SelectedCompletionInfo @Since("3.18.0")
 {
 	// The range that will be replaced if this completion item is accepted.
 	Range range @Json("range");
@@ -4767,7 +4796,7 @@ struct SelectedCompletionInfo
  @since "3.15.0"
  @since "3.18.0"
 *>
-struct ClientInfo
+struct ClientInfo @Since("3.18.0")
 {
 	// The name of the client as defined by the client.
 	String name @Json("name");
@@ -4787,13 +4816,13 @@ struct ClientCapabilities
 	// Capabilities specific to the notebook document support.
 	//
 	// Since 3.17.0
-	Field{NotebookDocumentClientCapabilities} notebook_document @Json("notebookDocument");
+	Field{NotebookDocumentClientCapabilities} notebook_document @Json("notebookDocument") @Since("3.17.0");
 	// Window specific client capabilities.
 	Field{WindowClientCapabilities} window @Json("window");
 	// General client capabilities.
 	//
 	// Since 3.16.0
-	Field{GeneralClientCapabilities} general @Json("general");
+	Field{GeneralClientCapabilities} general @Json("general") @Since("3.16.0");
 	// Experimental client capabilities.
 	Field{Object*} experimental @Json("experimental");
 }
@@ -4822,26 +4851,26 @@ struct TextDocumentSyncOptions
 
  @since "3.18.0"
 *>
-struct WorkspaceOptions
+struct WorkspaceOptions @Since("3.18.0")
 {
 	// The server supports workspace folder.
 	//
 	// Since 3.6.0
-	Field{WorkspaceFoldersServerCapabilities} workspace_folders @Json("workspaceFolders");
+	Field{WorkspaceFoldersServerCapabilities} workspace_folders @Json("workspaceFolders") @Since("3.6.0");
 	// The server is interested in notifications/requests for operations on files.
 	//
 	// Since 3.16.0
-	Field{FileOperationOptions} file_operations @Json("fileOperations");
+	Field{FileOperationOptions} file_operations @Json("fileOperations") @Since("3.16.0");
 	// The server supports the `workspace/textDocumentContent` request.
 	//
 	// Since 3.18.0
-	Field{WorkspaceOptionsTextDocumentContent} text_document_content @Json("textDocumentContent");
+	Field{WorkspaceOptionsTextDocumentContent} text_document_content @Json("textDocumentContent") @Since("3.18.0");
 }
 
 <*
  @since "3.18.0"
 *>
-struct TextDocumentContentChangePartial
+struct TextDocumentContentChangePartial @Since("3.18.0")
 {
 	// The range of the document that changed.
 	Range range @Json("range");
@@ -4856,7 +4885,7 @@ struct TextDocumentContentChangePartial
 <*
  @since "3.18.0"
 *>
-struct TextDocumentContentChangeWholeDocument
+struct TextDocumentContentChangeWholeDocument @Since("3.18.0")
 {
 	// The new text of the whole document.
 	String text @Json("text");
@@ -4867,7 +4896,7 @@ struct TextDocumentContentChangeWholeDocument
 
  @since "3.16.0"
 *>
-struct CodeDescription
+struct CodeDescription @Since("3.16.0")
 {
 	// An URI to open with more information about the diagnostic error.
 	Uri href @Json("href");
@@ -4891,7 +4920,7 @@ struct DiagnosticRelatedInformation
 
  @since "3.18.0"
 *>
-struct EditRangeWithInsertReplace
+struct EditRangeWithInsertReplace @Since("3.18.0")
 {
 	Range insert @Json("insert");
 	Range replace @Json("replace");
@@ -4900,14 +4929,14 @@ struct EditRangeWithInsertReplace
 <*
  @since "3.18.0"
 *>
-struct ServerCompletionItemOptions
+struct ServerCompletionItemOptions @Since("3.18.0")
 {
 	// The server has support for completion item label
 	// details (see also `CompletionItemLabelDetails`) when
 	// receiving a completion item in a resolve call.
 	//
 	// Since 3.17.0
-	Field{bool} label_details_support @Json("labelDetailsSupport");
+	Field{bool} label_details_support @Json("labelDetailsSupport") @Since("3.17.0");
 }
 
 <*
@@ -4915,7 +4944,7 @@ struct ServerCompletionItemOptions
 
  @since "3.18.0"
 *>
-struct MarkedStringWithLanguage
+struct MarkedStringWithLanguage @Since("3.18.0")
 {
 	String language @Json("language");
 	String value @Json("value");
@@ -4950,7 +4979,7 @@ struct ParameterInformation
 
  @since "3.18.0"
 *>
-struct CodeActionKindDocumentation
+struct CodeActionKindDocumentation @Since("3.18.0")
 {
 	// The kind of the code action being documented.
 	//
@@ -4969,7 +4998,7 @@ struct CodeActionKindDocumentation
 
  @since "3.16.0"
 *>
-struct FileOperationPatternOptions
+struct FileOperationPatternOptions @Since("3.16.0")
 {
 	// The pattern should be matched ignoring casing.
 	Field{bool} ignore_case @Json("ignoreCase");
@@ -4989,7 +5018,7 @@ struct ExecutionSummary
 <*
  @since "3.18.0"
 *>
-struct NotebookCellLanguage
+struct NotebookCellLanguage @Since("3.18.0")
 {
 	String language @Json("language");
 }
@@ -4999,7 +5028,7 @@ struct NotebookCellLanguage
 
  @since "3.18.0"
 *>
-struct NotebookDocumentCellChangeStructure
+struct NotebookDocumentCellChangeStructure @Since("3.18.0")
 {
 	// The change to the cell array.
 	NotebookCellArrayChange array @Json("array");
@@ -5014,7 +5043,7 @@ struct NotebookDocumentCellChangeStructure
 
  @since "3.18.0"
 *>
-struct NotebookDocumentCellContentChanges
+struct NotebookDocumentCellContentChanges @Since("3.18.0")
 {
 	VersionedTextDocumentIdentifier document @Json("document");
 	TextDocumentContentChangeEvent[] changes @Json("changes");
@@ -5042,25 +5071,25 @@ struct WorkspaceClientCapabilities
 	// The client has support for workspace folders.
 	//
 	// Since 3.6.0
-	Field{bool} workspace_folders @Json("workspaceFolders");
+	Field{bool} workspace_folders @Json("workspaceFolders") @Since("3.6.0");
 	// The client supports `workspace/configuration` requests.
 	//
 	// Since 3.6.0
-	Field{bool} configuration @Json("configuration");
+	Field{bool} configuration @Json("configuration") @Since("3.6.0");
 	// Capabilities specific to the semantic token requests scoped to the
 	// workspace.
 	//
 	// since 3.16.0.
 	//
 	// Since 3.16.0
-	Field{SemanticTokensWorkspaceClientCapabilities} semantic_tokens @Json("semanticTokens");
+	Field{SemanticTokensWorkspaceClientCapabilities} semantic_tokens @Json("semanticTokens") @Since("3.16.0");
 	// Capabilities specific to the code lens requests scoped to the
 	// workspace.
 	//
 	// since 3.16.0.
 	//
 	// Since 3.16.0
-	Field{CodeLensWorkspaceClientCapabilities} code_lens @Json("codeLens");
+	Field{CodeLensWorkspaceClientCapabilities} code_lens @Json("codeLens") @Since("3.16.0");
 	// The client has support for file notifications/requests for user operations on files.
 	//
 	// Since 3.16.0
@@ -5071,29 +5100,29 @@ struct WorkspaceClientCapabilities
 	// since 3.17.0.
 	//
 	// Since 3.17.0
-	Field{InlineValueWorkspaceClientCapabilities} inline_value @Json("inlineValue");
+	Field{InlineValueWorkspaceClientCapabilities} inline_value @Json("inlineValue") @Since("3.17.0");
 	// Capabilities specific to the inlay hint requests scoped to the
 	// workspace.
 	//
 	// since 3.17.0.
 	//
 	// Since 3.17.0
-	Field{InlayHintWorkspaceClientCapabilities} inlay_hint @Json("inlayHint");
+	Field{InlayHintWorkspaceClientCapabilities} inlay_hint @Json("inlayHint") @Since("3.17.0");
 	// Capabilities specific to the diagnostic requests scoped to the
 	// workspace.
 	//
 	// since 3.17.0.
 	//
 	// Since 3.17.0
-	Field{DiagnosticWorkspaceClientCapabilities} diagnostics @Json("diagnostics");
+	Field{DiagnosticWorkspaceClientCapabilities} diagnostics @Json("diagnostics") @Since("3.17.0");
 	// Capabilities specific to the folding range requests scoped to the workspace.
 	//
 	// Since 3.18.0
-	Field{FoldingRangeWorkspaceClientCapabilities} folding_range @Json("foldingRange");
+	Field{FoldingRangeWorkspaceClientCapabilities} folding_range @Json("foldingRange") @Since("3.18.0");
 	// Capabilities specific to the `workspace/textDocumentContent` request.
 	//
 	// Since 3.18.0
-	Field{TextDocumentContentClientCapabilities} text_document_content @Json("textDocumentContent");
+	Field{TextDocumentContentClientCapabilities} text_document_content @Json("textDocumentContent") @Since("3.18.0");
 }
 
 <*
@@ -5106,7 +5135,7 @@ struct TextDocumentClientCapabilities
 	// Defines which filters the client supports.
 	//
 	// Since 3.18.0
-	Field{TextDocumentFilterClientCapabilities} filters @Json("filters");
+	Field{TextDocumentFilterClientCapabilities} filters @Json("filters") @Since("3.18.0");
 	// Capabilities specific to the `textDocument/completion` request.
 	Field{CompletionClientCapabilities} completion @Json("completion");
 	// Capabilities specific to the `textDocument/hover` request.
@@ -5116,17 +5145,17 @@ struct TextDocumentClientCapabilities
 	// Capabilities specific to the `textDocument/declaration` request.
 	//
 	// Since 3.14.0
-	Field{DeclarationClientCapabilities} declaration @Json("declaration");
+	Field{DeclarationClientCapabilities} declaration @Json("declaration") @Since("3.14.0");
 	// Capabilities specific to the `textDocument/definition` request.
 	Field{DefinitionClientCapabilities} definition @Json("definition");
 	// Capabilities specific to the `textDocument/typeDefinition` request.
 	//
 	// Since 3.6.0
-	Field{TypeDefinitionClientCapabilities} type_definition @Json("typeDefinition");
+	Field{TypeDefinitionClientCapabilities} type_definition @Json("typeDefinition") @Since("3.6.0");
 	// Capabilities specific to the `textDocument/implementation` request.
 	//
 	// Since 3.6.0
-	Field{ImplementationClientCapabilities} implementation @Json("implementation");
+	Field{ImplementationClientCapabilities} implementation @Json("implementation") @Since("3.6.0");
 	// Capabilities specific to the `textDocument/references` request.
 	Field{ReferenceClientCapabilities} references @Json("references");
 	// Capabilities specific to the `textDocument/documentHighlight` request.
@@ -5143,7 +5172,7 @@ struct TextDocumentClientCapabilities
 	// `textDocument/colorPresentation` request.
 	//
 	// Since 3.6.0
-	Field{DocumentColorClientCapabilities} color_provider @Json("colorProvider");
+	Field{DocumentColorClientCapabilities} color_provider @Json("colorProvider") @Since("3.6.0");
 	// Capabilities specific to the `textDocument/formatting` request.
 	Field{DocumentFormattingClientCapabilities} formatting @Json("formatting");
 	// Capabilities specific to the `textDocument/rangeFormatting` request.
@@ -5155,49 +5184,49 @@ struct TextDocumentClientCapabilities
 	// Capabilities specific to the `textDocument/foldingRange` request.
 	//
 	// Since 3.10.0
-	Field{FoldingRangeClientCapabilities} folding_range @Json("foldingRange");
+	Field{FoldingRangeClientCapabilities} folding_range @Json("foldingRange") @Since("3.10.0");
 	// Capabilities specific to the `textDocument/selectionRange` request.
 	//
 	// Since 3.15.0
-	Field{SelectionRangeClientCapabilities} selection_range @Json("selectionRange");
+	Field{SelectionRangeClientCapabilities} selection_range @Json("selectionRange") @Since("3.15.0");
 	// Capabilities specific to the `textDocument/publishDiagnostics` notification.
 	Field{PublishDiagnosticsClientCapabilities} publish_diagnostics @Json("publishDiagnostics");
 	// Capabilities specific to the various call hierarchy requests.
 	//
 	// Since 3.16.0
-	Field{CallHierarchyClientCapabilities} call_hierarchy @Json("callHierarchy");
+	Field{CallHierarchyClientCapabilities} call_hierarchy @Json("callHierarchy") @Since("3.16.0");
 	// Capabilities specific to the various semantic token request.
 	//
 	// Since 3.16.0
-	Field{SemanticTokensClientCapabilities} semantic_tokens @Json("semanticTokens");
+	Field{SemanticTokensClientCapabilities} semantic_tokens @Json("semanticTokens") @Since("3.16.0");
 	// Capabilities specific to the `textDocument/linkedEditingRange` request.
 	//
 	// Since 3.16.0
-	Field{LinkedEditingRangeClientCapabilities} linked_editing_range @Json("linkedEditingRange");
+	Field{LinkedEditingRangeClientCapabilities} linked_editing_range @Json("linkedEditingRange") @Since("3.16.0");
 	// Client capabilities specific to the `textDocument/moniker` request.
 	//
 	// Since 3.16.0
-	Field{MonikerClientCapabilities} moniker @Json("moniker");
+	Field{MonikerClientCapabilities} moniker @Json("moniker") @Since("3.16.0");
 	// Capabilities specific to the various type hierarchy requests.
 	//
 	// Since 3.17.0
-	Field{TypeHierarchyClientCapabilities} type_hierarchy @Json("typeHierarchy");
+	Field{TypeHierarchyClientCapabilities} type_hierarchy @Json("typeHierarchy") @Since("3.17.0");
 	// Capabilities specific to the `textDocument/inlineValue` request.
 	//
 	// Since 3.17.0
-	Field{InlineValueClientCapabilities} inline_value @Json("inlineValue");
+	Field{InlineValueClientCapabilities} inline_value @Json("inlineValue") @Since("3.17.0");
 	// Capabilities specific to the `textDocument/inlayHint` request.
 	//
 	// Since 3.17.0
-	Field{InlayHintClientCapabilities} inlay_hint @Json("inlayHint");
+	Field{InlayHintClientCapabilities} inlay_hint @Json("inlayHint") @Since("3.17.0");
 	// Capabilities specific to the diagnostic pull model.
 	//
 	// Since 3.17.0
-	Field{DiagnosticClientCapabilities} diagnostic @Json("diagnostic");
+	Field{DiagnosticClientCapabilities} diagnostic @Json("diagnostic") @Since("3.17.0");
 	// Client capabilities specific to inline completions.
 	//
 	// Since 3.18.0
-	Field{InlineCompletionClientCapabilities} inline_completion @Json("inlineCompletion");
+	Field{InlineCompletionClientCapabilities} inline_completion @Json("inlineCompletion") @Since("3.18.0");
 }
 
 <*
@@ -5205,12 +5234,12 @@ struct TextDocumentClientCapabilities
 
  @since "3.17.0"
 *>
-struct NotebookDocumentClientCapabilities
+struct NotebookDocumentClientCapabilities @Since("3.17.0")
 {
 	// Capabilities specific to notebook document synchronization
 	//
 	// Since 3.17.0
-	NotebookDocumentSyncClientCapabilities synchronization @Json("synchronization");
+	NotebookDocumentSyncClientCapabilities synchronization @Json("synchronization") @Since("3.17.0");
 }
 
 struct WindowClientCapabilities
@@ -5224,15 +5253,15 @@ struct WindowClientCapabilities
 	// capabilities.
 	//
 	// Since 3.15.0
-	Field{bool} work_done_progress @Json("workDoneProgress");
+	Field{bool} work_done_progress @Json("workDoneProgress") @Since("3.15.0");
 	// Capabilities specific to the showMessage request.
 	//
 	// Since 3.16.0
-	Field{ShowMessageRequestClientCapabilities} show_message @Json("showMessage");
+	Field{ShowMessageRequestClientCapabilities} show_message @Json("showMessage") @Since("3.16.0");
 	// Capabilities specific to the showDocument request.
 	//
 	// Since 3.16.0
-	Field{ShowDocumentClientCapabilities} show_document @Json("showDocument");
+	Field{ShowDocumentClientCapabilities} show_document @Json("showDocument") @Since("3.16.0");
 }
 
 <*
@@ -5240,7 +5269,7 @@ struct WindowClientCapabilities
 
  @since "3.16.0"
 *>
-struct GeneralClientCapabilities
+struct GeneralClientCapabilities @Since("3.16.0")
 {
 	// Client capability that signals how the client
 	// handles stale requests (e.g. a request
@@ -5248,15 +5277,15 @@ struct GeneralClientCapabilities
 	// anymore since the information is outdated).
 	//
 	// Since 3.17.0
-	Field{StaleRequestSupportOptions} stale_request_support @Json("staleRequestSupport");
+	Field{StaleRequestSupportOptions} stale_request_support @Json("staleRequestSupport") @Since("3.17.0");
 	// Client capabilities specific to regular expressions.
 	//
 	// Since 3.16.0
-	Field{RegularExpressionsClientCapabilities} regular_expressions @Json("regularExpressions");
+	Field{RegularExpressionsClientCapabilities} regular_expressions @Json("regularExpressions") @Since("3.16.0");
 	// Client capabilities specific to the client's markdown parser.
 	//
 	// Since 3.16.0
-	Field{MarkdownClientCapabilities} markdown @Json("markdown");
+	Field{MarkdownClientCapabilities} markdown @Json("markdown") @Since("3.16.0");
 	// The position encodings supported by the client. Client and server
 	// have to agree on the same position encoding to ensure that offsets
 	// (e.g. character position in a line) are interpreted the same on both
@@ -5275,7 +5304,7 @@ struct GeneralClientCapabilities
 	// side.
 	//
 	// Since 3.17.0
-	Field{PositionEncodingKind[]} position_encodings @Json("positionEncodings");
+	Field{PositionEncodingKind[]} position_encodings @Json("positionEncodings") @Since("3.17.0");
 }
 
 struct WorkspaceFoldersServerCapabilities
@@ -5297,7 +5326,7 @@ struct WorkspaceFoldersServerCapabilities
 
  @since "3.16.0"
 *>
-struct FileOperationOptions
+struct FileOperationOptions @Since("3.16.0")
 {
 	// The server is interested in receiving didCreateFiles notifications.
 	Field{FileOperationRegistrationOptions} did_create @Json("didCreate");
@@ -5319,7 +5348,7 @@ struct FileOperationOptions
 
  @since "3.17.0"
 *>
-struct NotebookCellTextDocumentFilter
+struct NotebookCellTextDocumentFilter @Since("3.17.0")
 {
 	// A filter that matches against the notebook
 	// containing the notebook cell. If a string
@@ -5340,7 +5369,7 @@ struct NotebookCellTextDocumentFilter
 
  @since "3.17.0"
 *>
-struct RelativePattern
+struct RelativePattern @Since("3.17.0")
 {
 	// A workspace folder or a base URI to which this pattern will be matched
 	// against relatively.
@@ -5354,7 +5383,7 @@ struct RelativePattern
 
  @since "3.18.0"
 *>
-struct NotebookDocumentFilterNotebookType
+struct NotebookDocumentFilterNotebookType @Since("3.18.0")
 {
 	// The type of the enclosing notebook.
 	String notebook_type @Json("notebookType");
@@ -5369,7 +5398,7 @@ struct NotebookDocumentFilterNotebookType
 
  @since "3.18.0"
 *>
-struct NotebookDocumentFilterScheme
+struct NotebookDocumentFilterScheme @Since("3.18.0")
 {
 	// The type of the enclosing notebook.
 	Field{String} notebook_type @Json("notebookType");
@@ -5384,7 +5413,7 @@ struct NotebookDocumentFilterScheme
 
  @since "3.18.0"
 *>
-struct NotebookDocumentFilterPattern
+struct NotebookDocumentFilterPattern @Since("3.18.0")
 {
 	// The type of the enclosing notebook.
 	Field{String} notebook_type @Json("notebookType");
@@ -5400,7 +5429,7 @@ struct NotebookDocumentFilterPattern
 
  @since "3.17.0"
 *>
-struct NotebookCellArrayChange
+struct NotebookCellArrayChange @Since("3.17.0")
 {
 	// The start oftest of the cell that changed.
 	uint start @Json("start");
@@ -5418,12 +5447,12 @@ struct WorkspaceEditClientCapabilities
 	// support 'create', 'rename' and 'delete' files and folders.
 	//
 	// Since 3.13.0
-	Field{ResourceOperationKind[]} resource_operations @Json("resourceOperations");
+	Field{ResourceOperationKind[]} resource_operations @Json("resourceOperations") @Since("3.13.0");
 	// The failure handling strategy of a client if applying the workspace edit
 	// fails.
 	//
 	// Since 3.13.0
-	Field{FailureHandlingKind} failure_handling @Json("failureHandling");
+	Field{FailureHandlingKind} failure_handling @Json("failureHandling") @Since("3.13.0");
 	// Whether the client normalizes line endings to the client specific
 	// setting.
 	// If set to `true` the client will normalize line ending characters
@@ -5431,20 +5460,20 @@ struct WorkspaceEditClientCapabilities
 	// character.
 	//
 	// Since 3.16.0
-	Field{bool} normalizes_line_endings @Json("normalizesLineEndings");
+	Field{bool} normalizes_line_endings @Json("normalizesLineEndings") @Since("3.16.0");
 	// Whether the client in general supports change annotations on text edits,
 	// create file, rename file and delete file changes.
 	//
 	// Since 3.16.0
-	Field{ChangeAnnotationsSupportOptions} change_annotation_support @Json("changeAnnotationSupport");
+	Field{ChangeAnnotationsSupportOptions} change_annotation_support @Json("changeAnnotationSupport") @Since("3.16.0");
 	// Whether the client supports `WorkspaceEditMetadata` in `WorkspaceEdit`s.
 	//
 	// Since 3.18.0
-	Field{bool} metadata_support @Json("metadataSupport");
+	Field{bool} metadata_support @Json("metadataSupport") @Since("3.18.0");
 	// Whether the client supports snippets as text edits.
 	//
 	// Since 3.18.0
-	Field{bool} snippet_edit_support @Json("snippetEditSupport");
+	Field{bool} snippet_edit_support @Json("snippetEditSupport") @Since("3.18.0");
 }
 
 struct DidChangeConfigurationClientCapabilities
@@ -5463,7 +5492,7 @@ struct DidChangeWatchedFilesClientCapabilities
 	// or not.
 	//
 	// Since 3.17.0
-	Field{bool} relative_pattern_support @Json("relativePatternSupport");
+	Field{bool} relative_pattern_support @Json("relativePatternSupport") @Since("3.17.0");
 }
 
 <*
@@ -5479,13 +5508,13 @@ struct WorkspaceSymbolClientCapabilities
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.16.0
-	Field{ClientSymbolTagOptions} tag_support @Json("tagSupport");
+	Field{ClientSymbolTagOptions} tag_support @Json("tagSupport") @Since("3.16.0");
 	// The client support partial workspace symbols. The client will send the
 	// request `workspaceSymbol/resolve` to the server to resolve additional
 	// properties.
 	//
 	// Since 3.17.0
-	Field{ClientSymbolResolveOptions} resolve_support @Json("resolveSupport");
+	Field{ClientSymbolResolveOptions} resolve_support @Json("resolveSupport") @Since("3.17.0");
 }
 
 <*
@@ -5500,7 +5529,7 @@ struct ExecuteCommandClientCapabilities
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensWorkspaceClientCapabilities
+struct SemanticTokensWorkspaceClientCapabilities @Since("3.16.0")
 {
 	// Whether the client implementation supports a refresh request sent from
 	// the server to the client.
@@ -5515,7 +5544,7 @@ struct SemanticTokensWorkspaceClientCapabilities
 <*
  @since "3.16.0"
 *>
-struct CodeLensWorkspaceClientCapabilities
+struct CodeLensWorkspaceClientCapabilities @Since("3.16.0")
 {
 	// Whether the client implementation supports a refresh request sent from the
 	// server to the client.
@@ -5535,7 +5564,7 @@ struct CodeLensWorkspaceClientCapabilities
 
  @since "3.16.0"
 *>
-struct FileOperationClientCapabilities
+struct FileOperationClientCapabilities @Since("3.16.0")
 {
 	// Whether the client supports dynamic registration for file requests/notifications.
 	Field{bool} dynamic_registration @Json("dynamicRegistration");
@@ -5558,7 +5587,7 @@ struct FileOperationClientCapabilities
 
  @since "3.17.0"
 *>
-struct InlineValueWorkspaceClientCapabilities
+struct InlineValueWorkspaceClientCapabilities @Since("3.17.0")
 {
 	// Whether the client implementation supports a refresh request sent from the
 	// server to the client.
@@ -5575,7 +5604,7 @@ struct InlineValueWorkspaceClientCapabilities
 
  @since "3.17.0"
 *>
-struct InlayHintWorkspaceClientCapabilities
+struct InlayHintWorkspaceClientCapabilities @Since("3.17.0")
 {
 	// Whether the client implementation supports a refresh request sent from
 	// the server to the client.
@@ -5592,7 +5621,7 @@ struct InlayHintWorkspaceClientCapabilities
 
  @since "3.17.0"
 *>
-struct DiagnosticWorkspaceClientCapabilities
+struct DiagnosticWorkspaceClientCapabilities @Since("3.17.0")
 {
 	// Whether the client implementation supports a refresh request sent from
 	// the server to the client.
@@ -5609,7 +5638,7 @@ struct DiagnosticWorkspaceClientCapabilities
 
  @since "3.18.0"
 *>
-struct FoldingRangeWorkspaceClientCapabilities
+struct FoldingRangeWorkspaceClientCapabilities @Since("3.18.0")
 {
 	// Whether the client implementation supports a refresh request sent from the
 	// server to the client.
@@ -5620,7 +5649,7 @@ struct FoldingRangeWorkspaceClientCapabilities
 	// change that requires such a calculation.
 	//
 	// Since 3.18.0
-	Field{bool} refresh_support @Json("refreshSupport");
+	Field{bool} refresh_support @Json("refreshSupport") @Since("3.18.0");
 }
 
 <*
@@ -5628,7 +5657,7 @@ struct FoldingRangeWorkspaceClientCapabilities
 
  @since "3.18.0"
 *>
-struct TextDocumentContentClientCapabilities
+struct TextDocumentContentClientCapabilities @Since("3.18.0")
 {
 	// Text document content provider supports dynamic registration.
 	Field{bool} dynamic_registration @Json("dynamicRegistration");
@@ -5653,7 +5682,7 @@ struct TextDocumentFilterClientCapabilities
 	// The client supports Relative Patterns.
 	//
 	// Since 3.18.0
-	Field{bool} relative_pattern_support @Json("relativePatternSupport");
+	Field{bool} relative_pattern_support @Json("relativePatternSupport") @Since("3.18.0");
 }
 
 <*
@@ -5673,7 +5702,7 @@ struct CompletionClientCapabilities
 	// text in either `insertText` or `textEdit`.
 	//
 	// Since 3.17.0
-	Field{InsertTextMode} insert_text_mode @Json("insertTextMode");
+	Field{InsertTextMode} insert_text_mode @Json("insertTextMode") @Since("3.17.0");
 	// The client supports to send additional context information for a
 	// `textDocument/completion` request.
 	Field{bool} context_support @Json("contextSupport");
@@ -5681,7 +5710,7 @@ struct CompletionClientCapabilities
 	// capabilities.
 	//
 	// Since 3.17.0
-	Field{CompletionListCapabilities} completion_list @Json("completionList");
+	Field{CompletionListCapabilities} completion_list @Json("completionList") @Since("3.17.0");
 }
 
 struct HoverClientCapabilities
@@ -5709,13 +5738,13 @@ struct SignatureHelpClientCapabilities
 	// `SignatureHelpOptions`.
 	//
 	// Since 3.15.0
-	Field{bool} context_support @Json("contextSupport");
+	Field{bool} context_support @Json("contextSupport") @Since("3.15.0");
 }
 
 <*
  @since "3.14.0"
 *>
-struct DeclarationClientCapabilities
+struct DeclarationClientCapabilities @Since("3.14.0")
 {
 	// Whether declaration supports dynamic registration. If this is set to `true`
 	// the client supports the new `DeclarationRegistrationOptions` return value
@@ -5735,7 +5764,7 @@ struct DefinitionClientCapabilities
 	// The client supports additional metadata in the form of definition links.
 	//
 	// Since 3.14.0
-	Field{bool} link_support @Json("linkSupport");
+	Field{bool} link_support @Json("linkSupport") @Since("3.14.0");
 }
 
 <*
@@ -5756,7 +5785,7 @@ struct TypeDefinitionClientCapabilities
 <*
  @since "3.6.0"
 *>
-struct ImplementationClientCapabilities
+struct ImplementationClientCapabilities @Since("3.6.0")
 {
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `ImplementationRegistrationOptions` return value
@@ -5765,7 +5794,7 @@ struct ImplementationClientCapabilities
 	// The client supports additional metadata in the form of definition links.
 	//
 	// Since 3.14.0
-	Field{bool} link_support @Json("linkSupport");
+	Field{bool} link_support @Json("linkSupport") @Since("3.14.0");
 }
 
 <*
@@ -5803,12 +5832,12 @@ struct DocumentSymbolClientCapabilities
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.16.0
-	Field{ClientSymbolTagOptions} tag_support @Json("tagSupport");
+	Field{ClientSymbolTagOptions} tag_support @Json("tagSupport") @Since("3.16.0");
 	// The client supports an additional label presented in the UI when
 	// registering a document symbol provider.
 	//
 	// Since 3.16.0
-	Field{bool} label_support @Json("labelSupport");
+	Field{bool} label_support @Json("labelSupport") @Since("3.16.0");
 }
 
 <*
@@ -5823,26 +5852,26 @@ struct CodeActionClientCapabilities
 	// set the request can only return `Command` literals.
 	//
 	// Since 3.8.0
-	Field{ClientCodeActionLiteralOptions} code_action_literal_support @Json("codeActionLiteralSupport");
+	Field{ClientCodeActionLiteralOptions} code_action_literal_support @Json("codeActionLiteralSupport") @Since("3.8.0");
 	// Whether code action supports the `isPreferred` property.
 	//
 	// Since 3.15.0
-	Field{bool} is_preferred_support @Json("isPreferredSupport");
+	Field{bool} is_preferred_support @Json("isPreferredSupport") @Since("3.15.0");
 	// Whether code action supports the `disabled` property.
 	//
 	// Since 3.16.0
-	Field{bool} disabled_support @Json("disabledSupport");
+	Field{bool} disabled_support @Json("disabledSupport") @Since("3.16.0");
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/codeAction` and a
 	// `codeAction/resolve` request.
 	//
 	// Since 3.16.0
-	Field{bool} data_support @Json("dataSupport");
+	Field{bool} data_support @Json("dataSupport") @Since("3.16.0");
 	// Whether the client supports resolving additional code action
 	// properties via a separate `codeAction/resolve` request.
 	//
 	// Since 3.16.0
-	Field{ClientCodeActionResolveOptions} resolve_support @Json("resolveSupport");
+	Field{ClientCodeActionResolveOptions} resolve_support @Json("resolveSupport") @Since("3.16.0");
 	// Whether the client honors the change annotations in
 	// text edits and resource operations returned via the
 	// `CodeAction#edit` property by for example presenting
@@ -5850,17 +5879,17 @@ struct CodeActionClientCapabilities
 	// for confirmation.
 	//
 	// Since 3.16.0
-	Field{bool} honors_change_annotations @Json("honorsChangeAnnotations");
+	Field{bool} honors_change_annotations @Json("honorsChangeAnnotations") @Since("3.16.0");
 	// Whether the client supports documentation for a class of
 	// code actions.
 	//
 	// Since 3.18.0
-	Field{bool} documentation_support @Json("documentationSupport");
+	Field{bool} documentation_support @Json("documentationSupport") @Since("3.18.0");
 	// Client supports the tag property on a code action. Clients
 	// supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.18.0
-	Field{CodeActionTagOptions} tag_support @Json("tagSupport");
+	Field{CodeActionTagOptions} tag_support @Json("tagSupport") @Since("3.18.0");
 }
 
 <*
@@ -5874,7 +5903,7 @@ struct CodeLensClientCapabilities
 	// properties via a separate `codeLens/resolve` request.
 	//
 	// Since 3.18.0
-	Field{ClientCodeLensResolveOptions} resolve_support @Json("resolveSupport");
+	Field{ClientCodeLensResolveOptions} resolve_support @Json("resolveSupport") @Since("3.18.0");
 }
 
 <*
@@ -5887,7 +5916,7 @@ struct DocumentLinkClientCapabilities
 	// Whether the client supports the `tooltip` property on `DocumentLink`.
 	//
 	// Since 3.15.0
-	Field{bool} tooltip_support @Json("tooltipSupport");
+	Field{bool} tooltip_support @Json("tooltipSupport") @Since("3.15.0");
 }
 
 struct DocumentColorClientCapabilities
@@ -5917,7 +5946,7 @@ struct DocumentRangeFormattingClientCapabilities
 	// Whether the client supports formatting multiple ranges at once.
 	//
 	// Since 3.18.0
-	Field{bool} ranges_support @Json("rangesSupport");
+	Field{bool} ranges_support @Json("rangesSupport") @Since("3.18.0");
 }
 
 <*
@@ -5937,14 +5966,14 @@ struct RenameClientCapabilities
 	// before execution.
 	//
 	// Since 3.12.0
-	Field{bool} prepare_support @Json("prepareSupport");
+	Field{bool} prepare_support @Json("prepareSupport") @Since("3.12.0");
 	// Client supports the default behavior result.
 	//
 	// The value indicates the default behavior used by the
 	// client.
 	//
 	// Since 3.16.0
-	Field{PrepareSupportDefaultBehavior} prepare_support_default_behavior @Json("prepareSupportDefaultBehavior");
+	Field{PrepareSupportDefaultBehavior} prepare_support_default_behavior @Json("prepareSupportDefaultBehavior") @Since("3.16.0");
 	// Whether the client honors the change annotations in
 	// text edits and resource operations returned via the
 	// rename request's workspace edit by for example presenting
@@ -5952,7 +5981,7 @@ struct RenameClientCapabilities
 	// for confirmation.
 	//
 	// Since 3.16.0
-	Field{bool} honors_change_annotations @Json("honorsChangeAnnotations");
+	Field{bool} honors_change_annotations @Json("honorsChangeAnnotations") @Since("3.16.0");
 }
 
 struct FoldingRangeClientCapabilities
@@ -5973,11 +6002,11 @@ struct FoldingRangeClientCapabilities
 	// Specific options for the folding range kind.
 	//
 	// Since 3.17.0
-	Field{ClientFoldingRangeKindOptions} folding_range_kind @Json("foldingRangeKind");
+	Field{ClientFoldingRangeKindOptions} folding_range_kind @Json("foldingRangeKind") @Since("3.17.0");
 	// Specific options for the folding range.
 	//
 	// Since 3.17.0
-	Field{ClientFoldingRangeOptions} folding_range @Json("foldingRange");
+	Field{ClientFoldingRangeOptions} folding_range @Json("foldingRange") @Since("3.17.0");
 }
 
 struct SelectionRangeClientCapabilities
@@ -5999,28 +6028,28 @@ struct PublishDiagnosticsClientCapabilities
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.15.0
-	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport");
+	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport") @Since("3.15.0");
 	// Client supports a codeDescription property
 	//
 	// Since 3.16.0
-	Field{bool} code_description_support @Json("codeDescriptionSupport");
+	Field{bool} code_description_support @Json("codeDescriptionSupport") @Since("3.16.0");
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
 	// Since 3.16.0
-	Field{bool} data_support @Json("dataSupport");
+	Field{bool} data_support @Json("dataSupport") @Since("3.16.0");
 	// Whether the client interprets the version property of the
 	// `textDocument/publishDiagnostics` notification's parameter.
 	//
 	// Since 3.15.0
-	Field{bool} version_support @Json("versionSupport");
+	Field{bool} version_support @Json("versionSupport") @Since("3.15.0");
 }
 
 <*
  @since "3.16.0"
 *>
-struct CallHierarchyClientCapabilities
+struct CallHierarchyClientCapabilities @Since("3.16.0")
 {
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
@@ -6031,7 +6060,7 @@ struct CallHierarchyClientCapabilities
 <*
  @since "3.16.0"
 *>
-struct SemanticTokensClientCapabilities
+struct SemanticTokensClientCapabilities @Since("3.16.0")
 {
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
@@ -6062,7 +6091,7 @@ struct SemanticTokensClientCapabilities
 	// needs to retrigger the request.
 	//
 	// Since 3.17.0
-	Field{bool} server_cancel_support @Json("serverCancelSupport");
+	Field{bool} server_cancel_support @Json("serverCancelSupport") @Since("3.17.0");
 	// Whether the client uses semantic tokens to augment existing
 	// syntax tokens. If set to `true` client side created syntax
 	// tokens and semantic tokens are both used for colorization. If
@@ -6073,7 +6102,7 @@ struct SemanticTokensClientCapabilities
 	// specified.
 	//
 	// Since 3.17.0
-	Field{bool} augments_syntax_tokens @Json("augmentsSyntaxTokens");
+	Field{bool} augments_syntax_tokens @Json("augmentsSyntaxTokens") @Since("3.17.0");
 }
 
 <*
@@ -6081,7 +6110,7 @@ struct SemanticTokensClientCapabilities
 
  @since "3.16.0"
 *>
-struct LinkedEditingRangeClientCapabilities
+struct LinkedEditingRangeClientCapabilities @Since("3.16.0")
 {
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
@@ -6094,7 +6123,7 @@ struct LinkedEditingRangeClientCapabilities
 
  @since "3.16.0"
 *>
-struct MonikerClientCapabilities
+struct MonikerClientCapabilities @Since("3.16.0")
 {
 	// Whether moniker supports dynamic registration. If this is set to `true`
 	// the client supports the new `MonikerRegistrationOptions` return value
@@ -6105,7 +6134,7 @@ struct MonikerClientCapabilities
 <*
  @since "3.17.0"
 *>
-struct TypeHierarchyClientCapabilities
+struct TypeHierarchyClientCapabilities @Since("3.17.0")
 {
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
@@ -6118,7 +6147,7 @@ struct TypeHierarchyClientCapabilities
 
  @since "3.17.0"
 *>
-struct InlineValueClientCapabilities
+struct InlineValueClientCapabilities @Since("3.17.0")
 {
 	// Whether implementation supports dynamic registration for inline value providers.
 	Field{bool} dynamic_registration @Json("dynamicRegistration");
@@ -6129,7 +6158,7 @@ struct InlineValueClientCapabilities
 
  @since "3.17.0"
 *>
-struct InlayHintClientCapabilities
+struct InlayHintClientCapabilities @Since("3.17.0")
 {
 	// Whether inlay hints support dynamic registration.
 	Field{bool} dynamic_registration @Json("dynamicRegistration");
@@ -6143,7 +6172,7 @@ struct InlayHintClientCapabilities
 
  @since "3.17.0"
 *>
-struct DiagnosticClientCapabilities
+struct DiagnosticClientCapabilities @Since("3.17.0")
 {
 	// Whether the clients accepts diagnostics with related information.
 	Field{bool} related_information @Json("relatedInformation");
@@ -6151,17 +6180,17 @@ struct DiagnosticClientCapabilities
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.15.0
-	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport");
+	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport") @Since("3.15.0");
 	// Client supports a codeDescription property
 	//
 	// Since 3.16.0
-	Field{bool} code_description_support @Json("codeDescriptionSupport");
+	Field{bool} code_description_support @Json("codeDescriptionSupport") @Since("3.16.0");
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
 	// Since 3.16.0
-	Field{bool} data_support @Json("dataSupport");
+	Field{bool} data_support @Json("dataSupport") @Since("3.16.0");
 	// Whether implementation supports dynamic registration. If this is set to `true`
 	// the client supports the new `(TextDocumentRegistrationOptions & StaticRegistrationOptions)`
 	// return value for the corresponding server capability as well.
@@ -6171,7 +6200,7 @@ struct DiagnosticClientCapabilities
 	// Whether the client supports `MarkupContent` in diagnostic messages.
 	//
 	// Since 3.18.0
-	Field{bool} markup_message_support @Json("markupMessageSupport");
+	Field{bool} markup_message_support @Json("markupMessageSupport") @Since("3.18.0");
 }
 
 <*
@@ -6179,7 +6208,7 @@ struct DiagnosticClientCapabilities
 
  @since "3.18.0"
 *>
-struct InlineCompletionClientCapabilities
+struct InlineCompletionClientCapabilities @Since("3.18.0")
 {
 	// Whether implementation supports dynamic registration for inline completion providers.
 	Field{bool} dynamic_registration @Json("dynamicRegistration");
@@ -6190,7 +6219,7 @@ struct InlineCompletionClientCapabilities
 
  @since "3.17.0"
 *>
-struct NotebookDocumentSyncClientCapabilities
+struct NotebookDocumentSyncClientCapabilities @Since("3.17.0")
 {
 	// Whether implementation supports dynamic registration. If this is
 	// set to `true` the client supports the new
@@ -6215,7 +6244,7 @@ struct ShowMessageRequestClientCapabilities
 
  @since "3.16.0"
 *>
-struct ShowDocumentClientCapabilities
+struct ShowDocumentClientCapabilities @Since("3.16.0")
 {
 	// The client has support for the showDocument
 	// request.
@@ -6225,7 +6254,7 @@ struct ShowDocumentClientCapabilities
 <*
  @since "3.18.0"
 *>
-struct StaleRequestSupportOptions
+struct StaleRequestSupportOptions @Since("3.18.0")
 {
 	// The client will actively cancel the request.
 	bool cancel @Json("cancel");
@@ -6240,7 +6269,7 @@ struct StaleRequestSupportOptions
 
  @since "3.16.0"
 *>
-struct RegularExpressionsClientCapabilities
+struct RegularExpressionsClientCapabilities @Since("3.16.0")
 {
 	// The engine's name.
 	RegularExpressionEngineKind engine @Json("engine");
@@ -6253,7 +6282,7 @@ struct RegularExpressionsClientCapabilities
 
  @since "3.16.0"
 *>
-struct MarkdownClientCapabilities
+struct MarkdownClientCapabilities @Since("3.16.0")
 {
 	// The name of the parser.
 	String parser @Json("parser");
@@ -6263,7 +6292,7 @@ struct MarkdownClientCapabilities
 	// Markdown.
 	//
 	// Since 3.17.0
-	Field{String[]} allowed_tags @Json("allowedTags");
+	Field{String[]} allowed_tags @Json("allowedTags") @Since("3.17.0");
 }
 
 <*
@@ -6271,7 +6300,7 @@ struct MarkdownClientCapabilities
 
  @since "3.18.0"
 *>
-struct TextDocumentFilterLanguage
+struct TextDocumentFilterLanguage @Since("3.18.0")
 {
 	// A language id, like `typescript`.
 	String language @Json("language");
@@ -6282,7 +6311,7 @@ struct TextDocumentFilterLanguage
 	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
-	Field{GlobPattern} pattern @Json("pattern");
+	Field{GlobPattern} pattern @Json("pattern") @Since("3.18.0");
 }
 
 <*
@@ -6290,7 +6319,7 @@ struct TextDocumentFilterLanguage
 
  @since "3.18.0"
 *>
-struct TextDocumentFilterScheme
+struct TextDocumentFilterScheme @Since("3.18.0")
 {
 	// A language id, like `typescript`.
 	Field{String} language @Json("language");
@@ -6301,7 +6330,7 @@ struct TextDocumentFilterScheme
 	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
-	Field{GlobPattern} pattern @Json("pattern");
+	Field{GlobPattern} pattern @Json("pattern") @Since("3.18.0");
 }
 
 <*
@@ -6309,7 +6338,7 @@ struct TextDocumentFilterScheme
 
  @since "3.18.0"
 *>
-struct TextDocumentFilterPattern
+struct TextDocumentFilterPattern @Since("3.18.0")
 {
 	// A language id, like `typescript`.
 	Field{String} language @Json("language");
@@ -6320,13 +6349,13 @@ struct TextDocumentFilterPattern
 	// Since 3.18.0: support for relative patterns. Whether clients support
 	// relative patterns depends on the client capability
 	// `textDocuments.filters.relativePatternSupport`.
-	GlobPattern pattern @Json("pattern");
+	GlobPattern pattern @Json("pattern") @Since("3.18.0");
 }
 
 <*
  @since "3.18.0"
 *>
-struct ChangeAnnotationsSupportOptions
+struct ChangeAnnotationsSupportOptions @Since("3.18.0")
 {
 	// Whether the client groups edits with equal labels into tree nodes,
 	// for instance all edits labelled with "Changes in Strings" would
@@ -6337,7 +6366,7 @@ struct ChangeAnnotationsSupportOptions
 <*
  @since "3.18.0"
 *>
-struct ClientSymbolKindOptions
+struct ClientSymbolKindOptions @Since("3.18.0")
 {
 	// The symbol kind values the client supports. When this
 	// property exists the client also guarantees that it will
@@ -6353,7 +6382,7 @@ struct ClientSymbolKindOptions
 <*
  @since "3.18.0"
 *>
-struct ClientSymbolTagOptions
+struct ClientSymbolTagOptions @Since("3.18.0")
 {
 	// The tags supported by the client.
 	SymbolTag[] value_set @Json("valueSet");
@@ -6362,7 +6391,7 @@ struct ClientSymbolTagOptions
 <*
  @since "3.18.0"
 *>
-struct ClientSymbolResolveOptions
+struct ClientSymbolResolveOptions @Since("3.18.0")
 {
 	// The properties that a client can resolve lazily. Usually
 	// `location.range`
@@ -6372,7 +6401,7 @@ struct ClientSymbolResolveOptions
 <*
  @since "3.18.0"
 *>
-struct ClientCompletionItemOptions
+struct ClientCompletionItemOptions @Since("3.18.0")
 {
 	// Client supports snippets as insert text.
 	//
@@ -6396,35 +6425,35 @@ struct ClientCompletionItemOptions
 	// a resolve call.
 	//
 	// Since 3.15.0
-	Field{CompletionItemTagOptions} tag_support @Json("tagSupport");
+	Field{CompletionItemTagOptions} tag_support @Json("tagSupport") @Since("3.15.0");
 	// Client support insert replace edit to control different behavior if a
 	// completion item is inserted in the text or should replace text.
 	//
 	// Since 3.16.0
-	Field{bool} insert_replace_support @Json("insertReplaceSupport");
+	Field{bool} insert_replace_support @Json("insertReplaceSupport") @Since("3.16.0");
 	// Indicates which properties a client can resolve lazily on a completion
 	// item. Before version 3.16.0 only the predefined properties `documentation`
 	// and `details` could be resolved lazily.
 	//
 	// Since 3.16.0
-	Field{ClientCompletionItemResolveOptions} resolve_support @Json("resolveSupport");
+	Field{ClientCompletionItemResolveOptions} resolve_support @Json("resolveSupport") @Since("3.16.0");
 	// The client supports the `insertTextMode` property on
 	// a completion item to override the whitespace handling mode
 	// as defined by the client (see `insertTextMode`).
 	//
 	// Since 3.16.0
-	Field{ClientCompletionItemInsertTextModeOptions} insert_text_mode_support @Json("insertTextModeSupport");
+	Field{ClientCompletionItemInsertTextModeOptions} insert_text_mode_support @Json("insertTextModeSupport") @Since("3.16.0");
 	// The client has support for completion item label
 	// details (see also `CompletionItemLabelDetails`).
 	//
 	// Since 3.17.0
-	Field{bool} label_details_support @Json("labelDetailsSupport");
+	Field{bool} label_details_support @Json("labelDetailsSupport") @Since("3.17.0");
 }
 
 <*
  @since "3.18.0"
 *>
-struct ClientCompletionItemOptionsKind
+struct ClientCompletionItemOptionsKind @Since("3.18.0")
 {
 	// The completion item kind values the client supports. When this
 	// property exists the client also guarantees that it will
@@ -6443,7 +6472,7 @@ struct ClientCompletionItemOptionsKind
 
  @since "3.17.0"
 *>
-struct CompletionListCapabilities
+struct CompletionListCapabilities @Since("3.17.0")
 {
 	// The client supports the following itemDefaults on
 	// a completion list.
@@ -6453,7 +6482,7 @@ struct CompletionListCapabilities
 	// no properties are supported.
 	//
 	// Since 3.17.0
-	Field{String[]} item_defaults @Json("itemDefaults");
+	Field{String[]} item_defaults @Json("itemDefaults") @Since("3.17.0");
 	// Specifies whether the client supports `CompletionList.applyKind` to
 	// indicate how supported values from `completionList.itemDefaults`
 	// and `completion` will be combined.
@@ -6465,13 +6494,13 @@ struct CompletionListCapabilities
 	// defined in `CompletionList.applyKind`.
 	//
 	// Since 3.18.0
-	Field{bool} apply_kind_support @Json("applyKindSupport");
+	Field{bool} apply_kind_support @Json("applyKindSupport") @Since("3.18.0");
 }
 
 <*
  @since "3.18.0"
 *>
-struct ClientSignatureInformationOptions
+struct ClientSignatureInformationOptions @Since("3.18.0")
 {
 	// Client supports the following content formats for the documentation
 	// property. The order describes the preferred format of the client.
@@ -6482,19 +6511,19 @@ struct ClientSignatureInformationOptions
 	// literal.
 	//
 	// Since 3.16.0
-	Field{bool} active_parameter_support @Json("activeParameterSupport");
+	Field{bool} active_parameter_support @Json("activeParameterSupport") @Since("3.16.0");
 	// The client supports the `activeParameter` property on
 	// `SignatureHelp`/`SignatureInformation` being set to `null` to
 	// indicate that no parameter should be active.
 	//
 	// Since 3.18.0
-	Field{bool} no_active_parameter_support @Json("noActiveParameterSupport");
+	Field{bool} no_active_parameter_support @Json("noActiveParameterSupport") @Since("3.18.0");
 }
 
 <*
  @since "3.18.0"
 *>
-struct ClientCodeActionLiteralOptions
+struct ClientCodeActionLiteralOptions @Since("3.18.0")
 {
 	// The code action kind is support with the following value
 	// set.
@@ -6504,7 +6533,7 @@ struct ClientCodeActionLiteralOptions
 <*
  @since "3.18.0"
 *>
-struct ClientCodeActionResolveOptions
+struct ClientCodeActionResolveOptions @Since("3.18.0")
 {
 	// The properties that a client can resolve lazily.
 	String[] properties @Json("properties");
@@ -6513,7 +6542,7 @@ struct ClientCodeActionResolveOptions
 <*
  @since "3.18.0"
 *>
-struct CodeActionTagOptions
+struct CodeActionTagOptions @Since("3.18.0")
 {
 	// The tags supported by the client.
 	CodeActionTag[] value_set @Json("valueSet");
@@ -6522,7 +6551,7 @@ struct CodeActionTagOptions
 <*
  @since "3.18.0"
 *>
-struct ClientCodeLensResolveOptions
+struct ClientCodeLensResolveOptions @Since("3.18.0")
 {
 	// The properties that a client can resolve lazily.
 	String[] properties @Json("properties");
@@ -6531,7 +6560,7 @@ struct ClientCodeLensResolveOptions
 <*
  @since "3.18.0"
 *>
-struct ClientFoldingRangeKindOptions
+struct ClientFoldingRangeKindOptions @Since("3.18.0")
 {
 	// The folding range kind values the client supports. When this
 	// property exists the client also guarantees that it will
@@ -6543,13 +6572,13 @@ struct ClientFoldingRangeKindOptions
 <*
  @since "3.18.0"
 *>
-struct ClientFoldingRangeOptions
+struct ClientFoldingRangeOptions @Since("3.18.0")
 {
 	// If set, the client signals that it supports setting collapsedText on
 	// folding ranges to display custom labels instead of the default text.
 	//
 	// Since 3.17.0
-	Field{bool} collapsed_text @Json("collapsedText");
+	Field{bool} collapsed_text @Json("collapsedText") @Since("3.17.0");
 }
 
 <*
@@ -6563,23 +6592,23 @@ struct DiagnosticsCapabilities
 	// Clients supporting tags have to handle unknown tags gracefully.
 	//
 	// Since 3.15.0
-	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport");
+	Field{ClientDiagnosticsTagOptions} tag_support @Json("tagSupport") @Since("3.15.0");
 	// Client supports a codeDescription property
 	//
 	// Since 3.16.0
-	Field{bool} code_description_support @Json("codeDescriptionSupport");
+	Field{bool} code_description_support @Json("codeDescriptionSupport") @Since("3.16.0");
 	// Whether code action supports the `data` property which is
 	// preserved between a `textDocument/publishDiagnostics` and
 	// `textDocument/codeAction` request.
 	//
 	// Since 3.16.0
-	Field{bool} data_support @Json("dataSupport");
+	Field{bool} data_support @Json("dataSupport") @Since("3.16.0");
 }
 
 <*
  @since "3.18.0"
 *>
-struct ClientSemanticTokensRequestOptions
+struct ClientSemanticTokensRequestOptions @Since("3.18.0")
 {
 	// The client will send the `textDocument/semanticTokens/range` request if
 	// the server provides a corresponding handler.
@@ -6592,7 +6621,7 @@ struct ClientSemanticTokensRequestOptions
 <*
  @since "3.18.0"
 *>
-struct ClientInlayHintResolveOptions
+struct ClientInlayHintResolveOptions @Since("3.18.0")
 {
 	// The properties that a client can resolve lazily.
 	String[] properties @Json("properties");
@@ -6601,7 +6630,7 @@ struct ClientInlayHintResolveOptions
 <*
  @since "3.18.0"
 *>
-struct ClientShowMessageActionItemOptions
+struct ClientShowMessageActionItemOptions @Since("3.18.0")
 {
 	// Whether the client supports additional attributes which
 	// are preserved and send back to the server in the
@@ -6612,7 +6641,7 @@ struct ClientShowMessageActionItemOptions
 <*
  @since "3.18.0"
 *>
-struct CompletionItemTagOptions
+struct CompletionItemTagOptions @Since("3.18.0")
 {
 	// The tags supported by the client.
 	CompletionItemTag[] value_set @Json("valueSet");
@@ -6621,7 +6650,7 @@ struct CompletionItemTagOptions
 <*
  @since "3.18.0"
 *>
-struct ClientCompletionItemResolveOptions
+struct ClientCompletionItemResolveOptions @Since("3.18.0")
 {
 	// The properties that a client can resolve lazily.
 	String[] properties @Json("properties");
@@ -6630,7 +6659,7 @@ struct ClientCompletionItemResolveOptions
 <*
  @since "3.18.0"
 *>
-struct ClientCompletionItemInsertTextModeOptions
+struct ClientCompletionItemInsertTextModeOptions @Since("3.18.0")
 {
 	InsertTextMode[] value_set @Json("valueSet");
 }
@@ -6638,19 +6667,19 @@ struct ClientCompletionItemInsertTextModeOptions
 <*
  @since "3.18.0"
 *>
-struct ClientSignatureParameterInformationOptions
+struct ClientSignatureParameterInformationOptions @Since("3.18.0")
 {
 	// The client supports processing label offsets instead of a
 	// simple label string.
 	//
 	// Since 3.14.0
-	Field{bool} label_offset_support @Json("labelOffsetSupport");
+	Field{bool} label_offset_support @Json("labelOffsetSupport") @Since("3.14.0");
 }
 
 <*
  @since "3.18.0"
 *>
-struct ClientCodeActionKindOptions
+struct ClientCodeActionKindOptions @Since("3.18.0")
 {
 	// The code action kind values the client supports. When this
 	// property exists the client also guarantees that it will
@@ -6662,7 +6691,7 @@ struct ClientCodeActionKindOptions
 <*
  @since "3.18.0"
 *>
-struct ClientDiagnosticsTagOptions
+struct ClientDiagnosticsTagOptions @Since("3.18.0")
 {
 	// The tags supported by the client.
 	DiagnosticTag[] value_set @Json("valueSet");
@@ -6671,7 +6700,7 @@ struct ClientDiagnosticsTagOptions
 <*
  @since "3.18.0"
 *>
-struct ClientSemanticTokensRequestFullDelta
+struct ClientSemanticTokensRequestFullDelta @Since("3.18.0")
 {
 	// The client will send the `textDocument/semanticTokens/full/delta` request if
 	// the server provides a corresponding handler.
@@ -6873,7 +6902,7 @@ fn bool symbol_kind_is_declared(long v) @inline
 
  @since "3.16"
 *>
-constset SymbolTag
+constset SymbolTag @Since("3.16")
 {
 	// Render a symbol as obsolete, usually using a strike-out.
 	DEPRECATED = 1
@@ -6935,7 +6964,7 @@ const String MONIKER_KIND_LOCAL = "local";
 
  @since "3.17.0"
 *>
-constset InlayHintKind
+constset InlayHintKind @Since("3.17.0")
 {
 	// An inlay hint that for a type annotation.
 	TYPE = 1,
@@ -7097,7 +7126,7 @@ fn bool completion_item_kind_is_declared(long v) @inline
 
  @since "3.15.0"
 *>
-constset CompletionItemTag
+constset CompletionItemTag @Since("3.15.0")
 {
 	// Render a completion as obsolete, usually using a strike-out.
 	DEPRECATED = 1
@@ -7155,7 +7184,7 @@ fn bool insert_text_format_is_declared(long v) @inline
 
  @since "3.16.0"
 *>
-constset InsertTextMode
+constset InsertTextMode @Since("3.16.0")
 {
 	// The insertion or replace strings is taken as it is. If the
 	// value is multi line the lines below the cursor will be
@@ -7290,7 +7319,7 @@ const String CODE_ACTION_KIND_NOTEBOOK = "notebook";
 
  @since "3.18.0"
 *>
-constset CodeActionTag
+constset CodeActionTag @Since("3.18.0")
 {
 	// Marks the code action as LLM-generated.
 	LLMGENERATED = 1
@@ -7415,7 +7444,7 @@ const String LANGUAGE_KIND_YAML = "yaml";
 
  @since "3.18.0"
 *>
-constset InlineCompletionTriggerKind
+constset InlineCompletionTriggerKind @Since("3.18.0")
 {
 	// Completion was triggered explicitly by a user gesture.
 	INVOKED = 1,
@@ -7532,7 +7561,7 @@ fn bool diagnostic_severity_is_declared(long v) @inline
 
  @since "3.15.0"
 *>
-constset DiagnosticTag
+constset DiagnosticTag @Since("3.15.0")
 {
 	// Unused or unnecessary code.
 	//
@@ -7593,7 +7622,7 @@ fn bool completion_trigger_kind_is_declared(long v) @inline
 
  @since "3.18.0"
 *>
-constset ApplyKind
+constset ApplyKind @Since("3.18.0")
 {
 	// The value from the individual item (if provided and not `null`) will be
 	// used instead of the default.
@@ -7624,7 +7653,7 @@ fn bool apply_kind_is_declared(long v) @inline
 
  @since "3.15.0"
 *>
-constset SignatureHelpTriggerKind
+constset SignatureHelpTriggerKind @Since("3.15.0")
 {
 	// Signature help was invoked manually by the user or by a command.
 	INVOKED = 1,
@@ -7653,7 +7682,7 @@ fn bool signature_help_trigger_kind_is_declared(long v) @inline
 
  @since "3.17.0"
 *>
-constset CodeActionTriggerKind
+constset CodeActionTriggerKind @Since("3.17.0")
 {
 	// Code actions were explicitly requested by the user or by an extension.
 	INVOKED = 1,
@@ -7698,7 +7727,7 @@ const String FILE_OPERATION_PATTERN_KIND_FOLDER = "folder";
 
  @since "3.17.0"
 *>
-constset NotebookCellKind
+constset NotebookCellKind @Since("3.17.0")
 {
 	// A markup-cell is formatted source that is used for display.
 	MARKUP = 1,
@@ -9280,7 +9309,7 @@ enum InlineValueKind : char
 	INLINE_VALUE_EVALUATABLE_EXPRESSION,
 }
 
-struct InlineValue
+struct InlineValue @Since("3.17.0")
 {
 	InlineValueKind kind;
 	InlineValueText inline_value_text;  // INLINE_VALUE_TEXT
@@ -9309,7 +9338,7 @@ enum DocumentDiagnosticReportKind2 : char
 	RELATED_UNCHANGED_DOCUMENT_DIAGNOSTIC_REPORT,
 }
 
-struct DocumentDiagnosticReport
+struct DocumentDiagnosticReport @Since("3.17.0")
 {
 	DocumentDiagnosticReportKind2 kind;
 	RelatedFullDocumentDiagnosticReport related_full_document_diagnostic_report;  // RELATED_FULL_DOCUMENT_DIAGNOSTIC_REPORT
@@ -9345,7 +9374,7 @@ enum DocumentDiagnosticReportProgressKind : char
 	DOCUMENT_DIAGNOSTIC_REPORT,
 }
 
-struct DocumentDiagnosticReportProgress
+struct DocumentDiagnosticReportProgress @Since("3.18.1")
 {
 	DocumentDiagnosticReportProgressKind kind;
 	DocumentDiagnosticReportPartialResult document_diagnostic_report_partial_result;  // DOCUMENT_DIAGNOSTIC_REPORT_PARTIAL_RESULT
@@ -9409,7 +9438,7 @@ enum WorkspaceDocumentDiagnosticReportKind : char
 	WORKSPACE_UNCHANGED_DOCUMENT_DIAGNOSTIC_REPORT,
 }
 
-struct WorkspaceDocumentDiagnosticReport
+struct WorkspaceDocumentDiagnosticReport @Since("3.17.0")
 {
 	WorkspaceDocumentDiagnosticReportKind kind;
 	WorkspaceFullDocumentDiagnosticReport workspace_full_document_diagnostic_report;  // WORKSPACE_FULL_DOCUMENT_DIAGNOSTIC_REPORT
@@ -9489,7 +9518,7 @@ enum DocumentFilterKind : char
 	TEXT_DOCUMENT_FILTER,
 }
 
-struct DocumentFilter
+struct DocumentFilter @Since("3.17.0")
 {
 	DocumentFilterKind kind;
 	NotebookCellTextDocumentFilter notebook_cell_text_document_filter;  // NOTEBOOK_CELL_TEXT_DOCUMENT_FILTER
@@ -9513,7 +9542,7 @@ enum GlobPatternKind : char
 	PATTERN,
 }
 
-struct GlobPattern
+struct GlobPattern @Since("3.17.0")
 {
 	GlobPatternKind kind;
 	RelativePattern relative_pattern;  // RELATIVE_PATTERN
@@ -9540,7 +9569,7 @@ enum NotebookDocumentFilterKind : char
 	NOTEBOOK_DOCUMENT_FILTER_PATTERN,
 }
 
-struct NotebookDocumentFilter
+struct NotebookDocumentFilter @Since("3.17.0")
 {
 	NotebookDocumentFilterKind kind;
 	NotebookDocumentFilterNotebookType notebook_document_filter_notebook_type;  // NOTEBOOK_DOCUMENT_FILTER_NOTEBOOK_TYPE
@@ -9579,7 +9608,7 @@ enum TextDocumentFilterKind : char
 	TEXT_DOCUMENT_FILTER_PATTERN,
 }
 
-struct TextDocumentFilter
+struct TextDocumentFilter @Since("3.17.0")
 {
 	TextDocumentFilterKind kind;
 	TextDocumentFilterLanguage text_document_filter_language;  // TEXT_DOCUMENT_FILTER_LANGUAGE

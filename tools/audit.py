@@ -30,22 +30,30 @@ MM = sys.argv[1] if len(sys.argv) > 1 else os.path.join(TOOLS, "metaModel.json")
 
 
 def index_declarations(lines):
-    """name -> (kind, body lines). Bodies run to the first line that is just '}'."""
+    """name -> (kind, body lines, @Since tag or None).
+
+    Bodies run to the first line that is just '}'. A declaration line may carry the
+    `@Since("3.16.0")` tag after its name, so the pattern has to allow it; a
+    generic header (`struct Field <Type>`) has no tag and no parentheses.
+    """
     decls = {}
     for i, line in enumerate(lines):
-        m = re.match(r"^(struct|enum|constset) ([A-Za-z_0-9]+)\s*$", line)
+        m = re.match(r'^(struct|enum|constset) ([A-Za-z_0-9]+)(?: <[^>]*>)?(?: @Since\("([^"]*)"\))?\s*$', line)
         if not m:
             continue
         j = i + 1
         while j < len(lines) and lines[j] != "}":
             j += 1
-        decls[m.group(2)] = (m.group(1), lines[i : j + 1])
+        decls[m.group(2)] = (m.group(1), lines[i : j + 1], m.group(3))
     return decls
 
 
-# One struct member: `<type> <name> @Json("<wire key>");`, the key optional so
-# that a member which lost its annotation is reported instead of skipped.
-MEMBER_RE = re.compile(r'^\t(\S.*?)\s+([A-Za-z_0-9]+)(?:\s+@Json\("([^"]*)"\))?;')
+# One struct member: `<type> <name> @Json("<wire key>") @Since("<version>");`.
+# Both annotations are optional so that a member which lost one is reported
+# instead of skipped.
+MEMBER_RE = re.compile(
+    r'^\t(\S.*?)\s+([A-Za-z_0-9]+)(?:\s+@Json\("([^"]*)"\))?(?:\s+@Since\("([^"]*)"\))?;'
+)
 
 
 def read_codec_keys():
@@ -269,25 +277,47 @@ def doc_above(lines, idx):
 
 
 def since_versions(value):
-    """Version part of a metaModel `since` value ("3.17.0 - note" -> "3.17.0")."""
-    if not value:
-        return None
-    head = value.split(None, 1)[0].rstrip(",")
-    return head if G.SINCE_VERSION.match(head) else None
+    """Version part of a metaModel `since` value.
+
+    The metaModel is not uniform: `"3.16.0"`, `"3.16.0."`, `"version 3.12.0"` and
+    `"3.17.0 - support for ..."` all occur. The generator already normalises all
+    four, so the audit asks it rather than keeping a second, weaker parser that
+    would disagree exactly where it matters.
+    """
+    return G.split_since(value)[0]
+
+
+VERSION_RE = re.compile(r"\b\d+\.\d+(?:\.\d+)?\b")
+
+
+def mentioned_versions(text):
+    """Versions that appear in a chunk of metaModel documentation."""
+    return set(VERSION_RE.findall(text or ""))
 
 
 def audit_since(meta, structures):
-    """`@since` must be present, quoted, and last in its doc block.
+    """A version is stated twice, and the two statements must agree.
 
-    Three failure modes worth catching without a compiler run:
-      * a type that lost the `@since` annotation its metaModel entry declares;
+    Every versioned declaration carries a `@Since("3.17.0")` tag and an
+    `@since "3.17.0"` annotation. Both are emitted on purpose: the compiler keeps
+    the tag and drops the annotation, so only the tag is readable by code
+    (`T::get_tag("since")`), while only the annotation is rendered by docgen.
+    This audit is what keeps them from drifting apart.
+
+    The failure modes worth catching without a compiler run:
+      * a versioned declaration with no tag, or with a different one;
+      * a tag on a declaration the metaModel does not version (invented data);
+      * a tag on an alias: C3 rejects every attribute there ("`@tag` is not a
+        valid alias attribute"), so an alias keeps only the annotation;
+      * a tag inside a doc block, where 0.8.6 accepts the text and silently drops
+        it, which would read as "no version" rather than as an error;
       * a version that leaked metaModel prose into the annotation
         (`@since "3.18.0 ServerInfo type name added."`), which is not a version;
       * free text placed after an annotation, which C3 rejects outright
         ("Expected a directive starting with '@' here").
     """
     problems = []
-    annotations = 0
+    annotations = tags = 0
     by_c3 = {}
     for s in meta["structures"]:
         by_c3[G.pascal(s["name"])] = s
@@ -297,31 +327,56 @@ def audit_since(meta, structures):
         by_c3[G.pascal(a["name"])] = a
     files = ["src/lsp_types.c3", "src/lsp_codec.c3", "src/lsp_rpc.c3"]
     for fname in files:
-        lines = open(os.path.join(ROOT, fname), encoding="utf-8").read().split("\n")
+        path = os.path.join(ROOT, fname)
+        lines = open(path, encoding="utf-8").read().split("\n")
         for n, line in enumerate(lines):
             s = line.strip()
-            if "@since" in s and not s.startswith("@since"):
+            if "@since" in s and not s.startswith("@since") and not re.search(r"`@since[^`]*`", s):
                 problems.append(f"{fname}:{n + 1}: '@since' inside prose: {s[:60]!r}")
             if s.startswith("@since"):
                 annotations += 1
                 if not re.fullmatch(r'@since "[0-9]+\.[0-9]+(?:\.[0-9]+)?"', s):
                     problems.append(f"{fname}:{n + 1}: {s!r} is not '@since \"<version>\"'")
+            # A tag inside a doc block is dead text on 0.8.6; only the declaration
+            # line and a struct member may carry one.
+            if s.startswith("@Since("):
+                problems.append(f"{fname}:{n + 1}: @Since tag inside a doc block: {s[:50]!r}")
+            # An alias takes no attribute at all; it is matched here because its
+            # declaration line does not have the shape the loop below expects.
+            if s.startswith("alias ") and "@Since(" in s:
+                problems.append(f"{fname}:{n + 1}: alias carries a tag: {s[:50]!r}")
         # declarations whose metaModel entry pins a version
         for n, line in enumerate(lines):
-            m = re.match(r"^(struct|enum|constset|alias) ([A-Za-z_0-9]+)\b", line)
+            m = re.match(
+                r'^(struct|enum|constset|alias) ([A-Za-z_0-9]+)(?: <[^>]*>)?(?: @Since\("([^"]*)"\))?\s*$',
+                line,
+            )
             if not m:
                 continue
-            c3name = m.group(2)
+            kind, c3name, tag = m.group(1), m.group(2), m.group(3)
             want = since_versions((by_c3.get(c3name) or {}).get("since"))
+            if tag:
+                tags += 1
+                if kind == "alias":
+                    problems.append(f"{fname}:{n + 1}: {c3name}: an alias cannot carry a tag")
+                elif want is None:
+                    problems.append(
+                        f"{fname}:{n + 1}: {c3name} carries @Since(\"{tag}\") "
+                        f"but the metaModel does not version it"
+                    )
+                elif tag != want:
+                    problems.append(f"{fname}:{n + 1}: {c3name}: tag {tag} != metaModel {want}")
+            elif want and kind != "alias":
+                problems.append(f"{fname}:{n + 1}: {c3name} has since {want} but no @Since tag")
             if not want:
                 continue
             doc = doc_above(lines, n)
             if doc is None and m.group(1) == "struct":
                 # untagged unions are emitted as `enum XKind[2]` + `struct X`; the
                 # documentation block sits above the discriminant enum
-                tag = re.compile(rf"^enum {re.escape(c3name)}Kind\d* : char")
+                tag_re = re.compile(rf"^enum {re.escape(c3name)}Kind\d* : char")
                 back = next(
-                    (k for k in range(n - 1, max(n - 60, 0), -1) if tag.match(lines[k])), None
+                    (k for k in range(n - 1, max(n - 60, 0), -1) if tag_re.match(lines[k])), None
                 )
                 if back is not None:
                     doc = doc_above(lines, back)
@@ -361,7 +416,12 @@ def audit_since(meta, structures):
         doc = doc_above(codec, n) or []
         if not any(l.strip() == f'@since "{want}"' for l in doc):
             problems.append(f"src/lsp_codec.c3:{n + 1}: {c3name} codec missing '@since \"{want}\"'")
-    print(f"@since annotations: {annotations} ({codec_docs} codec docs on versioned structs)")
+    member_lines = open(os.path.join(ROOT, "src", "lsp_types.c3"), encoding="utf-8").read().split("\n")
+    member_tags = sum(1 for l in member_lines if MEMBER_RE.match(l) and MEMBER_RE.match(l).group(4))
+    print(
+        f"@since annotations: {annotations} ({tags} declaration tags, "
+        f"{member_tags} member tags, {codec_docs} codec docs on versioned structs)"
+    )
     return problems
 
 
@@ -486,31 +546,68 @@ def main():
         if c3 not in decls:
             problems.append(f"missing declaration for {name} -> {c3}")
             continue
-        kind, body = decls[c3]
+        kind, body, _tag = decls[c3]
         if kind != "struct":
             problems.append(f"{c3}: is {kind}, expected struct")
             continue
         checked += 1
         actual = {}
+        prose = {}
+        pending = []
         for line in body:
             m = MEMBER_RE.match(line)
-            if m and m.group(2) != "_reserved":
-                actual[m.group(2)] = (m.group(1).startswith("Field{"), m.group(3))
-        expected = {
-            G.c3_field_name(fname): (bool(prop.get("optional", False)), prop["name"])
-            for fname, prop in props_of(name)
-        }
+            if m:
+                if m.group(2) != "_reserved":
+                    actual[m.group(2)] = (m.group(1).startswith("Field{"), m.group(3), m.group(4))
+                    prose[m.group(2)] = pending
+                pending = []
+                continue
+            s = line.strip()
+            if s.startswith("//"):
+                pending.append(s)
+            elif s:
+                pending = []
+        expected = {}
+        allowed = {}
+        for fname, prop in props_of(name):
+            f = G.c3_field_name(fname)
+            want = since_versions(prop.get("since"))
+            expected[f] = (bool(prop.get("optional", False)), prop["name"], want)
+            # The metaModel sometimes names a version only in the prose of a property
+            # ("Since 3.16.0" with no `since` field), so the prose may legitimately
+            # carry a version the tag does not. Only versions the metaModel actually
+            # names are allowed; anything else was invented.
+            allowed[f] = mentioned_versions(prop.get("documentation")) | ({want} if want else set())
         missing, extra = set(expected) - set(actual), set(actual) - set(expected)
         if missing or extra:
             problems.append(f"{c3}: missing={sorted(missing)} extra={sorted(extra)}")
             continue
-        for f, (wrapped, key) in expected.items():
-            got_wrapped, got_key = actual[f]
+        for f, (wrapped, key, want_since) in expected.items():
+            got_wrapped, got_key, got_since = actual[f]
             if got_wrapped != wrapped:
                 problems.append(
                     f"{c3}.{f}: want {'Field{}' if wrapped else 'plain'}, "
                     f"got {'Field{}' if got_wrapped else 'plain'}"
                 )
+            # The property's own version is a tag on the member, where reflection
+            # reaches it: `$reflect(T.m).get_tag("since")`. It has to be exactly the
+            # metaModel version, and exactly nothing when the metaModel has none.
+            if got_since != want_since:
+                problems.append(
+                    f"{c3}.{f}: member tag {got_since} != metaModel since {want_since}"
+                )
+            # docgen does not surface member attributes, so the same version is also
+            # written as prose above the member. The three statements -- metaModel,
+            # tag, prose -- have to name one version; the audit is what ties them.
+            claims = [c for c in prose.get(f, []) if re.match(r"// Since \d", c)]
+            if want_since and not any(c.startswith(f"// Since {want_since}") for c in claims):
+                problems.append(f"{c3}.{f}: no '// Since {want_since}' prose line")
+            for c in claims:
+                ver = re.match(r"// Since (\d+\.\d+(?:\.\d+)?)", c).group(1)
+                if ver not in allowed[f]:
+                    problems.append(
+                        f"{c3}.{f}: prose claims version {ver}, which the metaModel never names"
+                    )
             # The @Json annotation is the only description of the wire key, so it
             # has to be present, unique and equal to the metaModel property name.
             if got_key is None:
@@ -519,7 +616,7 @@ def main():
                 problems.append(f"{c3}.{f}: wire key {got_key!r} != metaModel {key!r}")
             else:
                 keyed += 1
-        keys = [k for _, k in actual.values() if k]
+        keys = [k for _, k, _s in actual.values() if k]
         if len(keys) != len(set(keys)):
             problems.append(f"{c3}: duplicate @Json wire key")
         # A structure that stands for an untagged union has no object of its own,
@@ -553,7 +650,7 @@ def main():
         if entry is None:
             problems.append(f"missing enumeration {name}")
             continue
-        kind, body = entry
+        kind, body, _tag = entry
         joined = "\n".join(body)
         if kind != "constset":
             problems.append(f"{name}: expected constset, got {kind}")
