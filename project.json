@@ -1,5 +1,5 @@
 {
-  "version": "0.5.1",
+  "version": "0.5.2",
   "authors": [
     "SmiteWindows <x1627283564@hotmail.com>"
   ],
@@ -30,7 +30,7 @@
     },
     "c3_lsp_types": {
       "type": "source-lib",
-      "sources": [
+      "sources-override": [
         "src/**"
       ]
     }

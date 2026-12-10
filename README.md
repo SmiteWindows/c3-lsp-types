@@ -12,7 +12,8 @@
 
 ```
 c3-lsp-types/
-├─ project.json                    # targets: lsp-types (static-lib) / example / uri-demo (executables)
+├─ project.json                    # targets: lsp-types (static-lib) / c3_lsp_types (source-lib) / example / uri-demo
+├─ manifest.json                   # 库清单：让检出目录本身能当“未压缩库”被依赖（打包时 c3c 不用它，见下文）
 ├─ src/
 │  ├─ lsp_types.c3                 # 类型、常量、枚举、文档注释、blank_*、method 表
 │  ├─ lsp_codec.c3                 # to_object / decode_* 编解码，带文档注释与 @require 契约
@@ -33,6 +34,7 @@ c3-lsp-types/
    ├─ generate.py                   # 生成器（纯 python 标准库，无第三方依赖）
    ├─ audit.py                      # 结构审计：生成结果 vs metaModel 逐字段比对
    ├─ verify_contracts.py           # 契约证明：合法值通过、越界值 abort
+   ├─ check_package.py              # 打包闸门：manifest.json 与 .c3l 条目逐项核对
    └─ metaModel.json                # LSP 3.18.0 metaModel（435 KB）
 ```
 
@@ -42,12 +44,14 @@ c3-lsp-types/
 
 ```bash
 c3c build lsp-types               # out/lsp-types.lib + out/headers/
+c3c build c3_lsp_types            # out/c3_lsp_types.c3l（source-lib，分发用）
 c3c test                          # 收集所有 @test 并运行：510 passed, 0 failed
 c3c build example && ./out/example.exe
 c3c build uri-demo && ./out/uri-demo.exe
 c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
 python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 4 信封 / 文档格式 / @since/@Since，0 差异
 python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
+python tools/check_package.py     # 打包闸门：manifest.json 字段 + .c3l 条目集合核对
 ```
 
 当前状态（可复现）：
@@ -68,6 +72,11 @@ methods: 69 requests + 26 notifications = 95, table arms 95
 problems: 0
 
 contracts verified: 2^31-1 encodes, 3e9 aborts on the @require
+
+manifest.json: provides=c3_lsp_types version=0.5.2 langrev=1 sources=['src/**']
+archive: 6 entries (LICENSE, README.md, manifest.json, src/lsp_codec.c3, src/lsp_rpc.c3, src/lsp_types.c3)
+archive manifest: provides=c3_lsp_types version=0.5.2 sources=['src/**']
+problems: 0
 ```
 
 上述命令全部 0 error、0 warning。
@@ -79,7 +88,7 @@ framed 117 bytes of payload
 initialize is a request: params InitializeParams -> result InitializeResult
 client pid = 4242
 root uri = file:///work
-result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.5.1"}}
+result = {"capabilities":{"hoverProvider":true,"positionEncoding":"utf-8"},"serverInfo":{"name":"c3-lsp-types","version":"0.5.2"}}
 reply = 178 bytes, jsonrpc 2.0, id echoed
 ```
 
@@ -122,13 +131,14 @@ String response = json::marshal_try(tmem, result.to_object(tmem))!!;
 
 ### 作为依赖使用（写自己的语言服务器）
 
-本仓库多带一个 `source-lib` target，可以把整个库打成一个 C3 包：
+包名是 `c3_lsp_types`，模块名是 `lsp_types`：target 名只能用小写字母、数字和下划线（`c3c` 拒绝 `c3-lsp-types` 这种带连字符的名字），
+而模块名取自源码里的 `module` 声明，与包名无关。
 
-```
-c3c build c3_lsp_types        # -> out/c3_lsp_types.c3l（约 220 KB）
-```
+**方式一：打包后引用（分发用）**
 
-使用方 `project.json`：
+```bash
+c3c build c3_lsp_types        # -> out/c3_lsp_types.c3l（约 240 KB）
+```
 
 ```json
 {
@@ -137,11 +147,57 @@ c3c build c3_lsp_types        # -> out/c3_lsp_types.c3l（约 220 KB）
 }
 ```
 
-随后 `import lsp_types;` / `import lsp_rpc;` 照常写 —— 模块名取自源码里的 `module` 声明，与包名无关。
-本地联调不想打包时，也可以直接把 `"../c3-lsp-types/src/**"` 加进 `sources`，效果相同。
+包内只有 6 个条目：`manifest.json`、`LICENSE`、`README.md` 和 `src/` 下三个 `.c3`。测试不打包，
+所以使用方不会被 218 KB 的往返测试连累。
 
-target 名只能用小写字母、数字和下划线（`c3c` 会拒绝 `c3-lsp-types` 这种带连字符的名字），
-所以包名是 `c3_lsp_types`，模块名仍是 `lsp_types`。
+**方式二：直接把检出目录当库（联调用，不打包）**
+
+仓库根的 `manifest.json` 就是干这个用的。`c3c` 只在搜索路径下找 `*.c3l`（文件或目录），
+目录名随意、后缀必须是 `.c3l`，包名认的是 `manifest.json` 里的 `provides`：
+
+```powershell
+# Windows：把检出目录挂成一个名为 c3_lsp_types.c3l 的目录
+cmd /c mklink /J ..\lib\c3_lsp_types.c3l C:\path\to\c3-lsp-types
+```
+
+```json
+{
+  "dependency-search-paths": ["../lib"],
+  "dependencies": ["c3_lsp_types"]
+}
+```
+
+`linux/macOS` 用 `ln -s` 等价，或者干脆把仓库拷成 `<任意名>.c3l` 目录。改完源码不必重新打包，
+`c3c run` 立刻生效——这也是本仓库自己验证 `manifest.json` 的方式：
+
+```
+encoded = {"line":7,"character":3}
+decoded = 7:3
+```
+
+写代码时两个必须知道的点：所有 `src/*.c3` 都是 `module lsp_types`（`lsp_codec.c3` 也是），所以只有 `import lsp_types;` 一个模块；
+`import` 之后跨模块调用仍要写前缀，`lsp_types::blank_position(mem)`。
+
+### 包清单：`manifest.json` 到底谁在读
+
+同一个名字有两个文件，职责完全不同，实测结论如下：
+
+- **`.c3l` 里的那份由 `c3c` 生成**。每次 `build c3_lsp_types` 都重写，项目根的 `manifest.json` 在打包时被**忽略**
+  （实测：根文件写 `sources: ["src/**"]`，产物里依旧是编译器自己算的那份）。
+- **项目根的那份只服务“方式二”**。删掉它，消费端立刻失败：`Could not open file "…/c3_lsp_types.c3l/manifest.json"`。
+- **产物 manifest 的 `sources` = 全局 `sources` + target 的 `sources`，且不去重**。target 里写 `sources` 会得到
+  `["src/**", "src/**", "test/**"]`，八个测试文件全进包（14 条目）；改成 `sources-override` 才是干净的 `["src/**"]`（6 条目）。
+  这就是 `project.json` 里 `c3_lsp_types` 用 `sources-override` 而不是 `sources` 的原因。
+- **两份描述符必须一致**：`provides` / `version` / `authors` / `langrev` / `sources`。版本号要手抄两处
+  （`project.json`、`manifest.json`），`python tools/check_package.py` 负责在漂移时报错。
+
+`tools/check_package.py` 逐项核对上面四条，三种故意破坏都能拦住（反向验证过）：
+
+```
+FAIL: project.json: c3_lsp_types uses 'sources'; c3c appends it to the global sources, so test/** would be packaged.
+FAIL: archive: unexpected entries ['test/edge_case_test.c3', ...]
+FAIL: manifest.json: version '0.5.1' != project.json '0.5.2'
+```
 
 ### 一条最小服务端闭环：文档表 + 诊断
 

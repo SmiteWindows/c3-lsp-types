@@ -1,0 +1,11 @@
+{
+  "provides": "c3_lsp_types",
+  "version": "0.5.2",
+  "authors": [
+    "SmiteWindows <x1627283564@hotmail.com>"
+  ],
+  "langrev": "1",
+  "sources": [
+    "src/**"
+  ]
+}
