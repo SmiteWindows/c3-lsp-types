@@ -47,7 +47,7 @@ c3-lsp-types/
 
 ## 构建与测试
 
-需要 c3c 0.8.6（本项目在 0.8.6 + LLVM 23.1.2 上验证）。
+需要 c3c ≥ 0.8.6：代码按 0.8.6 的语言版本写，0.8.6 与 0.8.7（LLVM 23.1.6）上都跑过全套闸门；CI 跟最近一次 release，不锁版本。
 
 ```bash
 # 一条命令跑完全部九步：本地用 Nu，远端 / CI 用 Python，同一份清单、同一套判定
@@ -910,9 +910,10 @@ shell 语言重写一遍，收益是负的。
 
 ### CI：`.github/workflows/`
 
-`.github/actions/setup-c3c/action.yml` 负责编译器：按 `version` 输入（默认 `v0.8.6`）从 release 拉
-`c3-linux.tar.gz` / `c3-windows.zip`，`--strip-components=1` 把归档里那层 `c3/` 拆掉，再把**装着 `c3c` 的目录**
-写进 `PATH`（c3c 按自身路径找 `lib/`，所以 PATH 必须指到那一层）。整个目录按 `runner.os` + 版本号缓存。
+`.github/actions/setup-c3c/action.yml` 负责编译器：默认取**最新一次 release**（`gh api .../releases/latest` 在运行时解析 tag，
+不把版本写在文件里），需要复现某次失败时给 `version` 输入传具体 tag 即可固定。下载 `c3-linux.tar.gz` / `c3-windows.zip`，
+`--strip-components=1` 把归档里那层 `c3/` 拆掉，再把**装着 `c3c` 的目录**写进 `PATH`（c3c 按自身路径找 `lib/`，
+所以 PATH 必须指到那一层）。整个目录按 `runner.os` + 解析出的 tag 缓存：上游发版一次，缓存自然失效一次，不会一直用旧编译器。
 
 `gate.yml` 两个 job：
 

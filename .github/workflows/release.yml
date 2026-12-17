@@ -22,8 +22,6 @@ jobs:
           python-version: '3.12'
 
       - uses: ./.github/actions/setup-c3c
-        with:
-          version: v0.8.6
 
       - name: gate
         run: python tools/gate.py

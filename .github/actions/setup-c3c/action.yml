@@ -1,32 +1,60 @@
-# Puts a pinned c3c on PATH, cached per runner OS.
+# Puts the C3 compiler on PATH, cached per runner OS.
 #
-# The release archives unpack to a single c3/ directory holding c3c, lib/ (the
-# standard library) and c3c_rt/. c3c locates its stdlib relative to its own binary,
-# so the directory that ends up on PATH is the one holding c3c itself, not the
-# archive root. --strip-components=1 drops the c3/ level; the Windows branch does the
-# same move by hand because Expand-Archive has no strip flag.
+# The default is the newest published release, resolved at run time through the API
+# instead of being baked into this file: the project follows the compiler rather than a
+# snapshot of it. Pass a tag (for example v0.8.6) to pin a run to one release; the cache
+# key follows whatever was resolved, so a new tag simply misses the cache once.
 #
-# c3-linux.tar.gz and c3-linux-static.tar.gz are the same size in the v0.8.6 release,
-# i.e. the plain one is already the static build - no separate runtime deps to
+# The release archives unpack to a single c3/ directory holding c3c, lib/ (the standard
+# library) and c3c_rt/. c3c locates its stdlib relative to its own binary, so the
+# directory that goes on PATH is the one holding c3c itself, not the archive root.
+# --strip-components=1 drops the c3/ level; the Windows branch does the same move by
+# hand because Expand-Archive has no strip flag.
+#
+# c3-linux.tar.gz and c3-linux-static.tar.gz have been the same size in every release
+# checked, i.e. the plain one is already the static build - no separate runtime deps to
 # install on the runner.
 name: setup-c3c
-description: Download a pinned c3c release and add it to PATH
+description: Download a c3c release (newest by default) and add it to PATH
 
 inputs:
   version:
-    description: Release tag, for example v0.8.6
+    description: Release tag, or "latest"
     required: false
-    default: v0.8.6
+    default: latest
+
+outputs:
+  tag:
+    description: The release tag that ended up on PATH
+    value: ${{ steps.ver.outputs.tag }}
 
 runs:
   using: composite
   steps:
+    - name: Resolve version
+      id: ver
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        want='${{ inputs.version }}'
+        if [ "$want" = latest ]; then
+          tag="$(gh api repos/c3lang/c3c/releases/latest --jq .tag_name)"
+        else
+          tag="$want"
+        fi
+        test -n "$tag"
+        test "$tag" != "null"
+        echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        echo "c3c release: $tag"
+
     - name: Cache c3c
       id: cache
       uses: actions/cache@v4
       with:
         path: ${{ runner.temp }}/c3c
-        key: c3c-${{ runner.os }}-${{ inputs.version }}
+        key: c3c-${{ runner.os }}-${{ steps.ver.outputs.tag }}
 
     - name: Download c3c (Linux)
       if: runner.os == 'Linux' && steps.cache.outputs.cache-hit != 'true'
@@ -35,7 +63,7 @@ runs:
         set -euo pipefail
         mkdir -p "$RUNNER_TEMP/c3c"
         curl -fsSL -o "$RUNNER_TEMP/c3c.tar.gz" \
-          "https://github.com/c3lang/c3c/releases/download/${{ inputs.version }}/c3-linux.tar.gz"
+          "https://github.com/c3lang/c3c/releases/download/${{ steps.ver.outputs.tag }}/c3-linux.tar.gz"
         tar -xzf "$RUNNER_TEMP/c3c.tar.gz" -C "$RUNNER_TEMP/c3c" --strip-components=1
 
     - name: Download c3c (Windows)
@@ -46,7 +74,7 @@ runs:
         $zip = Join-Path $env:RUNNER_TEMP 'c3c.zip'
         $raw = Join-Path $env:RUNNER_TEMP 'c3c-raw'
         $dst = Join-Path $env:RUNNER_TEMP 'c3c'
-        Invoke-WebRequest -Uri "https://github.com/c3lang/c3c/releases/download/${{ inputs.version }}/c3-windows.zip" -OutFile $zip
+        Invoke-WebRequest -Uri "https://github.com/c3lang/c3c/releases/download/${{ steps.ver.outputs.tag }}/c3-windows.zip" -OutFile $zip
         Expand-Archive -Path $zip -DestinationPath $raw -Force
         New-Item -ItemType Directory -Force -Path $dst | Out-Null
         Get-ChildItem -LiteralPath (Join-Path $raw 'c3') | Move-Item -Destination $dst
