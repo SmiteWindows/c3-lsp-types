@@ -30,13 +30,17 @@ c3-lsp-types/
 ├─ examples/
 │  ├─ initialize_demo.c3            # 可运行 demo：帧 → 解码 → 构造 → 编码
 │  └─ uri_document_table.c3         # 可运行 demo：文档表 + didChange + publishDiagnostics
+├─ .github/
+│  ├─ actions/setup-c3c/action.yml  # 装并缓存 pin 住的 c3c（v0.8.6）
+│  └─ workflows/gate.yml            # CI：九步闸门 ×2 OS + 12 条变异
+│     workflows/release.yml         # tag → 闸门 → 版本三处核对 → 发布 .c3l
 └─ tools/
-   ├─ generate.py                   # 生成器（纯 python 标准库，无第三方依赖）
-   ├─ audit.py                      # 结构审计：生成结果 vs metaModel 逐字段比对
-   ├─ verify_contracts.py           # 契约证明：合法值通过、越界值 abort
-   ├─ check_package.py              # 打包闸门：manifest.json 与 .c3l 条目逐项核对
-   ├─ verify_contracts.nu           # 上面两个的 NuShell 副本，输出逐字节一致
-   ├─ check_package.nu
+   ├─ generate.py                   # 生成器（纯 python 标准库，无第三方依赖；只有这一份）
+   ├─ gate.py / gate.nu             # 九步发布闸门：远端 Python / 本地 Nu，同一份清单
+   ├─ audit.py / audit.nu           # 结构审计：生成结果 vs metaModel 逐字段比对
+   ├─ verify_contracts.py / .nu     # 契约证明：合法值通过、越界值 abort
+   ├─ check_package.py / .nu        # 打包闸门：manifest.json 与 .c3l 条目逐项核对
+   ├─ mutate_nu.ps1                 # 12 条反向变异；加 -Py 改跑 Python 那份审计
    ├─ bench_py.py / bench_nu.nu     # 同一套三段基准，用于比较两种实现的代价
    └─ metaModel.json                # LSP 3.18.0 metaModel（435 KB）
 ```
@@ -46,19 +50,20 @@ c3-lsp-types/
 需要 c3c 0.8.6（本项目在 0.8.6 + LLVM 23.1.2 上验证）。
 
 ```bash
+# 一条命令跑完全部九步：本地用 Nu，远端 / CI 用 Python，同一份清单、同一套判定
+nu tools/gate.nu                  # audit → 两个库 → 打包闸门 → c3c test → 两个 demo → 契约 → docgen
+python tools/gate.py              # 远端那份；--c3c PATH 指定编译器
+
 c3c build lsp-types               # out/lsp-types.lib + out/headers/
 c3c build c3_lsp_types            # out/c3_lsp_types.c3l（source-lib，分发用）
 c3c test                          # 收集所有 @test 并运行：510 passed, 0 failed
 c3c build example && ./out/example.exe
 c3c build uri-demo && ./out/uri-demo.exe
 c3c docgen                        # 文档自检：解析全部 <* ... *>，产出 docs.html
-python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 4 信封 / 文档格式 / @since/@Since，0 差异
-python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
-python tools/check_package.py     # 打包闸门：manifest.json 字段 + .c3l 条目集合核对
-
-# NuShell 副本（nushell 0.117 验证），与上面两个输出逐字节一致
-nu tools/verify_contracts.nu --c3c "$C3C"
-nu tools/check_package.nu
+python tools/audit.py             # 单跑审计：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 4 信封 / 文档格式 / @since/@Since，0 差异
+python tools/verify_contracts.py  # 单跑契约：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
+python tools/check_package.py     # 单跑打包闸门：manifest.json 字段 + .c3l 条目集合核对
+nu tools/audit.nu                 # 同一份审计的 Nu 实现（见"两套工具链"）
 nu tools/bench_nu.nu              # 对照 python tools/bench_py.py
 ```
 
@@ -782,64 +787,60 @@ https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaM
 
 升到 3.19 只需换 `tools/metaModel.json` 再跑一遍。
 
-## NuShell 副本（实验）
+## 两套工具链：本地 Nu、远端 Python
 
-想知道这套工具链能不能脱离 Python，把两个闸门 `check_package.py` / `verify_contracts.py` 各写了一份 NuShell 版
-（nushell 0.117），审计 `audit.py` 整份搬了一份（`tools/audit.nu`，判定标准是**逐字节等价**），后来又按 Nu 的写法
-另写了一份（`tools/audit_native.nu`，判定标准是**该抓的都抓住**）。
+开发机上有 Nu、有编译器、有我自己调过的路径；CI 机器上只有 Python。所以每个脚本两份，**判定必须一致，措辞不必一致**：
 
-结论：三个都能干净移植、输出完全一致；`generate.py` 不搬，审计两份都留但发布闸门仍指向 Python。依据如下。
+| 步骤 | 本地 | 远端 / CI |
+| --- | --- | --- |
+| 九步闸门 | `nu tools/gate.nu` | `python tools/gate.py` |
+| 结构审计 | `nu tools/audit.nu` | `python tools/audit.py` |
+| 打包闸门 | `nu tools/check_package.nu` | `python tools/check_package.py` |
+| 契约证明 | `nu tools/verify_contracts.nu --c3c PATH` | `python tools/verify_contracts.py --c3c PATH` |
+| 变异回归 | `pwsh -File tools/mutate_nu.ps1` | `pwsh -File tools/mutate_nu.ps1 -Py` |
+| 生成器 | —— | `python tools/generate.py` |
 
-**输出等价（已核对）**
+`gate.nu` 与 `gate.py` 是同一份九步清单，顺序也一样：audit → `c3c build lsp-types` → `c3c build c3_lsp_types` →
+打包闸门 → `c3c test` → example（编译 + 运行）→ uri-demo（编译 + 运行）→ 契约 → `c3c docgen`。
+任一步失败就打印该步输出的前 2000 字符，末尾一行 `steps: N failed: M total: X ms`，退出 1。
 
-`check_package.nu` 与 `check_package.py` 在四种状态下 stdout 完全相同、退出码相同：
-正常态（`problems: 0`）、把 target 改回 `sources`（6 条 FAIL）、删掉 `manifest.json`（1 条）、版本漂移（2 条）。
-`verify_contracts.nu` 与 `verify_contracts.py` 同输出 `contracts verified: 2^31-1 encodes, 3e9 aborts on the @require`，退出码 0；
-耗时 5.4 s vs 5.5 s（两边都花在两次 c3c 编译上，语言本身的开销可以忽略）。
+同机实测（Windows 11、c3c 0.8.6、nu 0.117.0）：
 
-为了对齐，`check_package.nu` 里特意写了一个 `pyrepr`：Python 打印的是 `['src/**']` 这种 repr，
-Nu 默认打印不带引号的列表，不处理就做不到逐字节一致。
+| 入口 | 九步合计 | 墙钟 | 其中审计 |
+| --- | --- | --- | --- |
+| `gate.nu` | 36.4 s | 43.4 s | 4.6 s |
+| `gate.py` | 16.0 s | 21.1 s | 1.4 s |
 
-**移植中唯一必须改语义的地方**
+差距不在被测代码上：除了审计，多出来的部分是两次为契约探针起的 c3c 进程（Nu 用 `^` 起进程、`complete` 收尾，比 `subprocess` 贵）
+和 Nu 自身启动、逐元素解释的开销。
 
-`c3c` 在 Windows 上**无条件**追加 `.exe`：`-o legal.exe` 实际写出 `legal.exe.exe`。Python 版没暴露这个问题，
-因为 `subprocess` 走 Windows 进程创建，找不到 `legal.exe` 时会带后缀再试一次；Nu 的 `^` 自己先查路径，直接报
-`Command ... legal.exe not found`。所以 `.nu` 版传裸名，后缀只加一次：
+`check_package.*` 与 `verify_contracts.*` 这两对仍然**逐字节等价**：`check_package.nu` 里为此刻意写了一个 `pyrepr`
+（Python 打印 `['src/**']`，Nu 默认不带引号），四种状态下 stdout 完全相同、退出码相同——正常态、把 target 改回 `sources`
+得 6 条 FAIL、删掉 `manifest.json` 得 1 条、版本漂移得 2 条；`verify_contracts.*` 同输出
+`contracts verified: 2^31-1 encodes, 3e9 aborts on the @require`，耗时 5.4 s vs 5.5 s，都花在两次 c3c 编译上。
 
-```nu
-let stem = ($workdir | path join $name)   # c3c 会写成 legal.exe
-let build = (do { ^$c3c compile ...$src $path -o $stem } | complete)
-do { ^$"($stem).exe" } | complete
-```
+移植时唯一必须改语义的地方：`c3c` 在 Windows 上**无条件**追加 `.exe`，`-o legal.exe` 实际写出 `legal.exe.exe`。
+Python 版没暴露，因为 `subprocess` 找不到 `legal.exe` 时会带后缀再试一次；Nu 的 `^` 自己先查路径，直接报
+`Command ... legal.exe not found`。所以 `.nu` 版传裸名、后缀只加一次。顺带两句：`str substring -3000..` 在 Nu 里会被当成
+flag，`str downcase` 已废弃（用 `str lowercase`）。
 
-顺带一提，Nu 里 `str substring -3000..` 会被当成 flag，负数窗口得自己算；`str downcase` 在 0.114 已废弃（用 `str lowercase`）。
+**`audit.nu`：按 Nu 写，不按 Python 译**
 
-**`audit.nu`：等价，但慢 20–30 倍**
+`audit.py`（697 行）与 `audit.nu`（747 行）断言的是同一组事实：结构成员集、`@Json` 线名、字符串枚举常量集、整数
+constset 与 `<enum>_is_declared` membership、codec 文档块与 `@require`、`@since`/`@Since` 双写、信封 builder 与 `read_id`。
+区别在写法：`audit.py` 每检查一个结构就回扫一遍源文件，`audit.nu` 先把每个文件读成有类型的桶，之后全部查表。
 
-`tools/audit.nu` 是 `audit.py`（697 行）的整份移植：结构成员集、`@Json` 线名、枚举与整数 constset、codec 文档块与
-`@require`、`@since`/`@Since` 双写、信封 builder 与 `read_id` 五块全部照搬。核对方式和闸门一样：`problems: 0` 时
-`nu tools\audit.nu` 与 `python tools\audit.py` 的 stdout **逐行相同**、退出码相同；`tools/mutate_nu.ps1` 再拿 8 处反向变异
-（改线名 / 改 constset 值 / 伪造 `@Since` / 文档块塞 XML 标签 / 删 `@require` / 换 method 表分支 / 改 `read_id` 判定 /
-删 union 的 `self.kind` 守卫）逐条打一遍，每条都报出与 Python 相同的消息、同样退出 1。
-
-代价是速度：`audit.py` 1.5–1.9 s，`audit.nu` 38–49 s（同一台机器，机器忙闲有约 20% 波动）。所以**闸门仍指向 Python**，`.nu` 那份留作等价性证明
-和"手边没有 Python 也能跑"的兜底。
-
-**第三份：`audit_native.nu` —— 按 Nu 写，不按 Python 译**
-
-48 s 的代价一半来自"必须逐字节复刻 Python 的输出"（`pyrepr` / `py-str` / `py-list` / `py-val` 约 120 行），一半来自
-"每检查一个结构就回扫一遍源文件"。`tools/audit_native.nu`（747 行）把这两个前提都去掉，只要求"该抓的都抓住"。
-
-形态上变三件事：
-
-1. 每个文件读一次，读成有类型的桶（声明 / 声明体 / 成员 / codec 函数 / `alias X = String;` 后面的 `const String` 常量），
-   之后所有检查查表，不再回扫源文件。声明体和常量是同一次游标扫描里分出来的两个桶。
-2. 一张 `rows` 表把"声明 + 声明体 + codec 入口 + metaModel 条目"join 在一起，**一行一个 C3 声明**；检查就是一个
-   `par-each`，不再是 metaModel / codec / 声明三套循环各跑一遍再合并。
+1. 每个文件读一次，读成有类型的桶（声明 / 声明体 / 成员 / codec 函数 / `alias X = String;` 之后的 `const String` 常量）；
+   声明体和常量是同一次游标扫描里分出来的两个桶。
+2. 一张 `rows` 表把"声明 + 声明体 + codec 入口 + metaModel 条目"join 在一起，**一行一个 C3 声明**；检查就是一个 `par-each`。
 3. 输出面向人：`declarations: 719 — struct 530, alias 26, constset 25, enum 138; codec entries: 1054; findings: 0`，
    不做 repr 对齐，消息直接说人话（`SignatureHelpActiveParameter: integer union arm has no self.kind != guard`）。
 
-覆盖与 Python 版对齐——12 处反向变异 **12/12 命中**，干净树上 0 报错：
+曾经有过一份"逐字节等价"的移植（`e651e49`，984 行、35 s，`pyrepr` / `py-str` / `py-list` / `py-val` 约 120 行专为复刻
+Python 的 repr）。分工定案之后它没有位置了：两边不共享 stdout，共享的只有判定。文件已删，需要时
+`git show e651e49:tools/audit.nu` 取回。
+
+覆盖用 12 处反向变异核对，干净树上 0 报错，**12/12 命中**：
 
 | 变异 | 报出的消息 |
 | --- | --- |
@@ -856,10 +857,11 @@ do { ^$"($stem).exe" } | complete
 | 改 method 表分支 | `method table missing textDocument/hover` |
 | 改 `read_id` 判定 | `read_id: is_null() missing from the tag test` |
 
-速度：`audit_native.nu` 3.4–4.0 s，`audit.py` 1.5 s，`audit.nu` 35 s。比 Python 慢约 2.3 倍，但比等价版快一个数量级；
-行数比等价版少 24%（747 vs 984），与 Python 版基本同长——多出来的部分是显式类型标注和分桶。
+速度：`audit.nu` 3.4–4.0 s，`audit.py` 1.5 s，等价版 35 s。比 Python 慢约 2.3 倍，但比等价版快一个数量级；行数比等价版
+少 24%（747 vs 984），与 Python 版基本同长——多出来的部分是显式类型标注和分桶。
 
-这张表由 `tools/mutate_native.ps1` 自动跑：逐条改源码、跑 `audit_native.nu`、比对消息子串与退出码，然后恢复原文。
+这张表由 `tools/mutate_nu.ps1` 自动跑：逐条改源码、跑审计、比对消息子串与退出码，然后恢复原文；加 `-Py` 就改跑
+`audit.py`，只比对退出码与 `problems: N`（两边的措辞本来就不同）。两边都要能抓住全部 12 条，只守住一半的闸门等于没有闸门。
 
 真跑才会发现的几件事（代码里都留了注释）：
 
@@ -880,11 +882,11 @@ do { ^$"($stem).exe" } | complete
 三段结果完全一致（A 都是 `structs 530 / json_keys 1096 / since_tags 391 / codec_fn 1054 / decoded 1217`，
 B 都是 3,457,787 字符，C 都是 `387 结构 / 814 属性 / 40 枚举 / 69 请求`），差别只在速度。
 
-**`audit.nu` 的优化里真正有效的四条**（都属于"别做整表切片、别重复扫同名表"）
+**优化里真正有效的四条**（都属于"别做整表切片、别重复扫同名表"）
 
 1. `skip` / `take` / `slice` 在长列表上是 O(n) 且常数极大：从 19k 行的表里切 50 行要 ~3 ms
-   （`for i in 0..399 { $src | skip $i | take 50 }` 实测 1.4 s）。`read-codec-keys` 原来自上而下给 527 个编码器
-   各切一段函数体，单这一项 4.7 s；换成"一遍扫过 `fn ` / `_o.set(` / `}` 三类行 + 游标归属"后 0.9 s。
+   （`for i in 0..399 { $src | skip $i | take 50 }` 实测 1.4 s）。原来自上而下给 527 个编码器各切一段函数体，
+   单这一项 4.7 s；换成"一遍扫过 `fn ` / `_o.set(` / `}` 三类行 + 游标归属"后 0.9 s。
 2. `$structures | columns | where {|n| (pascal $n) == $c3}` 这种反向查名字，在 527 × 387 上跑了约 80 万次
    `pascal`，`audit-since` 里单这一项就 5 s 出头。建一次 `PascalCase -> metaModel 名` 反查表之后，
    `audit-since` 9.6 → 4.7 s，`audit-codec-docs` 17.5 → 12 s。
@@ -897,8 +899,7 @@ B 都是 3,457,787 字符，C 都是 `387 结构 / 814 属性 / 40 枚举 / 69 �
 - 四处剪枝：props 缓存、`_o.set(` 过滤、`\t` 前缀过滤、声明行前缀过滤——合计落在 ±1 s 噪声内。
 - 单个 `skip`+`take` 换成 `slice a..b`：3.7 ms vs 4.3 ms，两者都复制整表，换不来收益。
 - 把每个 struct 的 body 用"一遍游标切分"预提取成 `bodies` 表：结构循环 16.7 → 16.0 s，几乎没动。
-- 分段计时可信（`date now` 2.3 µs/次），`AUDIT_TIME=1` 可复现：
-  `codec-keys 0.9 s / 结构循环 16 s / codec-docs 12 s / since 4.7 s / enums 0.9 s / envelopes 0.6 s`。
+- 分段计时可信（`date now` 2.3 µs/次）：`codec-keys 0.9 s / 结构循环 16 s / codec-docs 12 s / since 4.7 s / enums 0.9 s / envelopes 0.6 s`。
 
 剩下那 20–30 倍不是算法问题，是 Nu 对每个元素的解释开销：同一段 `props-of` + 反查，放顶层 `each` 里 334 ms，
 塞进 387 次的主循环里就要 7.9 s。再往下压只能把主循环拆成 `par-each` 再合并，收益不确定，暂时不做。
@@ -907,9 +908,26 @@ B 都是 3,457,787 字符，C 都是 `387 结构 / 814 属性 / 40 枚举 / 69 �
 按值包含图找环、保留字转义——用一门没有类型检查、没有单步调试、字符串插值还要跟 `$"..."` 转义规则搏斗的
 shell 语言重写一遍，收益是负的。
 
-所以分工建议：**闸门脚本双份**（谁在场用谁，输出一致所以流水线不用改）；**审计三份**——`audit.py` 是等价基准，
-`audit.nu` 是"能逐字节等价"的证明，`audit_native.nu` 是建议接闸门的那一份（快一个数量级、覆盖对齐、消息可读）；
-**生成器只留 Python**。`bench_*.{py,nu}` 与 `mutate_nu.ps1` 留着，用来盯上面这些数字和等价性有没有退化。
+### CI：`.github/workflows/`
+
+`.github/actions/setup-c3c/action.yml` 负责编译器：按 `version` 输入（默认 `v0.8.6`）从 release 拉
+`c3-linux.tar.gz` / `c3-windows.zip`，`--strip-components=1` 把归档里那层 `c3/` 拆掉，再把**装着 `c3c` 的目录**
+写进 `PATH`（c3c 按自身路径找 `lib/`，所以 PATH 必须指到那一层）。整个目录按 `runner.os` + 版本号缓存。
+
+`gate.yml` 两个 job：
+
+- `gate`，矩阵 `ubuntu-latest` + `windows-latest`：`c3c --version` → `python tools/generate.py --self-test` →
+  跑一次 `generate.py` 后 `git diff --exit-code`（手改生成物、或 metaModel 升版忘了重生成，都在这里断）→
+  `python tools/gate.py` → 把 `out/c3_lsp_types.c3l` 与 `docs.html` 作为产物上传。触发条件是 `push` 到 `main`、
+  任何 `pull_request`、手动 `workflow_dispatch`；同一 ref 的旧运行会被新运行取消。
+- `drift`，`windows-latest`：`pwsh -File tools/mutate_nu.ps1 -Py` 跑那 12 条变异（审计是静态分析，不需要编译器），
+  再用 `git diff --exit-code` 确认源码确实被恢复了。
+
+`release.yml` 只在 `v*` tag 上跑：先过同一份九步闸门，再核对 tag 去掉 `v` 之后与 `project.json`、`manifest.json` 的
+`version` 三处一致（不一致直接失败，不发布），最后把 `.c3l` 与 `docs.html` 附到 GitHub Release。
+
+这套编排就是"本地 Nu 优先、远端 Python 兜底"的直接后果：本机 `nu tools/gate.nu` 一次 43 s 确认，CI 上不需要 Nu
+也得到同一个判定。
 
 ## 已知限制
 

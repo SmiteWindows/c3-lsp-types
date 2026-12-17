@@ -1,0 +1,49 @@
+# A tag is a promise that this tree passed the gate on a clean checkout, so the gate runs
+# here too and the release only exists if it passes. project.json and manifest.json carry
+# the version that C3 tooling reads; a tag that disagrees with them is the mistake this
+# workflow exists to refuse.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: ./.github/actions/setup-c3c
+        with:
+          version: v0.8.6
+
+      - name: gate
+        run: python tools/gate.py
+
+      - name: Tag matches the declared version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          project="$(python -c 'import json; print(json.load(open("project.json"))["version"])')"
+          manifest="$(python -c 'import json; print(json.load(open("manifest.json"))["version"])')"
+          echo "tag=$tag project.json=$project manifest.json=$manifest"
+          test "$tag" = "$project"
+          test "$tag" = "$manifest"
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/c3_lsp_types.c3l
+            docs.html
+          fail_on_unmatched_files: true
+          generate_release_notes: true

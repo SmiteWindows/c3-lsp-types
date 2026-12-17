@@ -1,0 +1,89 @@
+# The gate, on a machine with no desktop session: the Python tools, one process per
+# step. The same nine steps run locally as `nu tools/gate.nu`; the two entry points are
+# meant to agree on verdicts, not on wording. See README "两套工具链：本地 Nu、远端
+# Python" for the step table and the reasoning.
+name: gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: gate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: ./.github/actions/setup-c3c
+        with:
+          version: v0.8.6
+
+      - name: c3c version
+        run: c3c --version
+
+      # src/ and test/ are generated. If either was edited by hand, or tools/metaModel.json
+      # moved without a regeneration, the diff below is the whole failure report.
+      - name: generate --self-test
+        run: python tools/generate.py --self-test
+
+      - name: generate is idempotent
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/generate.py
+          git diff --stat
+          git diff --exit-code
+
+      - name: gate
+        run: python tools/gate.py
+
+      - name: Upload package and docs
+        uses: actions/upload-artifact@v4
+        with:
+          name: c3_lsp_types-${{ matrix.os }}
+          path: |
+            out/c3_lsp_types.c3l
+            docs.html
+          if-no-files-found: error
+          retention-days: 7
+
+  # The audit has one implementation per toolchain. The local Nu run is covered by
+  # `pwsh -File tools/mutate_nu.ps1` on a developer machine; this job covers the Python
+  # side, so neither half can lose a check without someone noticing.
+  drift:
+    name: audit drift (12 mutations)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # audit.py is static analysis: it reads the sources and tools/metaModel.json, so no
+      # compiler is needed here.
+      - name: Mutate the sources, expect every case caught
+        shell: pwsh
+        run: ./tools/mutate_nu.ps1 -Py
+
+      - name: Sources restored
+        shell: bash
+        run: git diff --exit-code
