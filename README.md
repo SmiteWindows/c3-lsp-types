@@ -785,9 +785,9 @@ https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaM
 ## NuShell 副本（实验）
 
 想知道这套工具链能不能脱离 Python，把两个闸门 `check_package.py` / `verify_contracts.py` 各写了一份 NuShell 版
-（nushell 0.117）。判定标准是**逐字节等价**，不是"看起来差不多"。
+（nushell 0.117），审计 `audit.py` 也整份搬了一份（`tools/audit.nu`）。判定标准是**逐字节等价**，不是"看起来差不多"。
 
-结论：这两个能干净移植，输出完全一致；`generate.py` / `audit.py` 不建议搬。依据如下。
+结论：三个都能干净移植、输出完全一致；`generate.py` 不搬，审计两份都留但发布闸门仍指向 Python。依据如下。
 
 **输出等价（已核对）**
 
@@ -813,27 +813,57 @@ do { ^$"($stem).exe" } | complete
 
 顺带一提，Nu 里 `str substring -3000..` 会被当成 flag，负数窗口得自己算；`str downcase` 在 0.114 已废弃（用 `str lowercase`）。
 
-**代价：`audit.py` / `generate.py` 不建议搬**
+**`audit.nu`：等价，但慢 20 倍**
 
-两个基准脚本（`bench_py.py` / `bench_nu.nu`）跑同一套三段任务，数字（本机，取多次中位）：
+`tools/audit.nu` 是 `audit.py`（697 行）的整份移植：结构成员集、`@Json` 线名、枚举与整数 constset、codec 文档块与
+`@require`、`@since`/`@Since` 双写、信封 builder 与 `read_id` 五块全部照搬。核对方式和闸门一样：`problems: 0` 时
+`nu tools\audit.nu` 与 `python tools\audit.py` 的 stdout **逐行相同**、退出码相同；`tools/mutate_nu.ps1` 再拿 8 处反向变异
+（改线名 / 改 constset 值 / 伪造 `@Since` / 文档块塞 XML 标签 / 删 `@require` / 换 method 表分支 / 改 `read_id` 判定 /
+删 union 的 `self.kind` 守卫）逐条打一遍，每条都报出与 Python 相同的消息、同样退出 1。
+
+代价是速度：`audit.py` 1.9 s，`audit.nu` 38–42 s（同一台机器）。所以**闸门仍指向 Python**，`.nu` 那份留作等价性证明
+和"手边没有 Python 也能跑"的兜底。
+
+三段基准（`bench_py.py` / `bench_nu.nu`，两边按对方语义重写过原语，取多次中位）：
 
 | 阶段 | 内容 | Python | Nu | 倍率 |
 | --- | --- | --- | --- | --- |
-| A | 扫 54k 行 / 1.7 MB 生成源，按形状计数 | 17–40 ms | 357–381 ms | ~10–20× |
-| B | 拼 60k 行 / 3.4 MB 文档（逐成员片段 + join） | 24–68 ms | 552–572 ms | ~10–23× |
-| C | 遍历 435 KB metaModel 统计节点 | 8–21 ms | 26–33 ms | ~2–3× |
+| A | 扫 54k 行 / 1.7 MB 生成源，按形状计数 | 27–33 ms | 60–79 ms | ~2.2× |
+| B | 拼 60k 行 / 3.4 MB 文档（逐成员片段 + join） | 37–56 ms | 207–276 ms | ~5× |
+| C | 遍历 435 KB metaModel 统计节点 | 18–25 ms | 54–59 ms | ~2.4× |
 
-三段的**结果完全一致**（A 都是 `structs 530 / json 1096 / since 390 / codec_fn 1054 / decoded 1217`，
+三段结果完全一致（A 都是 `structs 530 / json_keys 1096 / since_tags 391 / codec_fn 1054 / decoded 1217`，
 B 都是 3,457,787 字符，C 都是 `387 结构 / 814 属性 / 40 枚举 / 69 请求`），差别只在速度。
 
-差距来自 Nu 的逐元素闭包调度：`where`/`each` 每一行都要过一次闭包，而 Python 的 `sum(1 for l in lines if ...)`
-是纯 C 循环。换算到实际脚本：`audit.py` 现在 1.4 s，同样逻辑在 Nu 里按 A 的倍率估计 15–25 s；
-`generate.py` 0.23 s，主要成本是 B 那种拼接，估计 3–5 s。慢得还能忍，但 `generate.py` 有 2043 行涉及匿名类型命名、
-`extends`/`mixins` 扁平化、按值包含图找环、保留字转义——把它用一门没有类型检查、没有单步调试、字符串插值还要跟
-`$"..."` 转义规则搏斗的 shell 语言重写一遍，收益是负的：Python 那份已经幂等、被审计、有 3 个反向验证兜着。
+**优化里真正有效的四条**（都属于"别做整表切片、别重复扫同名表"）
 
-所以分工建议：**闸门脚本可以双份**（谁在场用谁，输出一致所以流水线不用改），**生成器和审计留在 Python**。
-`bench_*.{py,nu}` 留着，将来若真要把 audit 搬过去，先看这两个数字有没有变化。
+1. `skip` / `take` / `slice` 在长列表上是 O(n) 且常数极大：从 19k 行的表里切 50 行要 ~3 ms
+   （`for i in 0..399 { $src | skip $i | take 50 }` 实测 1.4 s）。`read-codec-keys` 原来自上而下给 527 个编码器
+   各切一段函数体，单这一项 4.7 s；换成"一遍扫过 `fn ` / `_o.set(` / `}` 三类行 + 游标归属"后 0.9 s。
+2. `$structures | columns | where {|n| (pascal $n) == $c3}` 这种反向查名字，在 527 × 387 上跑了约 80 万次
+   `pascal`，`audit-since` 里单这一项就 5 s 出头。建一次 `PascalCase -> metaModel 名` 反查表之后，
+   `audit-since` 9.6 → 4.7 s，`audit-codec-docs` 17.5 → 12 s。
+3. 全表 `where` 里别放正则：`$codec | where {|l| $l =~ $ENC_RE }`（37.7k 行）换成
+   `str starts-with 'fn '` 或 `str contains '_o.set('` 预筛、只在筛出的行上跑 `parse -r`，293 ms。
+4. 527 键的映射用 `group-by` + `reduce { insert }` 建，约 20 ms；不要在循环里 `| append` 拼表。
+
+**试过但没效的**（免得下次再走一遍）
+
+- 四处剪枝：props 缓存、`_o.set(` 过滤、`\t` 前缀过滤、声明行前缀过滤——合计落在 ±1 s 噪声内。
+- 单个 `skip`+`take` 换成 `slice a..b`：3.7 ms vs 4.3 ms，两者都复制整表，换不来收益。
+- 把每个 struct 的 body 用"一遍游标切分"预提取成 `bodies` 表：结构循环 16.7 → 16.0 s，几乎没动。
+- 分段计时可信（`date now` 2.3 µs/次），`AUDIT_TIME=1` 可复现：
+  `codec-keys 0.9 s / 结构循环 16 s / codec-docs 12 s / since 4.7 s / enums 0.9 s / envelopes 0.6 s`。
+
+剩下那 20 倍不是算法问题，是 Nu 对每个元素的解释开销：同一段 `props-of` + 反查，放顶层 `each` 里 334 ms，
+塞进 387 次的主循环里就要 7.9 s。再往下压只能把主循环拆成 `par-each` 再合并，收益不确定，暂时不做。
+
+`generate.py` 更不值得搬：它 0.23 s，估计搬过去 3–5 s，但 2043 行里全是匿名类型命名、`extends`/`mixins` 扁平化、
+按值包含图找环、保留字转义——用一门没有类型检查、没有单步调试、字符串插值还要跟 `$"..."` 转义规则搏斗的
+shell 语言重写一遍，收益是负的。
+
+所以分工建议：**闸门脚本双份**（谁在场用谁，输出一致所以流水线不用改）；**审计双份、闸门指向 Python**；
+**生成器只留 Python**。`bench_*.{py,nu}` 与 `mutate_nu.ps1` 留着，用来盯上面这些数字和等价性有没有退化。
 
 ## 已知限制
 

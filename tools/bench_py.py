@@ -38,14 +38,15 @@ def main():
     codec_text = open(codec, encoding="utf-8").read()
 
     def scan():
-        t = types_text.splitlines()
-        c = codec_text.splitlines()
+        # Two primitives, mirrored exactly in bench_nu.nu so the numbers are
+        # comparable: occurrence counts (str.count / split row) and anchored
+        # regex match counts (re.findall / parse -r).
         return {
-            "structs": sum(1 for l in t if l.startswith("struct ")),
-            "json_keys": sum(1 for l in t if '@Json("' in l),
-            "since_tags": sum(1 for l in t if "@Since(" in l),
-            "codec_fn": sum(1 for l in c if l.startswith("fn ")),
-            "decoded": sum(1 for l in c if "decode_" in l),
+            "structs": len(re.findall(r"(?m)^struct ", types_text)),
+            "json_keys": types_text.count('@Json("'),
+            "since_tags": types_text.count("@Since("),
+            "codec_fn": len(re.findall(r"(?m)^fn ", codec_text)),
+            "decoded": codec_text.count("decode_"),
         }
 
     def build():
