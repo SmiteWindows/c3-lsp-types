@@ -35,6 +35,9 @@ c3-lsp-types/
    ├─ audit.py                      # 结构审计：生成结果 vs metaModel 逐字段比对
    ├─ verify_contracts.py           # 契约证明：合法值通过、越界值 abort
    ├─ check_package.py              # 打包闸门：manifest.json 与 .c3l 条目逐项核对
+   ├─ verify_contracts.nu           # 上面两个的 NuShell 副本，输出逐字节一致
+   ├─ check_package.nu
+   ├─ bench_py.py / bench_nu.nu     # 同一套三段基准，用于比较两种实现的代价
    └─ metaModel.json                # LSP 3.18.0 metaModel（435 KB）
 ```
 
@@ -52,6 +55,11 @@ c3c docgen                        # 文档自检：解析全部 <* ... *>，产�
 python tools/audit.py             # 生成结果 vs metaModel：387 结构 / 1095 个 @Json 线名 / 40 枚举 / 95 方法 / 4 信封 / 文档格式 / @since/@Since，0 差异
 python tools/verify_contracts.py  # 契约证明：2^31-1 通过，3e9 abort（--c3c PATH 指定编译器）
 python tools/check_package.py     # 打包闸门：manifest.json 字段 + .c3l 条目集合核对
+
+# NuShell 副本（nushell 0.117 验证），与上面两个输出逐字节一致
+nu tools/verify_contracts.nu --c3c "$C3C"
+nu tools/check_package.nu
+nu tools/bench_nu.nu              # 对照 python tools/bench_py.py
 ```
 
 当前状态（可复现）：
@@ -773,6 +781,59 @@ https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaM
 ```
 
 升到 3.19 只需换 `tools/metaModel.json` 再跑一遍。
+
+## NuShell 副本（实验）
+
+想知道这套工具链能不能脱离 Python，把两个闸门 `check_package.py` / `verify_contracts.py` 各写了一份 NuShell 版
+（nushell 0.117）。判定标准是**逐字节等价**，不是"看起来差不多"。
+
+结论：这两个能干净移植，输出完全一致；`generate.py` / `audit.py` 不建议搬。依据如下。
+
+**输出等价（已核对）**
+
+`check_package.nu` 与 `check_package.py` 在四种状态下 stdout 完全相同、退出码相同：
+正常态（`problems: 0`）、把 target 改回 `sources`（6 条 FAIL）、删掉 `manifest.json`（1 条）、版本漂移（2 条）。
+`verify_contracts.nu` 与 `verify_contracts.py` 同输出 `contracts verified: 2^31-1 encodes, 3e9 aborts on the @require`，退出码 0；
+耗时 5.4 s vs 5.5 s（两边都花在两次 c3c 编译上，语言本身的开销可以忽略）。
+
+为了对齐，`check_package.nu` 里特意写了一个 `pyrepr`：Python 打印的是 `['src/**']` 这种 repr，
+Nu 默认打印不带引号的列表，不处理就做不到逐字节一致。
+
+**移植中唯一必须改语义的地方**
+
+`c3c` 在 Windows 上**无条件**追加 `.exe`：`-o legal.exe` 实际写出 `legal.exe.exe`。Python 版没暴露这个问题，
+因为 `subprocess` 走 Windows 进程创建，找不到 `legal.exe` 时会带后缀再试一次；Nu 的 `^` 自己先查路径，直接报
+`Command ... legal.exe not found`。所以 `.nu` 版传裸名，后缀只加一次：
+
+```nu
+let stem = ($workdir | path join $name)   # c3c 会写成 legal.exe
+let build = (do { ^$c3c compile ...$src $path -o $stem } | complete)
+do { ^$"($stem).exe" } | complete
+```
+
+顺带一提，Nu 里 `str substring -3000..` 会被当成 flag，负数窗口得自己算；`str downcase` 在 0.114 已废弃（用 `str lowercase`）。
+
+**代价：`audit.py` / `generate.py` 不建议搬**
+
+两个基准脚本（`bench_py.py` / `bench_nu.nu`）跑同一套三段任务，数字（本机，取多次中位）：
+
+| 阶段 | 内容 | Python | Nu | 倍率 |
+| --- | --- | --- | --- | --- |
+| A | 扫 54k 行 / 1.7 MB 生成源，按形状计数 | 17–40 ms | 357–381 ms | ~10–20× |
+| B | 拼 60k 行 / 3.4 MB 文档（逐成员片段 + join） | 24–68 ms | 552–572 ms | ~10–23× |
+| C | 遍历 435 KB metaModel 统计节点 | 8–21 ms | 26–33 ms | ~2–3× |
+
+三段的**结果完全一致**（A 都是 `structs 530 / json 1096 / since 390 / codec_fn 1054 / decoded 1217`，
+B 都是 3,457,787 字符，C 都是 `387 结构 / 814 属性 / 40 枚举 / 69 请求`），差别只在速度。
+
+差距来自 Nu 的逐元素闭包调度：`where`/`each` 每一行都要过一次闭包，而 Python 的 `sum(1 for l in lines if ...)`
+是纯 C 循环。换算到实际脚本：`audit.py` 现在 1.4 s，同样逻辑在 Nu 里按 A 的倍率估计 15–25 s；
+`generate.py` 0.23 s，主要成本是 B 那种拼接，估计 3–5 s。慢得还能忍，但 `generate.py` 有 2043 行涉及匿名类型命名、
+`extends`/`mixins` 扁平化、按值包含图找环、保留字转义——把它用一门没有类型检查、没有单步调试、字符串插值还要跟
+`$"..."` 转义规则搏斗的 shell 语言重写一遍，收益是负的：Python 那份已经幂等、被审计、有 3 个反向验证兜着。
+
+所以分工建议：**闸门脚本可以双份**（谁在场用谁，输出一致所以流水线不用改），**生成器和审计留在 Python**。
+`bench_*.{py,nu}` 留着，将来若真要把 audit 搬过去，先看这两个数字有没有变化。
 
 ## 已知限制
 
