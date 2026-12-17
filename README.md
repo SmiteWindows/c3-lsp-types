@@ -785,7 +785,8 @@ https://github.com/microsoft/vscode-languageserver-node/blob/main/protocol/metaM
 ## NuShell 副本（实验）
 
 想知道这套工具链能不能脱离 Python，把两个闸门 `check_package.py` / `verify_contracts.py` 各写了一份 NuShell 版
-（nushell 0.117），审计 `audit.py` 也整份搬了一份（`tools/audit.nu`）。判定标准是**逐字节等价**，不是"看起来差不多"。
+（nushell 0.117），审计 `audit.py` 整份搬了一份（`tools/audit.nu`，判定标准是**逐字节等价**），后来又按 Nu 的写法
+另写了一份（`tools/audit_native.nu`，判定标准是**该抓的都抓住**）。
 
 结论：三个都能干净移植、输出完全一致；`generate.py` 不搬，审计两份都留但发布闸门仍指向 Python。依据如下。
 
@@ -824,6 +825,50 @@ do { ^$"($stem).exe" } | complete
 代价是速度：`audit.py` 1.5–1.9 s，`audit.nu` 38–49 s（同一台机器，机器忙闲有约 20% 波动）。所以**闸门仍指向 Python**，`.nu` 那份留作等价性证明
 和"手边没有 Python 也能跑"的兜底。
 
+**第三份：`audit_native.nu` —— 按 Nu 写，不按 Python 译**
+
+48 s 的代价一半来自"必须逐字节复刻 Python 的输出"（`pyrepr` / `py-str` / `py-list` / `py-val` 约 120 行），一半来自
+"每检查一个结构就回扫一遍源文件"。`tools/audit_native.nu`（747 行）把这两个前提都去掉，只要求"该抓的都抓住"。
+
+形态上变三件事：
+
+1. 每个文件读一次，读成有类型的桶（声明 / 声明体 / 成员 / codec 函数 / `alias X = String;` 后面的 `const String` 常量），
+   之后所有检查查表，不再回扫源文件。声明体和常量是同一次游标扫描里分出来的两个桶。
+2. 一张 `rows` 表把"声明 + 声明体 + codec 入口 + metaModel 条目"join 在一起，**一行一个 C3 声明**；检查就是一个
+   `par-each`，不再是 metaModel / codec / 声明三套循环各跑一遍再合并。
+3. 输出面向人：`declarations: 719 — struct 530, alias 26, constset 25, enum 138; codec entries: 1054; findings: 0`，
+   不做 repr 对齐，消息直接说人话（`SignatureHelpActiveParameter: integer union arm has no self.kind != guard`）。
+
+覆盖与 Python 版对齐——12 处反向变异 **12/12 命中**，干净树上 0 报错：
+
+| 变异 | 报出的消息 |
+| --- | --- |
+| 改 `@Json` 线名 | `Location.uri: wire key uriX != metaModel uri` |
+| 改 constset 数值 | `SymbolKind.File: 9 != metaModel 1` |
+| 改字符串枚举常量 | `SemanticTokenTypes: constants missing class` |
+| 伪造声明级 `@Since` | `NullValue carries @Since("9.9.9") but the metaModel does not version it` |
+| 改成员散文版本 | `WorkspaceEdit.change_annotations: no '// Since 3.16.0' prose line` |
+| 改 membership 测试 | `InlayHintKind: membership test 1,3 != declared 1,2` |
+| 删掉一个声明 | `Location: metaModel wants a struct, found nothing` |
+| 删数值 `@require` | `FoldingRange.start_line: numeric member has no @require` |
+| 删联合守卫 | `SignatureHelpActiveParameter: integer union arm has no self.kind != guard` |
+| 文档块塞 `<summary>` | `src/lsp_rpc.c3:36: XML-style tag inside a C3 doc comment` |
+| 改 method 表分支 | `method table missing textDocument/hover` |
+| 改 `read_id` 判定 | `read_id: is_null() missing from the tag test` |
+
+速度：`audit_native.nu` 3.4–4.0 s，`audit.py` 1.5 s，`audit.nu` 35 s。比 Python 慢约 2.3 倍，但比等价版快一个数量级；
+行数比等价版少 24%（747 vs 984），与 Python 版基本同长——多出来的部分是显式类型标注和分桶。
+
+这张表由 `tools/mutate_native.ps1` 自动跑：逐条改源码、跑 `audit_native.nu`、比对消息子串与退出码，然后恢复原文。
+
+真跑才会发现的几件事（代码里都留了注释）：
+
+- 检查的主语必须是**全部 719 个 C3 声明**，不能只遍历 387 个 metaModel 结构。`NullValue` 和十个 `...Kind` 联合是
+  生成器为匿名联合造的辅助类型，metaModel 里根本没有条目，"伪造 `@Since`"和"删联合守卫"两处变异正好藏在里面。
+- `constset` 成员名不能按字面比：`TriggerForIncompleteCompletions` 在 C3 里是 `TRIGGER_FOR_INCOMPLETE_COMPLETIONS`，
+  两侧去掉下划线再比大写才稳，否则先报 4 条假阳性。
+- 剩余时间集中在入口：`scan-codecs` 约 0.7 s、`rows` 构建 0.3 s、逐行检查 0.35 s，其余是读 57k 行 + `from json` 435 KB。
+
 三段基准（`bench_py.py` / `bench_nu.nu`，两边按对方语义重写过原语，取多次中位）：
 
 | 阶段 | 内容 | Python | Nu | 倍率 |
@@ -835,7 +880,7 @@ do { ^$"($stem).exe" } | complete
 三段结果完全一致（A 都是 `structs 530 / json_keys 1096 / since_tags 391 / codec_fn 1054 / decoded 1217`，
 B 都是 3,457,787 字符，C 都是 `387 结构 / 814 属性 / 40 枚举 / 69 请求`），差别只在速度。
 
-**优化里真正有效的四条**（都属于"别做整表切片、别重复扫同名表"）
+**`audit.nu` 的优化里真正有效的四条**（都属于"别做整表切片、别重复扫同名表"）
 
 1. `skip` / `take` / `slice` 在长列表上是 O(n) 且常数极大：从 19k 行的表里切 50 行要 ~3 ms
    （`for i in 0..399 { $src | skip $i | take 50 }` 实测 1.4 s）。`read-codec-keys` 原来自上而下给 527 个编码器
@@ -862,7 +907,8 @@ B 都是 3,457,787 字符，C 都是 `387 结构 / 814 属性 / 40 枚举 / 69 �
 按值包含图找环、保留字转义——用一门没有类型检查、没有单步调试、字符串插值还要跟 `$"..."` 转义规则搏斗的
 shell 语言重写一遍，收益是负的。
 
-所以分工建议：**闸门脚本双份**（谁在场用谁，输出一致所以流水线不用改）；**审计双份、闸门指向 Python**；
+所以分工建议：**闸门脚本双份**（谁在场用谁，输出一致所以流水线不用改）；**审计三份**——`audit.py` 是等价基准，
+`audit.nu` 是"能逐字节等价"的证明，`audit_native.nu` 是建议接闸门的那一份（快一个数量级、覆盖对齐、消息可读）；
 **生成器只留 Python**。`bench_*.{py,nu}` 与 `mutate_nu.ps1` 留着，用来盯上面这些数字和等价性有没有退化。
 
 ## 已知限制
