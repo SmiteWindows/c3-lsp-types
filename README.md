@@ -813,7 +813,7 @@ do { ^$"($stem).exe" } | complete
 
 顺带一提，Nu 里 `str substring -3000..` 会被当成 flag，负数窗口得自己算；`str downcase` 在 0.114 已废弃（用 `str lowercase`）。
 
-**`audit.nu`：等价，但慢 20 倍**
+**`audit.nu`：等价，但慢 20–30 倍**
 
 `tools/audit.nu` 是 `audit.py`（697 行）的整份移植：结构成员集、`@Json` 线名、枚举与整数 constset、codec 文档块与
 `@require`、`@since`/`@Since` 双写、信封 builder 与 `read_id` 五块全部照搬。核对方式和闸门一样：`problems: 0` 时
@@ -821,7 +821,7 @@ do { ^$"($stem).exe" } | complete
 （改线名 / 改 constset 值 / 伪造 `@Since` / 文档块塞 XML 标签 / 删 `@require` / 换 method 表分支 / 改 `read_id` 判定 /
 删 union 的 `self.kind` 守卫）逐条打一遍，每条都报出与 Python 相同的消息、同样退出 1。
 
-代价是速度：`audit.py` 1.9 s，`audit.nu` 38–42 s（同一台机器）。所以**闸门仍指向 Python**，`.nu` 那份留作等价性证明
+代价是速度：`audit.py` 1.5–1.9 s，`audit.nu` 38–49 s（同一台机器，机器忙闲有约 20% 波动）。所以**闸门仍指向 Python**，`.nu` 那份留作等价性证明
 和"手边没有 Python 也能跑"的兜底。
 
 三段基准（`bench_py.py` / `bench_nu.nu`，两边按对方语义重写过原语，取多次中位）：
@@ -855,7 +855,7 @@ B 都是 3,457,787 字符，C 都是 `387 结构 / 814 属性 / 40 枚举 / 69 �
 - 分段计时可信（`date now` 2.3 µs/次），`AUDIT_TIME=1` 可复现：
   `codec-keys 0.9 s / 结构循环 16 s / codec-docs 12 s / since 4.7 s / enums 0.9 s / envelopes 0.6 s`。
 
-剩下那 20 倍不是算法问题，是 Nu 对每个元素的解释开销：同一段 `props-of` + 反查，放顶层 `each` 里 334 ms，
+剩下那 20–30 倍不是算法问题，是 Nu 对每个元素的解释开销：同一段 `props-of` + 反查，放顶层 `each` 里 334 ms，
 塞进 387 次的主循环里就要 7.9 s。再往下压只能把主循环拆成 `par-each` 再合并，收益不确定，暂时不做。
 
 `generate.py` 更不值得搬：它 0.23 s，估计搬过去 3–5 s，但 2043 行里全是匿名类型命名、`extends`/`mixins` 扁平化、
